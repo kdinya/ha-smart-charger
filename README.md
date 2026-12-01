@@ -17,6 +17,7 @@ Standalone Lovelace-картка для XY6020L + ESP32-C3 + Home Assistant (ESP
 type: custom:ha-smart-charger
 name: XY6020L
 language: uk            # uk | en
+# read_only: true      # лише показ даних, без керування (за замовчуванням false)
 # auto_lock: true       # блокувати зміну V/A після увімкнення виходу
 # chart_minutes: 40     # вікно графіка, хв
 # step_v: 0.1           # крок кнопок +/− для напруги

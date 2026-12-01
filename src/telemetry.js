@@ -3,7 +3,7 @@ function gaugeSvg(id, c1, c2) {
   /* 220° arc, open at the bottom; dash length is a fraction of ARC_LEN */
   const d = 'M49.79 152.83 A96 96 0 1 1 230.21 152.83';
   return `
-<svg viewBox="0 0 280 200" class="gsvg" aria-hidden="true">
+<svg viewBox="32 10 216 158" class="gsvg" aria-hidden="true">
   <defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
     <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
   <path d="${d}" fill="none" stroke="#dbe3f0" stroke-width="22" stroke-linecap="round"/>

@@ -1,11 +1,23 @@
 // === Module: src/constants.js ===
-const CARD_VERSION = '2026.12.1-beta';
+const CARD_VERSION = '2026.12.2-beta';
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
 /* ------------------------------------------------------------------ */
 const I18N = {
   uk: {
+    esp32: 'ESP32', esp_on: 'ESP32 онлайн', esp_off: 'ESP32 немає в мережі',
+    ch_title: 'Усі параметри', ch_hint: 'Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
+    ch_none: 'Вибери хоча б один параметр', ch_nodata: 'Ще немає даних за цей період', ch_loading: 'Завантаження історії…',
+    w15: '15 хв', w60: '1 год', w360: '6 год', w1440: '24 год',
+    s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
+    s_tin: 'Температура БЖ (внутр.)', s_tex: 'Температура зовн. датчика', s_tesp: 'Температура ESP32',
+    s_ah: 'Ємність за сесію', s_wh: 'Енергія за сесію', s_r: 'Опір навантаження', s_rssi: 'Wi‑Fi сигнал',
+    set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M1–M9',
+    grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
+    set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
+    set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
+    lock_short_on: 'V/A заблоковано', lock_short_off: 'V/A розблоковано',
     sub: 'Smart Power Supply', online: 'Онлайн', offline: 'Немає зв’язку', auto: 'Авто',
     lock_on: 'Заблоковано', lock_off: 'Розблоковано',
     lock_title_on: 'Зміна напруги та струму заблокована. Натисни, щоб розблокувати.',
@@ -51,6 +63,18 @@ const I18N = {
     lead_12: '12 В · 6 комірок', lead_24: '24 В · 12 комірок', cell: 'на комірку'
   },
   en: {
+    esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
+    ch_title: 'All parameters', ch_hint: 'Each parameter has its own scale: left axis is the first selected, right axis the second.',
+    ch_none: 'Select at least one parameter', ch_nodata: 'No data for this period yet', ch_loading: 'Loading history…',
+    w15: '15 min', w60: '1 h', w360: '6 h', w1440: '24 h',
+    s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
+    s_tin: 'PSU temperature (internal)', s_tex: 'External probe temperature', s_tesp: 'ESP32 temperature',
+    s_ah: 'Session capacity', s_wh: 'Session energy', s_r: 'Load resistance', s_rssi: 'Wi‑Fi signal',
+    set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M1–M9',
+    grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
+    set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
+    set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
+    lock_short_on: 'V/A locked', lock_short_off: 'V/A unlocked',
     sub: 'Smart Power Supply', online: 'Online', offline: 'No link', auto: 'Auto',
     lock_on: 'Locked', lock_off: 'Unlocked',
     lock_title_on: 'Voltage and current changes are locked. Tap to unlock.',
@@ -114,25 +138,45 @@ const DEFAULT_ENTITIES = {
   session_wh: 'sensor.xy6020l_session_wh'
 };
 
-const ENTITY_SEARCH_PATTERNS = {
-  voltage: ['vout', 'vikhidna_napruga_vout', 'vykhidna_napruga_vout', 'voltage', 'napruga'],
-  current: ['iout', 'vikhidnii_strum_iout', 'vykhidnyi_strum_iout', 'current', 'strum'],
-  power: ['pout', 'vikhidna_potuzhnist_pout', 'vykhidna_potuzhnist_pout', 'power', 'potuzhnist'],
-  energy: ['energy_total', 'energiya_vsogo_energy', 'enerhiya_vsoho_energy', 'session_wh', 'energy'],
-  voltage_set: ['v_set', 'napruga_ustavka_v_set', 'v_set_num', 'voltage_set'],
-  current_set: ['i_set', 'strum_obmezhennya_i_set', 'i_set_num', 'current_set'],
-  output: ['output', 'vikhid_output', 'output_sw'],
-  link: ['link', 'zv_iazok_z_bzh_link', 'zv_yazok_z_bzh_link', 'xy6020l_link', 'status'],
-  temperature: ['t_in', 'temperatura_vnutrishnya_t_in', 'temperature'],
-  wifi: ['wifi_signal', 'wi_fi_signal', 'wifi'],
-  protection: ['protection', 'stan_zakhistu_protection', 'protect_txt'],
-  mode: ['mode', 'rezhim_cv_cc', 'mode_txt'],
-  ovp: ['ovp', 'ovp_maks_vikhidna_napruga_ovp', 'ovp_num'],
-  ocp: ['ocp', 'ocp_maks_strum_ocp', 'ocp_num'],
-  otp: ['otp', 'otp_maks_temperatura_otp', 'otp_num'],
-  soft_start: ['soft_start', 'plavnii_start_soft_start'],
-  clear_protection: ['clear_protection', 'skinuti_zakhist_clear_protection']
+/* Entity lookup: domain, code in the trailing "(Code)" of the ESPHome entity name, object_id suffixes.
+   Measured values are always looked up in the sensor domain, so a setpoint can never replace a reading. */
+const ENTITY_CODES = {
+  voltage: ['sensor', ['vout'], ['vout']], current: ['sensor', ['iout'], ['iout']], power: ['sensor', ['pout'], ['pout']],
+  vin: ['sensor', ['vin'], ['vin']], energy: ['sensor', ['energy'], ['energy', 'energy_total']],
+  session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
+  temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp'], ['esp_temp']],
+  load_r: ['sensor', ['r'], ['load_r']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
+  wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
+  link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
+  output: ['switch', ['output'], ['output']],
+  voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
+  ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
+  oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
+  ohp_h: ['number', ['ohp h'], ['ohp_h']], ohp_m: ['number', ['ohp m'], ['ohp_m']],
+  cutoff_enable: ['switch', ['cutoff'], ['cutoff']], cutoff_current: ['number', ['cutoff current'], ['cutoff_current']],
+  cutoff_delay: ['number', ['cutoff delay'], ['cutoff_delay']], ramp_time: ['number', ['ramp time'], ['ramp_time']],
+  soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']]
 };
+
+/* Settings page groups by "(Code)" of the entity name */
+const SETTINGS_GROUPS = [
+  ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'power-on output', 'clear protection', 'clear and on']],
+  ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
+  ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
+  ['grp_psu', ['key lock', 'buzzer', 'backlight', 'sleep', 'temp unit', 'reset energy']],
+  ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'link']],
+  ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
+];
+/* Shown on the home page, not repeated in settings */
+const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
+
+/* Charts page series: entity key, label key, colour, decimals */
+const CHART_SERIES = [
+  ['voltage', 's_vout', '#0a7cff', 2], ['current', 's_iout', '#10b350', 2], ['power', 's_pout', '#ff8a00', 1],
+  ['vin', 's_vin', '#7c3aed', 2], ['temperature', 's_tin', '#e11d48', 0], ['temp_ext', 's_tex', '#f472b6', 0],
+  ['temp_esp', 's_tesp', '#a16207', 0], ['session_ah', 's_ah', '#0891b2', 3], ['session_wh', 's_wh', '#ca8a04', 2],
+  ['load_r', 's_r', '#475569', 1], ['wifi', 's_rssi', '#94a3b8', 0]
+];
 
 const DEFAULT_PRESETS = [
   { voltage: 5, currentValue: 1 }, { voltage: 12, currentValue: 1 },
@@ -184,6 +228,8 @@ const ICON = {
   minus: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M19 13H5v-2h14v2z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
   cross: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 21l3.6-4.8a6 6 0 0 0-7.2 0zm0-18C7.95 3 4.21 4.34 1.2 6.6l1.8 2.4C5.5 7.12 8.62 6 12 6s6.5 1.12 9 3l1.8-2.4C19.79 4.34 16.05 3 12 3zm0 6c-2.7 0-5.19.9-7.2 2.4l1.8 2.4C8.1 12.67 9.97 12 12 12s3.9.67 5.4 1.8l1.8-2.4C17.19 9.9 14.7 9 12 9z"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 12h12"/></svg>',
   check: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
 };
 
@@ -191,3 +237,6 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
+const niceCeil = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.log10(v)); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
+const fmtTick = v => { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); };
+const hhmm = (ms, sec) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${sec ? `:${String(d.getSeconds()).padStart(2, '0')}` : ''}`; };

@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.12.2-beta
+
+### Changed
+
+- PSU illustration: V / A / W readouts now fill the whole display and always show measured values (Vout / Iout / Pout), not the setpoints; current is shown with two decimals everywhere.
+- Gauges enlarged with less empty space; the output button is a square icon-only button (twice the previous height).
+- Header: removed Wi-Fi / temperature / auto / online chips; the title now shows an `ESP32` badge with a live network icon while the ESP is online.
+- Removed the quick-settings presets row.
+- Entity auto-discovery matches by domain and ESPHome code, so measured values and setpoints can no longer be swapped.
+
+### Added
+
+- Charts page: one chart with all parameters, checkboxes to choose series, 15 min / 1 h / 6 h / 24 h windows from Home Assistant history, hover readout.
+- Settings page: every ESP32 and PSU entity of the device (protections, PSU settings, ESP diagnostics, buttons), grouped and editable.
+- Optional `read_only: true` mode: the card only displays data and makes no service calls.
+
+### Fixed
+
+- The fallback sparkline path is now valid SVG when no samples are available.
+- Missing icon for unconfigured protections (`undefined` was shown).
+
 ## 2026.12.1-beta
 
 ### Added

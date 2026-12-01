@@ -10,19 +10,24 @@ class HaSmartChargerCard extends HTMLElement {
     this._samples = []; this._events = []; this._tab = 'chart'; this._locked = true;
     this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
     this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._resolvedEntities = {};
+    this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
   }
 
   /* ---- Lovelace API ---- */
   setConfig(config) {
     if (!config || typeof config !== 'object') throw new Error('ha-smart-charger: invalid configuration');
     this._cfg = { ...config, entities: { ...DEFAULT_ENTITIES, ...(config.entities || {}) } };
+    this._userEntities = { ...(config.entities || {}) }; this._resolvedEntities = {};
     this._lang = I18N[this._cfg.language] ? this._cfg.language : 'uk';
+    this._ro = this._cfg.read_only === true; /* optional display-only mode */
     this._key = `ha-smart-charger:${this._cfg.name || 'XY6020L'}`;
     this._minutes = clamp(Number(this._cfg.chart_minutes) || 40, 10, 240);
     this._locked = this._load('lock', true);
     this._soft = this._load('soft', false);
     this._profile = this._load('profile', null);
     this._events = this._load('events', []);
+    this._cSel = this._load('csel', ['voltage', 'current', 'power']);
+    this._cWin = [15, 60, 360, 1440].includes(this._load('cwin', 60)) ? this._load('cwin', 60) : 60;
     this._build();
     this._update();
   }
@@ -42,44 +47,43 @@ class HaSmartChargerCard extends HTMLElement {
   _load(k, d) { try { const v = localStorage.getItem(`${this._key}:${k}`); return v === null ? d : JSON.parse(v); } catch (_) { return d; } }
   _save(k, v) { try { localStorage.setItem(`${this._key}:${k}`, JSON.stringify(v)); } catch (_) { /* storage unavailable */ } }
   _ent(k) {
-    if (this._resolvedEntities?.[k]) return this._resolvedEntities[k];
+    const states = this._hass?.states;
     const explicit = this._cfg?.entities?.[k];
-    if (explicit && this._hass?.states?.[explicit]) {
-      this._resolvedEntities[k] = explicit;
-      return explicit;
-    }
-    const auto = this._autoDiscoverEntity(k);
-    if (auto) {
-      this._resolvedEntities[k] = auto;
-      return auto;
-    }
-    return explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : (DEFAULT_ENTITIES[k] || null);
+    const userSet = this._cfg?.entities && Object.prototype.hasOwnProperty.call(this._userEntities || {}, k);
+    if (explicit && userSet && states?.[explicit]) return explicit;
+    const cached = this._resolvedEntities[k];
+    if (cached && (cached.id ? states?.[cached.id] : Date.now() - cached.t < 30000)) return cached.id || (explicit || null);
+    let id = null;
+    if (explicit && states?.[explicit]) id = explicit;
+    else id = this._findEntity(k);
+    this._resolvedEntities[k] = { id, t: Date.now() };
+    return id || (explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : null);
   }
 
-  _autoDiscoverEntity(k) {
-    if (!this._hass?.states) return null;
-    const states = this._hass.states;
-    const patterns = ENTITY_SEARCH_PATTERNS[k] || [];
-    for (const p of patterns) {
-      const candidates = [
-        `sensor.xy6020l_${p}`, `number.xy6020l_${p}`, `switch.xy6020l_${p}`,
-        `binary_sensor.xy6020l_${p}`, `button.xy6020l_${p}`,
-        `sensor.${p}`, `number.${p}`, `switch.${p}`, `binary_sensor.${p}`
-      ];
-      for (const cand of candidates) {
-        if (states[cand]) return cand;
-      }
+  /* Finds an entity by domain and the trailing "(Code)" in its name, then by object_id suffix.
+     Prefers entities of the configured device and the shortest id. */
+  _findEntity(k) {
+    const spec = ENTITY_CODES[k]; const states = this._hass?.states;
+    if (!spec || !states) return null;
+    const [domain, codes, slugs] = spec;
+    const dev = String(this._cfg.device || 'xy6020l').toLowerCase();
+    let best = null, bestScore = -1;
+    for (const id of Object.keys(states)) {
+      if (!id.startsWith(`${domain}.`)) continue;
+      const obj = id.slice(domain.length + 1);
+      const fn = String(states[id].attributes?.friendly_name || '');
+      const code = this._code(fn);
+      let score = -1;
+      if (code && codes.includes(code)) score = 4;
+      else if (slugs.some(x => obj === `${dev}_${x}`)) score = 4;
+      else if (slugs.some(x => obj.endsWith(`_${x}`) || obj === x)) score = 2;
+      if (score < 0) continue;
+      if (obj.startsWith(dev) || fn.toLowerCase().startsWith(dev)) score += 2;
+      if (score > bestScore || (score === bestScore && id.length < best.length)) { best = id; bestScore = score; }
     }
-    const allIds = Object.keys(states);
-    for (const eid of allIds) {
-      const low = eid.toLowerCase();
-      if (!low.includes('xy6020') && !low.includes('xy_') && !low.includes('charger') && !low.includes('bzh')) continue;
-      for (const p of patterns) {
-        if (low.includes(p)) return eid;
-      }
-    }
-    return null;
+    return best;
   }
+  _code(name) { const m = String(name || '').match(/\(([^()]+)\)\s*$/); return m ? m[1].trim().toLowerCase() : null; }
   _st(k) { const id = this._ent(k); return id ? this._hass?.states?.[id] : undefined; }
   _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
   _raw(k) { return this._ok(k) ? String(this._st(k).state) : null; }
@@ -114,57 +118,49 @@ class HaSmartChargerCard extends HTMLElement {
     const online = link === null ? this._ok('voltage') : link === 'on';
     const prot = this._raw('protection');
     const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
-    return { v, i, p, on, online, prot, protKnown: prot !== null, fault: prot !== null && !normal,
+    const st = this._raw('esp_status');
+    const espOnline = st !== null ? st === 'on' : ['voltage', 'output', 'voltage_set', 'link'].some(k => this._ok(k));
+    return { v, i, p, on, online, espOnline, prot, protKnown: prot !== null, fault: prot !== null && !normal,
       temp: this._n('temperature'), vs: this._n('voltage_set'), is: this._n('current_set') };
   }
 
   /* ---- build ---- */
   _build() {
     const t = k => this._t(k);
-    const presets = this._cfg.presets || DEFAULT_PRESETS;
-    const presetBtns = presets.map((x, n) => {
-      const name = x.name ?? `${x.voltage} ${t('v')}`;
-      const cur = x.current ?? `${x.currentValue} ${t('a')}`;
-      return `<button class="pre" data-preset="${n}" data-action="preset">${esc(name)}<br>${esc(cur)}</button>`;
-    }).join('');
     const nav = [
-      ['home', 'nav_home', 'active', ''], ['chart', 'nav_charts', '', 'charts'], ['profiles', 'nav_profiles', '', 'profiles'],
-      ['gear', 'nav_settings', '', 'soon'], ['log', 'nav_log', '', 'log'], ['info', 'nav_about', '', 'soon']
+      ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
+      ['gear', 'nav_settings', 'settings'], ['log', 'nav_log', 'log'], ['info', 'nav_about', 'soon']
     ];
-    const navHtml = nav.map(([ic, lb, cls, go]) =>
-      `<button class="${cls}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : ''}><span class="ni">${ICON[ic]}</span>${esc(t(lb))}</button>`).join('');
-    const mnavHtml = nav.slice(0, 5).map(([ic, lb, cls, go]) =>
-      `<button class="${cls}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
+    const navHtml = nav.map(([ic, lb, go]) =>
+      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span>${esc(t(lb))}</button>`).join('');
+    const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
+      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
     const name = this._cfg.name || 'XY6020L';
+    const wins = [15, 60, 360, 1440].map(w => `<button class="tab ${w === this._cWin ? 'act' : ''}" data-action="cwin" data-win="${w}">${esc(t(`w${w}`))}</button>`).join('');
 
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-<ha-card><div class="wrap"><div class="shell" data-r="shell">
+<ha-card><div class="wrap"><div class="shell${this._ro ? ' ro' : ''}" data-r="shell">
   <aside class="side"><nav class="nav">${navHtml}</nav>
     <div class="sfoot"><div class="bolt">${ICON.bolt}</div><b>XY6020L</b>${esc(t('sub'))}</div></aside>
   <main class="main">
     <div class="mnav">${mnavHtml}</div>
     <header class="head">
-      <div class="title"><h1>${esc(name)}</h1><p>${esc(t('sub'))}</p></div>
-      <div class="chip online" data-r="online"><div class="row"><span class="dot"></span><span data-r="onlineTxt">${esc(t('online'))}</span></div><small>ESP32</small></div>
-      <div class="chips">
-        <span class="chip wifi" data-r="wifi"><span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:15px"></i></span>Wi-Fi</span>
-        <span class="chip" data-r="tempChip">${ICON.thermo}<span data-r="temp">—</span></span>
-        <span class="chip">${ICON.fanmini}<span data-r="fanChip">${esc(t('auto'))}</span></span>
-
-      </div>
+      <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span></h1><p>${esc(t('sub'))}</p></div>
     </header>
     <div class="alert" data-r="alert"><span class="ai">${ICON.cross}</span><span data-r="alertTxt"></span><button data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button></div>
     <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
       <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
       <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
 
+  <div class="page act" data-page="home">
     <section class="dash-grid" data-r="dashGrid">
-      <!-- Left Column: 3D PSU (1.2x) + Voltage Block + Current Block -->
       <div class="dash-col dash-col-left">
-        <div class="psu-cell psu-cell-large">${renderPsu3D({ v: this._state().v, i: this._state().i, p: this._state().p })}</div>
+        <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
-        <div class="glass ctl" data-r="ctlV">
-          <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
+        <div class="glass ctl ctlV" data-r="ctlV">
+          <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}
+            <button class="lockb" data-action="lock" data-r="lockBtn"></button>
+            <span class="val" data-r="vVal">—</span></div>
           <div class="sl">
             <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
             <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
@@ -172,7 +168,7 @@ class HaSmartChargerCard extends HTMLElement {
           </div>
         </div>
 
-        <div class="glass ctl" data-r="ctlA">
+        <div class="glass ctl ctlA" data-r="ctlA">
           <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
           <div class="sl">
             <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
@@ -182,7 +178,6 @@ class HaSmartChargerCard extends HTMLElement {
         </div>
       </div>
 
-      <!-- Right Column: Gauges (expanded to right edge) + Power / Energy / Tactile Power Button -->
       <div class="dash-col dash-col-right">
         <div class="glass gauges gauges-expanded">
           <div class="gauge g-v">
@@ -216,27 +211,12 @@ class HaSmartChargerCard extends HTMLElement {
           </div>
 
           <div class="glass pwr-cell">
-            <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('power'))}">
-              <div class="btn-bezel">
-                <div class="btn-face">
-                  <div class="btn-led-ring"></div>
-                  <span class="btn-icon">${ICON.power}</span>
-                </div>
-              </div>
-              <div class="btn-meta">
-                <span class="btn-status" data-r="pwrStatusTxt">${esc(t('off_btn'))}</span>
-                <small class="btn-caption">ВИХІД</small>
-              </div>
+            <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
+              <div class="btn-bezel"><div class="btn-face"><span class="btn-icon">${ICON.power}</span></div></div>
             </button>
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="glass quick" data-r="quick">
-      <div class="qt">${ICON.star}${esc(t('quick'))}</div>${presetBtns}<span class="qsep"></span>
-      <button class="cb life" data-action="charge" data-chem="life">${ICON.battery}${esc(t('charge_life'))}</button>
-      <button class="cb lead" data-action="charge" data-chem="lead">${ICON.calendar}${esc(t('charge_lead'))}</button>
     </section>
 
     <section class="row4" data-r="row4">
@@ -246,7 +226,7 @@ class HaSmartChargerCard extends HTMLElement {
           <button class="tab" data-action="tab" data-tab="stats">${ICON.chart}${esc(t('tab_stats'))}</button>
           <button class="tab" data-action="tab" data-tab="events">${ICON.log}${esc(t('tab_events'))}</button></div>
         <div class="pane act" data-pane="chart">
-          <div class="legend"><span><i style="background:#1b78ff"></i>${esc(t('voltage'))}</span><span><i style="background:#18c25c"></i>${esc(t('current'))}</span><span><i style="background:#ff9d1c"></i>${esc(t('power'))}</span></div>
+          <div class="legend"><span><i style="background:#0084ff"></i>${esc(t('voltage'))}</span><span><i style="background:#00c853"></i>${esc(t('current'))}</span><span><i style="background:#ff9800"></i>${esc(t('power'))}</span></div>
           <svg class="chart" data-r="chart" viewBox="0 0 640 200" aria-hidden="true"></svg></div>
         <div class="pane" data-pane="stats"><div class="sg" data-r="stats"></div></div>
         <div class="pane" data-pane="events"><ul class="evl" data-r="events"></ul></div>
@@ -254,16 +234,32 @@ class HaSmartChargerCard extends HTMLElement {
       <div class="glass prot"><h3>${ICON.shield}${esc(t('protections'))}</h3><div class="pl" data-r="pl"></div><div class="pstat" data-r="pstat" style="display:none"></div></div>
       <div class="glass fanc"><h3>${ICON.fanmini}${esc(t('fan'))}</h3>${fanSvg()}<div class="fanlbl" data-r="fanLbl">${esc(t('auto'))}</div></div>
     </section>
+  </div>
+
+  <div class="page" data-page="charts">
+    <section class="glass cpage">
+      <div class="chead"><h3>${ICON.pulse}${esc(t('ch_title'))}</h3><div class="cwins">${wins}</div></div>
+      <div class="csel" data-r="cSel"></div>
+      <div class="cread" data-r="cRead"></div>
+      <svg class="bigchart" data-r="bigChart" viewBox="0 0 960 340" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="cnote" data-r="cNote">${esc(t('ch_hint'))}</div>
+    </section>
+  </div>
+
+  <div class="page" data-page="settings">
+    <section class="spage" data-r="setBody"></section>
+  </div>
   </main></div></div>
   <div class="modal" data-r="modal"></div><div class="toast" data-r="toast" role="status"></div>
 </ha-card>`;
 
-    this._r = {}; this._pm = null; this._protSig = null;
+    this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
     this.shadowRoot.querySelectorAll('[data-r]').forEach(el => { this._r[el.dataset.r] = el; });
     this._r.gvArc = this.shadowRoot.querySelector('[data-r="gvArc"]');
     this._r.gaArc = this.shadowRoot.querySelector('[data-r="gaArc"]');
     this._bind();
     this._built = true;
+    this._showPage(this._page);
     this._drawEvents();
   }
 
@@ -284,7 +280,17 @@ class HaSmartChargerCard extends HTMLElement {
       if (t.dataset?.slider) this._sliderCommit(t);
       if (t.dataset?.pm) this._pmInput(t, true);
       if (t.dataset?.action === 'soft') { this._soft = t.checked; this._save('soft', this._soft); }
+      if (t.dataset?.cser) this._toggleSeries(t.dataset.cser, t.checked);
+      if (t.dataset?.set) this._setChange(t);
     });
+    root.addEventListener('pointermove', e => {
+      const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
+      const box = svg.getBoundingClientRect(); if (!box.width) return;
+      this._cHover = clamp((e.clientX - box.left) / box.width, 0, 1); this._drawBig(true);
+    });
+    root.addEventListener('pointerleave', e => {
+      if (e.target?.dataset?.r === 'bigChart' && this._cHover !== null) { this._cHover = null; this._drawBig(true); }
+    }, true);
     root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
     root.addEventListener('pointerup', () => { this._drag = {}; });
     root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._pm) this._closeModal(); });
@@ -292,6 +298,7 @@ class HaSmartChargerCard extends HTMLElement {
 
   /* ---- actions ---- */
   _action(a, el) {
+    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin'].includes(a)) return undefined; /* read-only: no service calls */
     switch (a) {
       case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
@@ -307,6 +314,9 @@ class HaSmartChargerCard extends HTMLElement {
       case 'tab': return this._setTab(el.dataset.tab);
       case 'nav': return this._nav(el.dataset.go);
       case 'modal-close': return this._closeModal();
+      case 'cwin': return this._setWin(Number(el.dataset.win));
+      case 'set-toggle': return this._setToggle(el.dataset.eid);
+      case 'set-press': return this._setPress(el.dataset.eid);
       case 'pm-chem': return this._openProfile(el.dataset.chem);
       case 'pm-apply': return this._applyProfile(false);
       case 'pm-apply-on': return this._applyProfile(true);
@@ -365,7 +375,7 @@ class HaSmartChargerCard extends HTMLElement {
     this._drag[`val${kind}`] = v;
     const max = Number(el.max) || 1;
     el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
-    this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 2 : 3)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
+    this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
   }
   _sliderCommit(el) {
     const kind = el.dataset.slider;
@@ -391,11 +401,21 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _nav(go) {
     if (go === 'soon') return this._toast(this._t('toast_nav'));
-    if (go === 'profiles') return this._openProfile('life');
-    if (go === 'charts' || go === 'log') {
-      this._setTab(go === 'charts' ? 'chart' : 'events');
+    if (go === 'profiles') return this._ro ? this._toast(this._t('toast_nav')) : this._openProfile('life');
+    if (go === 'log') {
+      this._showPage('home'); this._setTab('events');
       this._r.chartc?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      return undefined;
     }
+    return this._showPage(go);
+  }
+  _showPage(page) {
+    this._page = ['home', 'charts', 'settings'].includes(page) ? page : 'home';
+    this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
+    this.shadowRoot.querySelectorAll('.nav button, .mnav button').forEach(b => b.classList.toggle('active', b.dataset.go === this._page));
+    if (this._page === 'charts') { this._renderSeriesPicker(); this._loadChartHistory(); this._drawBig(true); }
+    if (this._page === 'settings') { this._setSig = ''; this._updateSettings(); }
+    if (this._page === 'home') this._drawChart(true);
   }
 
   /* ---- main update ---- */
@@ -428,13 +448,6 @@ class HaSmartChargerCard extends HTMLElement {
 
         /* sampling */
     const now = Date.now();
-    if (!this._samples.length && Number.isFinite(s.v)) {
-      const tEnd = now, tStart = now - this._minutes * 60000;
-      for (let k = 0; k <= 8; k++) {
-        const tm = tStart + (k / 8) * (tEnd - tStart);
-        this._samples.push({ t: tm, v: s.v, i: s.i, p: s.p });
-      }
-    }
     if (Number.isFinite(s.v) && Number.isFinite(s.i) && Number.isFinite(s.p) && now - this._lastSample > 4500) {
       this._lastSample = now;
       this._samples.push({ t: now, v: s.v, i: s.i, p: s.p });
@@ -447,24 +460,19 @@ class HaSmartChargerCard extends HTMLElement {
     this.shadowRoot.querySelector('.wrap').classList.toggle('is-on', s.on);
     r.ctlV.classList.toggle('locked', this._locked); r.ctlA.classList.toggle('locked', this._locked);
 
-    /* header */
-    r.online.classList.toggle('off', !s.online);
-    this._txt(r.onlineTxt, t(s.online ? 'online' : 'offline'));
-    this._txt(r.temp, Number.isFinite(s.temp) ? `${s.temp.toFixed(0)} °C` : '— °C');
+    /* header: ESP32 badge with network icon */
+    r.espBadge.classList.toggle('off', !s.espOnline);
+    r.espBadge.title = t(s.espOnline ? 'esp_on' : 'esp_off');
     const fanState = this._raw('fan');
-    this._txt(r.fanChip, fanState ? fanState : t('auto')); this._txt(r.fanLbl, fanState ? fanState : t('auto'));
-    const rssi = this._n('wifi');
-    const bars = !Number.isFinite(rssi) ? 0 : rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -75 ? 2 : 1;
-    r.wifi.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < bars));
+    this._txt(r.fanLbl, fanState ? fanState : t('auto'));
     if (r.lockBtn) {
-      if (r.lockBtn) {
-      r.lockBtn.classList.toggle("unlocked", !this._locked);
-      r.lockBtn.innerHTML = `${this._locked ? ICON.lock : ICON.unlock}<span>${esc(t(this._locked ? "lock_on" : "lock_off"))}</span>`;
-      r.lockBtn.title = t(this._locked ? "lock_title_on" : "lock_title_off");
-    }
+      r.lockBtn.classList.toggle('unlocked', !this._locked);
+      const lockHtml = `${this._locked ? ICON.lock : ICON.unlock}<span>${esc(t(this._locked ? 'lock_short_on' : 'lock_short_off'))}</span>`;
+      if (r.lockBtn.innerHTML !== lockHtml) r.lockBtn.innerHTML = lockHtml;
+      r.lockBtn.title = t(this._locked ? 'lock_title_on' : 'lock_title_off');
     }
     const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
-    r.fanRot.style.setProperty('--fs', `${spd}s`);
+    if (r.fanRot) r.fanRot.style.setProperty('--fs', `${spd}s`);
 
     /* PSU display + gauges */
     updatePsu3D(this.shadowRoot, {
@@ -472,12 +480,9 @@ class HaSmartChargerCard extends HTMLElement {
       i: s.i,  // Measured live current on PSU terminals
       p: s.p   // Measured live power on PSU terminals
     });
-    this._txt(r.psuV, Number.isFinite(s.v) ? s.v.toFixed(2) : '--.--');
-    this._txt(r.psuA, Number.isFinite(s.i) ? s.i.toFixed(3) : '-.---');
-    this._txt(r.psuW, Number.isFinite(s.p) ? s.p.toFixed(2) : '--.--');
-    this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 3));
+    this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 2));
     this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
-    this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 3)} ${t('a')}`);
+    this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 2)} ${t('a')}`);
     this._arc(r.gvArc, s.v / maxV); this._arc(r.gaArc, s.i / maxI);
 
     /* power / energy */
@@ -498,7 +503,7 @@ class HaSmartChargerCard extends HTMLElement {
     const dis = this._locked || !s.online;
     for (const [kind, key, max, dec, valEl, sl, m, p, u] of [
       ['v', 'voltage_set', maxV, 2, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
-      ['i', 'current_set', maxI, 3, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
+      ['i', 'current_set', maxI, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
       const val = s[kind === 'v' ? 'vs' : 'is'];
       sl.max = String(max); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
       if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
@@ -512,22 +517,19 @@ class HaSmartChargerCard extends HTMLElement {
     if (r.pwrToggleBtn) {
       r.pwrToggleBtn.classList.toggle('is-on', s.on);
       r.pwrToggleBtn.disabled = (!s.on && (!s.online || s.fault));
-      if (r.pwrStatusTxt) {
-        this._txt(r.pwrStatusTxt, s.on ? t('on_btn') : t('off_btn'));
-      }
+      const lbl = s.on ? t('off_btn') : t('on_btn');
+      if (r.pwrToggleBtn.title !== lbl) { r.pwrToggleBtn.title = lbl; r.pwrToggleBtn.setAttribute('aria-label', lbl); }
     }
     if (r.onBtn) r.onBtn.disabled = s.on || !s.online || s.fault;
     if (r.offBtn) r.offBtn.disabled = !s.on;
     if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
-    const presets = this._cfg.presets || DEFAULT_PRESETS;
-    this.shadowRoot.querySelectorAll('.pre').forEach(b => {
-      const x = presets[Number(b.dataset.preset)];
-      b.classList.toggle('act', !!x && Math.abs(s.vs - x.voltage) < 0.005 && Math.abs(s.is - x.currentValue) < 0.005);
-      b.disabled = dis;
-    });
 
     this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
-    this._drawChart(); if (this._tab === 'stats') this._drawStats(); if (this._pm) this._pmRefresh();
+    this._sampleSeries(now);
+    if (this._page === 'home') { this._drawChart(); if (this._tab === 'stats') this._drawStats(); }
+    if (this._page === 'charts') this._drawBig();
+    if (this._page === 'settings') this._updateSettings();
+    if (this._pm) this._pmRefresh();
   }
 
   _arc(el, f) {
@@ -607,7 +609,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (!r.spLine || !r.spArea) return;
     const pts = this._series().slice(-30);
     const W = 120, H = 40;
-    let dLine = "M 0 28 C 25 12, 50 34, 75 14, 100 24, 120 16";
+    let dLine = "M 0 28 C 25 12, 50 34, 75 14 S 100 24, 120 16";
     if (pts.length >= 2) {
       const max = Math.max(...pts.map(x => x.p), 1), min = Math.min(...pts.map(x => x.p), 0);
       const span = Math.max(max - min, 0.5);
@@ -625,72 +627,242 @@ class HaSmartChargerCard extends HTMLElement {
     r.spArea.setAttribute("d", `${dLine} L ${W} ${H} L 0 ${H} Z`);
   }
   _drawChart(force) {
-    if (!this._built || this._tab !== 'chart') return;
+    if (!this._built || this._tab !== 'chart' || !this._r.chart) return;
     const now = Date.now();
     if (!force && now - this._lastChart < 4000) return;
     this._lastChart = now;
-    const W = 960, H = 200, L = 42, R = 18, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
+    const W = 960, H = 200, L = 46, R = 18, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
     const pts = this._series();
-    const top = 15, step = 5;
     const t0 = now - this._minutes * 60000;
+    const peak = pts.length ? Math.max(...pts.map(x => Math.max(x.v, x.i, x.p))) : 0;
+    const top = niceCeil(Math.max(peak, 1)), step = top / 4;
     const X = ms => L + ((ms - t0) / (this._minutes * 60000)) * pw, Y = v => T + ph - (clamp(v, 0, top) / top) * ph;
-
-    let defs = `
-      <defs>
-        <linearGradient id="chAreaV" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0084ff" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#0084ff" stop-opacity="0.02"/>
-        </linearGradient>
-        <linearGradient id="chAreaI" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#00c853" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#00c853" stop-opacity="0.02"/>
-        </linearGradient>
-        <linearGradient id="chAreaP" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ff9800" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#ff9800" stop-opacity="0.02"/>
-        </linearGradient>
-      </defs>`;
-
-    let g = defs + `<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="rgba(242, 246, 252, 0.7)" stroke="rgba(200, 215, 240, 0.6)" stroke-width="1"/>`;
-    for (let v = 0; v <= top; v += step) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#cbd7ea" stroke-width="1" stroke-dasharray="3 4"/>` +
-           `<text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11.5" font-weight="600">${v}</text>`;
+    let g = `<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="rgba(242,246,252,.7)" stroke="rgba(200,215,240,.6)"/>`;
+    for (let n = 0; n <= 4; n++) {
+      const v = step * n;
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#cbd7ea" stroke-dasharray="3 4"/>` +
+        `<text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11.5" font-weight="600">${fmtTick(v)}</text>`;
     }
     for (let n = 0; n <= 4; n++) {
-      const ms = t0 + (n / 4) * this._minutes * 60000, d = new Date(ms);
-      g += `<text x="${X(ms).toFixed(1)}" y="${H - 7}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}" fill="#64748b" font-size="11.5" font-weight="600">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</text>`;
+      const ms = t0 + (n / 4) * this._minutes * 60000;
+      g += `<text x="${X(ms).toFixed(1)}" y="${H - 7}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}" fill="#64748b" font-size="11.5" font-weight="600">${hhmm(ms)}</text>`;
     }
+    if (pts.length < 2) {
+      g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">${esc(this._t('ch_nodata'))}</text>`;
+    } else {
+      for (const [k, c] of [['v', '#0084ff'], ['i', '#00c853'], ['p', '#ff9800']]) {
+        const d = pts.map((x, n) => `${n ? 'L' : 'M'}${X(x.t).toFixed(1)} ${Y(x[k]).toFixed(1)}`).join(' ');
+        g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+    }
+    this._r.chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    this._r.chart.innerHTML = g;
+  }
 
-    const plot = (key, color, gradId, baseWave, amp, freq, phase) => {
-      let data = pts;
-      if (data.length < 2) {
-        data = [];
-        for (let i = 0; i <= 36; i++) {
-          const tm = t0 + (i / 36) * (now - t0);
-          const wave = Math.sin((i / 36) * Math.PI * freq + phase) * amp + Math.cos((i / 36) * Math.PI * 3 + phase * 0.7) * (amp * 0.45);
-          data.push({ t: tm, [key]: baseWave + wave });
+  /* ---- charts page: all parameters on one chart ---- */
+  _chartSeries() { return CHART_SERIES.filter(([k]) => this._st(k) !== undefined); }
+  _sampleSeries(now) {
+    for (const [k] of CHART_SERIES) {
+      const x = this._n(k); if (!Number.isFinite(x)) continue;
+      const arr = this._cData[k] || (this._cData[k] = []);
+      const last = arr[arr.length - 1];
+      if (!last || last.x !== x || now - last.t > 30000) arr.push({ t: now, x });
+      const cut = now - 1445 * 60000;
+      while (arr.length && arr[0].t < cut) arr.shift();
+      if (arr.length > 6000) arr.splice(0, arr.length - 6000);
+    }
+  }
+  _toggleSeries(k, on) {
+    this._cSel = on ? [...new Set([...this._cSel, k])] : this._cSel.filter(x => x !== k);
+    this._save('csel', this._cSel); this._loadChartHistory(); this._drawBig(true);
+  }
+  _setWin(w) {
+    if (![15, 60, 360, 1440].includes(w)) return;
+    this._cWin = w; this._save('cwin', w);
+    this.shadowRoot.querySelectorAll('[data-action="cwin"]').forEach(b => b.classList.toggle('act', Number(b.dataset.win) === w));
+    this._loadChartHistory(); this._drawBig(true);
+  }
+  _renderSeriesPicker() {
+    const el = this._r.cSel; if (!el) return;
+    const list = this._chartSeries(), sig = list.map(x => x[0]).join(',') + '|' + this._cSel.join(',');
+    if (sig === this._cSelSig) return;
+    this._cSelSig = sig;
+    el.innerHTML = list.map(([k, lb, c]) => `<label class="cs"><input type="checkbox" data-cser="${k}" ${this._cSel.includes(k) ? 'checked' : ''}>` +
+      `<i style="background:${c}"></i><span>${esc(this._t(lb))}</span><b data-cval="${k}">—</b></label>`).join('');
+  }
+  async _loadChartHistory() {
+    if (!this._hass?.callApi) return;
+    const keys = this._cSel.filter(k => this._st(k) !== undefined);
+    const sig = `${keys.join(',')}|${this._cWin}`;
+    if (!keys.length || this._cLoading || sig === this._cLoaded) return;
+    this._cLoading = true; this._txt(this._r.cNote, this._t('ch_loading'));
+    const end = Date.now(), start = end - this._cWin * 60000;
+    const ids = keys.map(k => this._ent(k));
+    try {
+      const res = await this._hass.callApi('GET', `history/period/${new Date(start).toISOString()}?filter_entity_id=${ids.join(',')}&end_time=${encodeURIComponent(new Date(end).toISOString())}&minimal_response&no_attributes`);
+      (res || []).forEach(arr => {
+        if (!arr?.length) return;
+        const k = keys[ids.indexOf(arr[0].entity_id)]; if (!k) return;
+        const hist = arr.map(x => ({ t: Date.parse(x.last_changed || x.last_updated), x: Number(x.state) })).filter(x => Number.isFinite(x.t) && Number.isFinite(x.x));
+        const live = (this._cData[k] || []).filter(x => x.t > (hist.length ? hist[hist.length - 1].t : 0));
+        this._cData[k] = hist.concat(live);
+      });
+      this._cLoaded = sig;
+    } catch (_) { /* history is optional; live values keep the chart going */ }
+    this._cLoading = false; this._txt(this._r.cNote, this._t('ch_hint'));
+    this._drawBig(true);
+  }
+  _drawBig(force) {
+    const svg = this._r.bigChart; if (!svg || this._page !== 'charts') return;
+    const now = Date.now();
+    if (!force && now - this._lastCDraw < 2000) return;
+    this._lastCDraw = now;
+    this._renderSeriesPicker();
+    const W = 960, H = 340, L = 58, R = 58, T = 14, B = 30, pw = W - L - R, ph = H - T - B;
+    const t0 = now - this._cWin * 60000, X = ms => L + ((ms - t0) / (now - t0)) * pw;
+    const sel = this._chartSeries().filter(([k]) => this._cSel.includes(k));
+    const at = (arr, ms) => { let v = NaN; for (const p of arr) { if (p.t <= ms) v = p.x; else break; } return v; };
+    let g = `<rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="rgba(242,246,252,.75)" stroke="rgba(200,215,240,.6)"/>`;
+    for (let n = 0; n <= 4; n++) {
+      const y = T + ph - (n / 4) * ph;
+      g += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbd7ea" stroke-dasharray="3 4"/>`;
+    }
+    for (let n = 0; n <= 4; n++) {
+      const ms = t0 + (n / 4) * (now - t0);
+      g += `<text x="${X(ms).toFixed(1)}" y="${H - 9}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}" fill="#64748b" font-size="12" font-weight="600">${hhmm(ms)}</text>`;
+    }
+    const hoverT = this._cHover === null ? null : t0 + this._cHover * (now - t0);
+    for (const [k, , , dec] of this._chartSeries()) {
+      const valEl = this._r.cSel?.querySelector(`[data-cval="${k}"]`); if (!valEl) continue;
+      const v = hoverT !== null && this._cSel.includes(k) ? at(this._cData[k] || [], hoverT) : this._n(k);
+      const unit = this._attr(k, 'unit_of_measurement') || '';
+      this._txt(valEl, Number.isFinite(v) ? `${v.toFixed(dec)} ${unit}` : '—');
+    }
+    let drawn = 0;
+    sel.forEach(([k, lb, c, dec], idx) => {
+      const all = this._cData[k] || [];
+      const prev = all.filter(p => p.t < t0).pop();
+      const pts = (prev ? [{ t: t0, x: prev.x }] : []).concat(all.filter(p => p.t >= t0));
+      const vals = pts.map(p => p.x);
+      if (pts.length < 1) return;
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (lo >= 0) lo = 0; else lo = -niceCeil(-lo);
+      hi = hi <= 0 ? 0 : niceCeil(hi);
+      if (hi - lo < 1e-9) hi = lo + 1;
+      const Y = v => T + ph - ((v - lo) / (hi - lo)) * ph;
+      let d = `M${X(pts[0].t).toFixed(1)} ${Y(pts[0].x).toFixed(1)}`;
+      for (let n = 1; n < pts.length; n++) d += ` H${X(pts[n].t).toFixed(1)} V${Y(pts[n].x).toFixed(1)}`;
+      d += ` H${X(now).toFixed(1)}`;
+      g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      drawn++;
+      if (idx < 2) {
+        for (let n = 0; n <= 4; n++) {
+          const v = lo + (n / 4) * (hi - lo), y = T + ph - (n / 4) * ph;
+          g += `<text x="${idx === 0 ? L - 8 : W - R + 8}" y="${(y + 4).toFixed(1)}" text-anchor="${idx === 0 ? 'end' : 'start'}" fill="${c}" font-size="11.5" font-weight="700">${fmtTick(v)}</text>`;
         }
       }
-      const xy = data.map(x => [X(x.t), Y(x[key] ?? 0)]);
-      let pLine = `M ${xy[0][0].toFixed(1)} ${xy[0][1].toFixed(1)}`;
-      for (let i = 0; i < xy.length - 1; i++) {
-        const xc = (xy[i][0] + xy[i + 1][0]) / 2;
-        const yc = (xy[i][1] + xy[i + 1][1]) / 2;
-        pLine += ` Q ${xy[i][0].toFixed(1)} ${xy[i][1].toFixed(1)}, ${xc.toFixed(1)} ${yc.toFixed(1)}`;
-      }
-      pLine += ` T ${xy[xy.length - 1][0].toFixed(1)} ${xy[xy.length - 1][1].toFixed(1)}`;
-      const lastX = xy[xy.length - 1][0].toFixed(1);
-      const firstX = xy[0][0].toFixed(1);
-      const zeroY = Y(0).toFixed(1);
-      return `<path d="${pLine} L ${lastX} ${zeroY} L ${firstX} ${zeroY} Z" fill="url(#${gradId})"/>` +
-             `<path d="${pLine}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`;
-    };
+    });
+    if (hoverT !== null) {
+      const x = X(hoverT).toFixed(1);
+      g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>`;
+    }
+    if (!sel.length || !drawn) {
+      g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="15" font-weight="700">${esc(this._t(sel.length ? (this._cLoading ? 'ch_loading' : 'ch_nodata') : 'ch_none'))}</text>`;
+    }
+    svg.innerHTML = g;
+    this._txt(this._r.cRead, hoverT !== null ? hhmm(hoverT, true) : '');
+  }
 
-    this._r.chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    this._r.chart.innerHTML = g +
-      plot('v', '#0084ff', 'chAreaV', 13.6, 0.45, 6, 0.2) +
-      plot('i', '#00c853', 'chAreaI', 8.5, 0.55, 7, 1.8) +
-      plot('p', '#ff9800', 'chAreaP', 5.5, 0.65, 5, 3.2);
+  /* ---- settings page: every ESPHome entity of the device ---- */
+  _deviceEntities() {
+    const states = this._hass?.states || {}, reg = this._hass?.entities;
+    const anchor = ['voltage', 'output', 'voltage_set', 'link', 'esp_status'].map(k => this._ent(k)).find(id => id && states[id]);
+    const devId = anchor && reg?.[anchor]?.device_id;
+    if (devId) return Object.values(reg).filter(e => e.device_id === devId && !e.hidden && states[e.entity_id]).map(e => e.entity_id);
+    const dev = String(this._cfg.device || 'xy6020l').toLowerCase();
+    return Object.keys(states).filter(id => id.split('.')[1].startsWith(`${dev}_`));
+  }
+  _entName(id) {
+    const fn = String(this._hass.states[id]?.attributes?.friendly_name || id);
+    const dev = this._hass.devices?.[this._hass.entities?.[id]?.device_id];
+    const prefix = dev ? String(dev.name_by_user || dev.name || '') : (this._cfg.name || 'XY6020L');
+    return prefix && fn.toLowerCase().startsWith(`${prefix.toLowerCase()} `) ? fn.slice(prefix.length + 1) : fn;
+  }
+  _groupOf(id) {
+    const fn = String(this._hass.states[id]?.attributes?.friendly_name || '').toLowerCase();
+    const code = this._code(fn);
+    if (code && SETTINGS_SKIP.includes(code)) return null;
+    for (const [g, codes] of SETTINGS_GROUPS) if (code && codes.includes(code)) return g;
+    if (/wi-?fi|esphome|\bip\b|ssid|mac/.test(fn)) return 'grp_esp';
+    if (/modbus|uart/.test(fn)) return 'grp_info';
+    return 'grp_other';
+  }
+  _updateSettings() {
+    const body = this._r.setBody; if (!body || !this._hass) return;
+    const ids = this._deviceEntities();
+    const sig = ids.join(',');
+    if (sig !== this._setSig) {
+      this._setSig = sig;
+      const groups = {};
+      for (const id of ids) { const g = this._groupOf(id); if (g) (groups[g] = groups[g] || []).push(id); }
+      const order = [...SETTINGS_GROUPS.map(x => x[0]), 'grp_other'].filter(g => groups[g]?.length);
+      body.innerHTML = order.length ? order.map(g => `<div class="glass sgrp"><h3>${esc(this._t(g))}</h3>` +
+        groups[g].sort((a, b) => this._domRank(a) - this._domRank(b)).map(id => this._setRow(id)).join('') + '</div>').join('')
+        : `<div class="glass sgrp"><p class="sempty">${esc(this._t('set_empty'))}</p></div>`;
+    }
+    const active = this.shadowRoot.activeElement;
+    body.querySelectorAll('[data-eid]').forEach(el => {
+      const st = this._hass.states[el.dataset.eid]; if (!st || el === active) return;
+      const bad = BAD_STATES.includes(String(st.state).toLowerCase());
+      if (el.matches('input[type="number"]')) { if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
+      else if (el.matches('select')) { if (!bad && el.value !== st.state) el.value = st.state; el.disabled = bad; }
+      else if (el.classList.contains('tgl')) { el.classList.toggle('on', st.state === 'on'); el.disabled = bad; el.setAttribute('aria-pressed', String(st.state === 'on')); }
+      else if (el.classList.contains('sbtn')) el.disabled = String(st.state).toLowerCase() === 'unavailable'; /* buttons are 'unknown' until pressed */
+      else if (el.classList.contains('sval')) {
+        const u = st.attributes?.unit_of_measurement;
+        this._txt(el, bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`);
+      }
+    });
+  }
+  _domRank(id) { return { number: 0, select: 1, switch: 2, button: 3, sensor: 4, binary_sensor: 5 }[id.split('.')[0]] ?? 6; }
+  _setRow(id) {
+    const st = this._hass.states[id], dom = id.split('.')[0], a = st.attributes || {}, name = esc(this._entName(id));
+    let ctl;
+    if (dom === 'number' || dom === 'input_number') {
+      ctl = `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
+        (a.unit_of_measurement ? `<small>${esc(a.unit_of_measurement)}</small>` : '');
+    } else if (dom === 'select') {
+      ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+    } else if (dom === 'switch') {
+      ctl = `<button class="tgl" data-action="set-toggle" data-eid="${id}" aria-label="${name}"><i></i></button>`;
+    } else if (dom === 'button') {
+      ctl = `<button class="sbtn" data-action="set-press" data-eid="${id}">${esc(this._t('set_press'))}</button>`;
+    } else {
+      ctl = `<b class="sval" data-eid="${id}">—</b>`;
+    }
+    return `<div class="srow"><span class="sname">${name}</span><span class="sctl">${ctl}</span></div>`;
+  }
+  _setChange(el) {
+    if (this._ro) { this._setSig = ''; this._updateSettings(); return undefined; }
+    const id = el.dataset.eid, name = this._entName(id);
+    const done = () => this._toast(this._t('set_saved', { x: name }));
+    const fail = () => { this._toast(this._t('toast_err')); this._setSig = ''; this._updateSettings(); };
+    if (el.dataset.set === 'number') {
+      const v = Number(String(el.value).replace(',', '.')); if (!Number.isFinite(v)) return fail();
+      this._call('number', 'set_value', { entity_id: id, value: v }).then(done, fail);
+    } else if (el.dataset.set === 'select') {
+      this._call('select', 'select_option', { entity_id: id, option: el.value }).then(done, fail);
+    }
+    return undefined;
+  }
+  _setToggle(id) {
+    const st = this._hass?.states?.[id]; if (!st) return;
+    this._call('switch', st.state === 'on' ? 'turn_off' : 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+  }
+  _setPress(id) {
+    const name = this._entName(id), code = this._code(this._hass?.states?.[id]?.attributes?.friendly_name);
+    if (code !== 'refresh' && !window.confirm(this._t('set_confirm', { x: name }))) return;
+    this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
   }
   _drawStats() {
     const el = this._r.stats; if (!el) return;
@@ -699,7 +871,7 @@ class HaSmartChargerCard extends HTMLElement {
     const avg = pts.length ? pts.reduce((a, x) => a + x.p, 0) / pts.length : NaN;
     let wh = 0; for (let n = 1; n < pts.length; n++) wh += pts[n - 1].p * (pts[n].t - pts[n - 1].t) / 3600000;
     const cell = (l, v) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
-    el.innerHTML = cell(t('st_vmax'), `${this._f(mx('v'), 2)} ${t('v')}`) + cell(t('st_imax'), `${this._f(mx('i'), 3)} ${t('a')}`) +
+    el.innerHTML = cell(t('st_vmax'), `${this._f(mx('v'), 2)} ${t('v')}`) + cell(t('st_imax'), `${this._f(mx('i'), 2)} ${t('a')}`) +
       cell(t('st_pmax'), `${this._f(mx('p'), 1)} ${t('w')}`) + cell(t('st_pavg'), `${this._f(avg, 1)} ${t('w')}`) +
       cell(t('st_wh'), `${this._f(wh, 2)} ${t('wh')}`) + cell(t('st_win'), String(this._minutes));
   }
