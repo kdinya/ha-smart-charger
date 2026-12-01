@@ -1,6 +1,13 @@
 # Changelog
 
-## 2026.12.1 (beta)
+## 2026.12.1-beta
+
+### Added
+
+- Hyper-realistic XY6020L benchtop power supply illustration with authentic CNC anodized aluminum chassis, Torx hex screws, recessed TFT color screen, rotary encoder knob with knurled grip pattern and finger dimple, illuminated tactile output power button, and heavy-duty banana binding posts with chrome collars and brass jack receptacles.
+- Dynamic screen readouts on the PSU illustration: live Voltage (amber), Current (cyan), Power (mint), status badges (CV/CC, OUT:ON/OFF, lock state) and live setpoints (V_SET, I_SET).
+- Interactive power button on the PSU illustration to toggle output on/off with ambient LED glow.
+- Beta release format for HACS pre-release tracking.
 
 ### Added
 

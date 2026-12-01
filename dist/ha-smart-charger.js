@@ -1,5 +1,5 @@
 /* XY6020L Smart Charger Card — standalone, dependency-free Lovelace card. */
-const CARD_VERSION = '2026.12.1 (beta)';
+const CARD_VERSION = '2026.12.1-beta';
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
@@ -177,158 +177,311 @@ const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
 /*  PSU illustration (inline SVG). Display shows live values.          */
 /* ------------------------------------------------------------------ */
 function psuSvg() {
-  let vents = '';
-  for (let i = 0; i < 11; i++) {
-    const y = 88 + i * 12.8;
-    vents += `<rect x="28" y="${y.toFixed(1)}" width="22" height="5.5" rx="2.7" fill="#181b22" stroke="#333842" stroke-width="0.8" transform="skewY(-19) translate(0, 16)"/>`;
-  }
   return `
-<svg class="psu" viewBox="0 0 460 340" role="img" aria-label="XY6020L">
+<svg class="psu" viewBox="0 0 460 320" role="img" aria-label="XY6020L Smart Power Supply" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <filter id="fContactShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-    <filter id="fTableRef" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-    <filter id="fGlowWide" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-    <filter id="fGlowLcd" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <!-- Soft shadows and glows -->
+    <filter id="pContactShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="0" dy="10" result="offsetblur"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e4e8ef"/><stop offset="4%" stop-color="#cbd1dc"/>
-      <stop offset="45%" stop-color="#b3b9c5"/><stop offset="98%" stop-color="#9ba2af"/><stop offset="100%" stop-color="#818793"/>
+    <filter id="pSoftShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="pLcdGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="pBtnGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+
+    <!-- Metal gradients -->
+    <linearGradient id="pBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebedf2"/>
+      <stop offset="3%" stop-color="#dde1e9"/>
+      <stop offset="40%" stop-color="#c5cbd6"/>
+      <stop offset="85%" stop-color="#b2b9c6"/>
+      <stop offset="100%" stop-color="#9ea6b5"/>
     </linearGradient>
-    <linearGradient id="gFrontChamfer" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.7"/>
+    <linearGradient id="pChassisTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#555c69"/>
+      <stop offset="100%" stop-color="#3b414c"/>
     </linearGradient>
-    <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#474d58"/><stop offset="50%" stop-color="#5a616d"/><stop offset="100%" stop-color="#78808d"/>
+    <linearGradient id="pBevelHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.1"/>
     </linearGradient>
-    <linearGradient id="gSideTop" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#a0a7b4" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
+    <linearGradient id="pDarkBevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2229"/>
+      <stop offset="100%" stop-color="#0c0e12"/>
     </linearGradient>
-    <linearGradient id="gScreenBezel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1e2127"/><stop offset="100%" stop-color="#08090c"/>
+    <linearGradient id="pScreenGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
     </linearGradient>
-    <linearGradient id="gGlassSheen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="35%" stop-color="#ffffff" stop-opacity="0.03"/><stop offset="65%" stop-color="#ffffff" stop-opacity="0.0"/>
-    </linearGradient>
-    <radialGradient id="gKnobFace" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#c8ced8"/><stop offset="80%" stop-color="#8a919e"/><stop offset="100%" stop-color="#636975"/>
+
+    <!-- Knob radial gradients -->
+    <radialGradient id="pKnobRim" cx="36%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#e2e6ee"/>
+      <stop offset="60%" stop-color="#8d94a2"/>
+      <stop offset="100%" stop-color="#515764"/>
     </radialGradient>
-    <radialGradient id="gKnobRim" cx="40%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#d0d5df"/><stop offset="100%" stop-color="#4f5460"/>
+    <radialGradient id="pKnobFace" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="25%" stop-color="#dce1ea"/>
+      <stop offset="65%" stop-color="#a6afbf"/>
+      <stop offset="90%" stop-color="#7e8796"/>
+      <stop offset="100%" stop-color="#606875"/>
     </radialGradient>
-    <radialGradient id="gBtnFace" cx="50%" cy="40%" r="65%">
-      <stop offset="0%" stop-color="#38a5ff"/><stop offset="100%" stop-color="#0055d6"/>
+    <radialGradient id="pKnobDimple" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#333842"/>
+      <stop offset="60%" stop-color="#727987"/>
+      <stop offset="100%" stop-color="#cbd1dc"/>
     </radialGradient>
-    <radialGradient id="gTermBlack" cx="38%" cy="32%" r="65%">
-      <stop offset="0%" stop-color="#4f545e"/><stop offset="60%" stop-color="#1c1e23"/><stop offset="100%" stop-color="#08090a"/>
+
+    <!-- Binding Posts -->
+    <radialGradient id="pChromeBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#d6dae2"/>
+      <stop offset="85%" stop-color="#8b92a0"/>
+      <stop offset="100%" stop-color="#525864"/>
     </radialGradient>
-    <radialGradient id="gTermRed" cx="38%" cy="32%" r="65%">
-      <stop offset="0%" stop-color="#ff5e52"/><stop offset="60%" stop-color="#d2140a"/><stop offset="100%" stop-color="#750802"/>
+    <radialGradient id="pGoldCore" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffe89e"/>
+      <stop offset="50%" stop-color="#c99732"/>
+      <stop offset="100%" stop-color="#6e4f10"/>
     </radialGradient>
-    <radialGradient id="gChromePost" cx="40%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#c8cdd6"/><stop offset="100%" stop-color="#6d7380"/>
+    <radialGradient id="pTermRed" cx="36%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff695e"/>
+      <stop offset="45%" stop-color="#e01b10"/>
+      <stop offset="85%" stop-color="#8c0d06"/>
+      <stop offset="100%" stop-color="#4a0401"/>
+    </radialGradient>
+    <radialGradient id="pTermBlack" cx="36%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#535966"/>
+      <stop offset="50%" stop-color="#232730"/>
+      <stop offset="85%" stop-color="#111317"/>
+      <stop offset="100%" stop-color="#040507"/>
+    </radialGradient>
+
+    <!-- Screws -->
+    <radialGradient id="pScrew" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#a0a7b4"/>
+      <stop offset="90%" stop-color="#4f5460"/>
+      <stop offset="100%" stop-color="#2c3038"/>
     </radialGradient>
   </defs>
 
-  <!-- Ambient Contact Shadow & Tabletop Reflection -->
-  <ellipse cx="236" cy="296" rx="210" ry="12" fill="#101828" opacity="0.28" filter="url(#fContactShadow)"/>
-  <g opacity="0.14" filter="url(#fTableRef)" transform="translate(0, 568) scale(1, -0.92)">
-    <polygon points="12,82 118,46 118,284 12,242" fill="url(#gSide)"/>
-    <rect x="118" y="46" width="326" height="238" rx="14" fill="url(#gFront)"/>
-  </g>
+  <!-- Ground Tabletop Shadow -->
+  <ellipse cx="230" cy="292" rx="215" ry="14" fill="#0d1527" opacity="0.25" filter="url(#pContactShadow)"/>
+  <ellipse cx="230" cy="289" rx="195" ry="7" fill="#020611" opacity="0.45" filter="url(#pSoftShadow)"/>
 
   <!-- Rubber Feet -->
-  <rect x="136" y="281" width="28" height="7" rx="3.5" fill="#121418"/>
-  <rect x="396" y="281" width="28" height="7" rx="3.5" fill="#121418"/>
-  <rect x="22" y="239" width="22" height="6" rx="3" fill="#0d0e12"/>
+  <rect x="42" y="274" width="34" height="9" rx="4" fill="#181b22" stroke="#0a0c10" stroke-width="1"/>
+  <rect x="384" y="274" width="34" height="9" rx="4" fill="#181b22" stroke="#0a0c10" stroke-width="1"/>
 
-  <!-- Left Side Panel -->
-  <polygon points="12,82 118,46 118,284 12,242" fill="url(#gSide)"/>
-  <polygon points="12,82 118,46 118,50 12,86" fill="url(#gSideTop)"/>
+  <!-- Main Enclosure Outer Chamfer/Bevel (3D border) -->
+  <rect x="18" y="22" width="424" height="258" rx="16" fill="#808794"/>
+  <rect x="19" y="23" width="422" height="256" rx="15" fill="#3a404c"/>
+  <path d="M22 25 L438 25 A13 13 0 0 1 438 30 L22 30 Z" fill="#ffffff" opacity="0.6"/>
 
-  <!-- Circular fan grille on side -->
-  <g transform="translate(82, 160) scale(0.48, 0.95) skewY(-19)">
-    <circle cx="0" cy="0" r="32" fill="#1c2027" stroke="#404652" stroke-width="1.5"/>
-    <circle cx="0" cy="0" r="9" fill="#2f3540"/>
-    <circle cx="0" cy="0" r="18" fill="none" stroke="#111317" stroke-width="5" stroke-dasharray="9.5 4.5"/>
-    <circle cx="0" cy="0" r="26" fill="none" stroke="#111317" stroke-width="6" stroke-dasharray="14 6.5"/>
-    <circle cx="-24" cy="-24" r="2" fill="#626978"/><circle cx="24" cy="-24" r="2" fill="#626978"/>
-    <circle cx="-24" cy="24" r="2" fill="#626978"/><circle cx="24" cy="24" r="2" fill="#626978"/>
+  <!-- Main Faceplate (Anodized Aluminum) -->
+  <rect x="22" y="26" width="416" height="250" rx="13" fill="url(#pBody)"/>
+
+  <!-- Top and Left Subtle Light Catch Lines -->
+  <path d="M35 27 L425 27" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M23 37 L23 265" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+  <path d="M23 275 L437 275" stroke="#484f5c" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- Corner Hex Socket Screws -->
+  <!-- Top Left -->
+  <circle cx="36" cy="40" r="4.5" fill="url(#pScrew)"/>
+  <circle cx="36" cy="40" r="2.2" fill="#1e2229"/>
+  <!-- Top Right -->
+  <circle cx="424" cy="40" r="4.5" fill="url(#pScrew)"/>
+  <circle cx="424" cy="40" r="2.2" fill="#1e2229"/>
+  <!-- Bottom Left -->
+  <circle cx="36" cy="262" r="4.5" fill="url(#pScrew)"/>
+  <circle cx="36" cy="262" r="2.2" fill="#1e2229"/>
+  <!-- Bottom Right -->
+  <circle cx="424" cy="262" r="4.5" fill="url(#pScrew)"/>
+  <circle cx="424" cy="262" r="2.2" fill="#1e2229"/>
+
+  <!-- Branding Badge -->
+  <g transform="translate(48, 44)">
+    <text x="0" y="0" font-family="'SF Pro Display', -apple-system, Roboto, 'Segoe UI', sans-serif" font-size="12" font-weight="900" fill="#202b3d" letter-spacing="0.8">XY6020L</text>
+    <text x="64" y="0" font-family="'SF Pro Display', -apple-system, Roboto, 'Segoe UI', sans-serif" font-size="8.5" font-weight="700" fill="#606c80" letter-spacing="0.4">PROGRAMMABLE CNC DC SUPPLY</text>
   </g>
 
-  <!-- 11 Side slot vents -->
-  <g>${vents}</g>
+  <!-- ==================== LCD DISPLAY ==================== -->
+  <!-- Bezel Outer Frame (Recessed stepped frame) -->
+  <rect x="46" y="56" width="268" height="152" rx="10" fill="#141820" stroke="#2a303d" stroke-width="1.5"/>
+  <rect x="48" y="58" width="264" height="148" rx="8" fill="#090c12"/>
+  <path d="M49 205 L311 205" stroke="#3d4657" stroke-width="0.8" opacity="0.6"/>
 
-  <!-- Side chassis hex fasteners -->
-  <circle cx="110" cy="58" r="2.6" fill="#30353f" stroke="#8e96a4" stroke-width="0.8"/>
-  <circle cx="110" cy="272" r="2.6" fill="#30353f" stroke="#8e96a4" stroke-width="0.8"/>
+  <!-- Inner Display Screen (Deep OLED/TFT black) -->
+  <rect x="52" y="62" width="256" height="140" rx="5" fill="#020409"/>
 
-  <!-- Front Plate -->
-  <rect x="118" y="46" width="326" height="238" rx="14" fill="url(#gFront)"/>
-  <path d="M118 60 Q118 46 132 46 L430 46 Q444 46 444 60" fill="none" stroke="url(#gFrontChamfer)" stroke-width="1.8"/>
-  <line x1="118" y1="46" x2="118" y2="284" stroke="rgba(255,255,255,0.7)" stroke-width="1.4"/>
-  <line x1="118" y1="284" x2="444" y2="284" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+  <!-- Screen Top Bar -->
+  <g transform="translate(58, 76)">
+    <!-- CV / CC Mode Badge -->
+    <rect data-r="psuModeBox" x="0" y="-10" width="30" height="13" rx="2.5" fill="#052e16" stroke="#16a34a" stroke-width="0.8"/>
+    <text data-r="psuModeTxt" x="15" y="-1" font-family="monospace, sans-serif" font-size="9" font-weight="900" fill="#22c55e" text-anchor="middle">CV</text>
 
-  <!-- Recessed LCD Display Frame -->
-  <rect x="136" y="64" width="184" height="156" rx="10" fill="url(#gScreenBezel)"/>
-  <rect x="136" y="64" width="184" height="156" rx="10" fill="none" stroke="#2c313a" stroke-width="1.5"/>
-  <rect x="142" y="70" width="172" height="144" rx="6" fill="#020408"/>
+    <!-- Out ON/OFF Badge -->
+    <rect data-r="psuOutBox" x="35" y="-10" width="38" height="13" rx="2.5" fill="#082f49" stroke="#0284c7" stroke-width="0.8"/>
+    <text data-r="psuOutTxt" x="54" y="-1" font-family="monospace, sans-serif" font-size="9" font-weight="800" fill="#38bdf8" text-anchor="middle">OUT:ON</text>
 
-  <!-- Digital Readouts on Screen -->
-  <g filter="url(#fGlowLcd)" font-family="'SF Pro Display',-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="800">
-    <text x="154" y="118" font-size="43" fill="#ffd215" letter-spacing="-0.5">
-      <tspan data-r="psuV">--.--</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#ffdc42">v</tspan>
-    </text>
-    <text x="154" y="163" font-size="43" fill="#00e5ff" letter-spacing="-0.5">
-      <tspan data-r="psuA">-.---</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#54f0ff">A</tspan>
-    </text>
-    <text x="154" y="206" font-size="43" fill="#00ff73" letter-spacing="-0.5">
-      <tspan data-r="psuW">--.--</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#42ff99">w</tspan>
+    <!-- Lock Icon / Badge -->
+    <rect data-r="psuLockBox" x="78" y="-10" width="22" height="13" rx="2.5" fill="#27272a" stroke="#52525b" stroke-width="0.8"/>
+    <text data-r="psuLockTxt" x="89" y="-1" font-family="monospace, sans-serif" font-size="8.5" font-weight="800" fill="#d4d4d8" text-anchor="middle">🔒</text>
+
+    <!-- Setpoints in Screen Header -->
+    <text x="242" y="-1" font-family="'SF Mono', 'Courier New', monospace" font-size="9.5" font-weight="700" fill="#94a3b8" text-anchor="end">
+      SET: <tspan data-r="psuSetV" fill="#facc15">14.40V</tspan> <tspan data-r="psuSetI" fill="#38bdf8">5.000A</tspan>
     </text>
   </g>
 
-  <!-- Glass sheen diagonal reflection on LCD -->
-  <rect x="142" y="70" width="172" height="144" rx="6" fill="url(#gGlassSheen)"/>
+  <!-- Screen Divider Line -->
+  <line x1="56" y1="82" x2="304" y2="82" stroke="#1e293b" stroke-width="0.8"/>
 
-  <!-- Rotary Encoder Knob -->
-  <circle cx="384" cy="118" r="44" fill="#101318" opacity="0.35" filter="url(#fContactShadow)"/>
-  <circle cx="384" cy="116" r="41" fill="url(#gKnobRim)"/>
-  <circle cx="384" cy="116" r="38" fill="none" stroke="#2a2f38" stroke-width="5" stroke-dasharray="2.5 1.5"/>
-  <circle cx="384" cy="116" r="35" fill="url(#gKnobFace)"/>
-  <circle cx="384" cy="116" r="28" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"/>
-  <circle cx="384" cy="116" r="21" fill="none" stroke="rgba(80,90,105,0.4)" stroke-width="1"/>
-  <path d="M358 102 A32 32 0 0 1 386 86" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <!-- Main Digital Readouts (V, A, W) -->
+  <g filter="url(#pLcdGlow)" font-family="'SF Pro Display', -apple-system, Roboto, 'Segoe UI', monospace, sans-serif" font-weight="800">
+    <!-- Voltage -->
+    <text x="64" y="118" font-size="34" fill="#ffd215" letter-spacing="-0.5">
+      <tspan data-r="psuV">--.--</tspan><tspan font-size="16" font-weight="700" dx="5" fill="#ffe266">V</tspan>
+    </text>
 
-  <!-- Power Push Button -->
-  <circle data-r="psuGlow" class="psu-glow" cx="384" cy="214" r="38" fill="#0084ff" filter="url(#fGlowWide)"/>
-  <circle cx="384" cy="214" r="32" fill="#0d1728" stroke="#1f2838" stroke-width="1.5"/>
-  <circle cx="384" cy="214" r="27" fill="url(#gBtnFace)" stroke="#6bc4ff" stroke-width="1.8"/>
-  <circle cx="384" cy="214" r="22" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-  <path d="M373.2 204.6 A13 13 0 1 0 394.8 204.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
-  <line x1="384" y1="199" x2="384" y2="211" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+    <!-- Current -->
+    <text x="64" y="154" font-size="34" fill="#00e5ff" letter-spacing="-0.5">
+      <tspan data-r="psuA">-.---</tspan><tspan font-size="16" font-weight="700" dx="5" fill="#67f2ff">A</tspan>
+    </text>
 
-  <!-- Binding Posts -->
-  <g font-family="Arial,sans-serif" font-weight="800" fill="#22262e" font-size="18" text-anchor="middle">
-    <text x="178" y="243">−</text>
-    <text x="304" y="243">+</text>
+    <!-- Power -->
+    <text x="64" y="190" font-size="34" fill="#00ff88" letter-spacing="-0.5">
+      <tspan data-r="psuW">--.--</tspan><tspan font-size="16" font-weight="700" dx="5" fill="#6effbd">W</tspan>
+    </text>
   </g>
 
-  <!-- Negative Binding Post (Black) -->
-  <circle cx="178" cy="258" r="27" fill="url(#gChromePost)"/>
-  <circle cx="178" cy="258" r="21" fill="url(#gTermBlack)"/>
-  <circle cx="178" cy="258" r="18" fill="none" stroke="#2b2e36" stroke-width="3" stroke-dasharray="3.5 2"/>
-  <circle cx="178" cy="258" r="13" fill="#121317"/>
-  <circle cx="178" cy="258" r="7.5" fill="#050607" stroke="#383d47" stroke-width="1.2"/>
-  <circle cx="171" cy="250" r="3.5" fill="#ffffff" opacity="0.4"/>
+  <!-- Glass Sheen / Reflection on LCD -->
+  <path d="M52 62 L180 62 L80 202 L52 202 Z" fill="url(#pScreenGlass)" pointer-events="none"/>
+  <rect x="52" y="62" width="256" height="140" rx="5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" pointer-events="none"/>
 
-  <!-- Positive Binding Post (Red) -->
-  <circle cx="304" cy="258" r="27" fill="url(#gChromePost)"/>
-  <circle cx="304" cy="258" r="21" fill="url(#gTermRed)"/>
-  <circle cx="304" cy="258" r="18" fill="none" stroke="#a81108" stroke-width="3" stroke-dasharray="3.5 2"/>
-  <circle cx="304" cy="258" r="13" fill="#8a0c05"/>
-  <circle cx="304" cy="258" r="7.5" fill="#250402" stroke="#ff6357" stroke-width="1.2"/>
-  <circle cx="297" cy="250" r="3.5" fill="#ffffff" opacity="0.45"/>
+  <!-- ==================== ROTARY ENCODER KNOB ==================== -->
+  <g transform="translate(378, 108)" class="psu-knob-group">
+    <!-- Knob Drop Shadow -->
+    <circle cx="0" cy="5" r="42" fill="#0e131d" opacity="0.32" filter="url(#pSoftShadow)"/>
+
+    <!-- Outer Knurled Ring -->
+    <circle cx="0" cy="0" r="40" fill="url(#pKnobRim)"/>
+    <!-- Fine knurling texture teeth -->
+    <circle cx="0" cy="0" r="38" fill="none" stroke="#252a34" stroke-width="4" stroke-dasharray="2 1.6"/>
+
+    <!-- Stepped Bevel Ring -->
+    <circle cx="0" cy="0" r="36" fill="url(#pKnobFace)"/>
+    <circle cx="0" cy="0" r="35.5" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.8"/>
+    <circle cx="0" cy="0" r="28" fill="none" stroke="#5a6272" stroke-width="0.8" opacity="0.4"/>
+    <circle cx="0" cy="0" r="21" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.5"/>
+
+    <!-- Finger Dimple / Indentation -->
+    <circle cx="-14" cy="-14" r="8" fill="url(#pKnobDimple)"/>
+    <circle cx="-14" cy="-14" r="7.5" fill="none" stroke="#1c2027" stroke-width="0.7"/>
+
+    <!-- Specular Highlight Arc -->
+    <path d="M-26 -16 A32 32 0 0 1 12 -30" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <!-- Rotary Knob Label -->
+  <text x="378" y="162" font-family="'SF Pro Text', -apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748b" text-anchor="middle" letter-spacing="0.5">ADJUST / PUSH</text>
+
+  <!-- ==================== POWER PUSH-BUTTON ==================== -->
+  <g transform="translate(378, 218)" class="psu-btn-group" data-action="toggle" style="cursor:pointer">
+    <!-- Active LED Glow (Controlled by output state) -->
+    <circle data-r="psuGlow" class="psu-glow" cx="0" cy="0" r="32" fill="#00e5ff" opacity="0.7" filter="url(#pBtnGlow)"/>
+
+    <!-- Button Recessed Well -->
+    <circle cx="0" cy="2" r="27" fill="#111620" stroke="#232936" stroke-width="1.2"/>
+
+    <!-- Button Chrome Bezel -->
+    <circle cx="0" cy="0" r="24" fill="url(#pChromeBase)"/>
+
+    <!-- Button Center Cap -->
+    <circle data-r="psuBtnCap" cx="0" cy="0" r="20" fill="#0077e6" stroke="#38bdf8" stroke-width="1.2"/>
+    <circle cx="0" cy="0" r="17" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.8"/>
+
+    <!-- Power Symbol -->
+    <path d="M-7 -4 A9 9 0 1 0 7 -4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="0" y1="-9" x2="0" y2="0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <text x="378" y="258" font-family="'SF Pro Text', -apple-system, sans-serif" font-size="9" font-weight="800" fill="#475569" text-anchor="middle" letter-spacing="0.5">OUTPUT</text>
+
+  <!-- ==================== BINDING POSTS ==================== -->
+  <!-- Left: Negative Output (Black) -->
+  <g transform="translate(130, 240)">
+    <!-- Label -->
+    <text x="0" y="-18" font-family="'SF Pro Display', sans-serif" font-size="16" font-weight="900" fill="#1e293b" text-anchor="middle">−</text>
+    <text x="0" y="-6" font-family="'SF Pro Text', sans-serif" font-size="8.5" font-weight="800" fill="#64748b" text-anchor="middle">GND / −</text>
+
+    <!-- Post Shadow -->
+    <circle cx="0" cy="4" r="22" fill="#0d131f" opacity="0.3" filter="url(#pSoftShadow)"/>
+
+    <!-- Chrome Flanged Collar -->
+    <circle cx="0" cy="0" r="20" fill="url(#pChromeBase)"/>
+    <circle cx="0" cy="0" r="17" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.7"/>
+
+    <!-- Black Ribbed Cap -->
+    <circle cx="0" cy="0" r="15" fill="url(#pTermBlack)"/>
+    <!-- Knurl grooves -->
+    <circle cx="0" cy="0" r="13" fill="none" stroke="#3b4252" stroke-width="2.2" stroke-dasharray="2.8 1.8"/>
+
+    <!-- Banana Plug Center Core (Gold/Brass Plated Receptacle) -->
+    <circle cx="0" cy="0" r="7" fill="url(#pGoldCore)"/>
+    <circle cx="0" cy="0" r="4.5" fill="#080a0f" stroke="#251a02" stroke-width="0.8"/>
+
+    <!-- Top Highlight -->
+    <circle cx="-5" cy="-5" r="2.5" fill="#ffffff" opacity="0.4"/>
+  </g>
+
+  <!-- Right: Positive Output (Red) -->
+  <g transform="translate(230, 240)">
+    <!-- Label -->
+    <text x="0" y="-18" font-family="'SF Pro Display', sans-serif" font-size="16" font-weight="900" fill="#dc2626" text-anchor="middle">+</text>
+    <text x="0" y="-6" font-family="'SF Pro Text', sans-serif" font-size="8.5" font-weight="800" fill="#dc2626" text-anchor="middle">OUT / +</text>
+
+    <!-- Post Shadow -->
+    <circle cx="0" cy="4" r="22" fill="#0d131f" opacity="0.3" filter="url(#pSoftShadow)"/>
+
+    <!-- Chrome Flanged Collar -->
+    <circle cx="0" cy="0" r="20" fill="url(#pChromeBase)"/>
+    <circle cx="0" cy="0" r="17" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.7"/>
+
+    <!-- Red Ribbed Cap -->
+    <circle cx="0" cy="0" r="15" fill="url(#pTermRed)"/>
+    <!-- Knurl grooves -->
+    <circle cx="0" cy="0" r="13" fill="none" stroke="#ff786e" stroke-width="2.2" stroke-dasharray="2.8 1.8" opacity="0.7"/>
+
+    <!-- Banana Plug Center Core (Gold/Brass Plated Receptacle) -->
+    <circle cx="0" cy="0" r="7" fill="url(#pGoldCore)"/>
+    <circle cx="0" cy="0" r="4.5" fill="#200502" stroke="#400b05" stroke-width="0.8"/>
+
+    <!-- Top Highlight -->
+    <circle cx="-5" cy="-5" r="2.5" fill="#ffffff" opacity="0.5"/>
+  </g>
+
+  <!-- Chassis Ventilation Slots (Bottom Right under screen) -->
+  <g opacity="0.45">
+    <rect x="290" y="246" width="3" height="12" rx="1.5" fill="#1e2532"/>
+    <rect x="296" y="246" width="3" height="12" rx="1.5" fill="#1e2532"/>
+    <rect x="302" y="246" width="3" height="12" rx="1.5" fill="#1e2532"/>
+    <rect x="308" y="246" width="3" height="12" rx="1.5" fill="#1e2532"/>
+  </g>
 </svg>`;
 }
 
@@ -439,7 +592,9 @@ svg{display:inline-block;vertical-align:middle}
 /* ---- Row 1: PSU + Gauges + Stats ---- */
 .row1{display:grid;grid-template-columns:360px minmax(0,1.45fr) minmax(0,0.85fr);gap:14px;align-items:stretch}
 .psu-cell{display:flex;align-items:center;justify-content:center;padding:4px 6px;background:transparent;border:0;box-shadow:none}
-.psusvg{width:100%;max-height:220px;height:auto;display:block}
+.psu{width:100%;max-height:240px;height:auto;display:block;filter:drop-shadow(0 12px 24px rgba(15,23,42,.16));transition:filter .2s ease}
+.psu:hover{filter:drop-shadow(0 16px 30px rgba(15,23,42,.22))}
+.psu [data-action]{cursor:pointer}
 
 .rightcol{display:flex;flex-direction:column;gap:12px}
 
@@ -772,6 +927,7 @@ class HaSmartChargerCard extends HTMLElement {
   /* ---- actions ---- */
   _action(a, el) {
     switch (a) {
+      case 'toggle': return this._state('output') === 'on' ? this._turnOff() : this._turnOn();
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
@@ -939,6 +1095,36 @@ class HaSmartChargerCard extends HTMLElement {
     this._txt(r.psuV, Number.isFinite(s.v) ? s.v.toFixed(2) : '--.--');
     this._txt(r.psuA, Number.isFinite(s.i) ? s.i.toFixed(3) : '-.---');
     this._txt(r.psuW, Number.isFinite(s.p) ? s.p.toFixed(2) : '--.--');
+    if (r.psuSetV) this._txt(r.psuSetV, Number.isFinite(s.vs) ? s.vs.toFixed(2) + 'V' : '--.--V');
+    if (r.psuSetI) this._txt(r.psuSetI, Number.isFinite(s.is) ? s.is.toFixed(3) + 'A' : '-.---A');
+    if (r.psuModeTxt) {
+      const mode = (s.mode || 'CV').toUpperCase();
+      this._txt(r.psuModeTxt, mode);
+      const isCC = mode === 'CC';
+      if (r.psuModeBox) {
+        r.psuModeBox.setAttribute('fill', isCC ? '#451a03' : '#052e16');
+        r.psuModeBox.setAttribute('stroke', isCC ? '#d97706' : '#16a34a');
+      }
+      r.psuModeTxt.setAttribute('fill', isCC ? '#fbbf24' : '#22c55e');
+    }
+    if (r.psuOutTxt) {
+      const on = s.out === 'on';
+      this._txt(r.psuOutTxt, on ? 'OUT:ON' : 'OUT:OFF');
+      if (r.psuOutBox) {
+        r.psuOutBox.setAttribute('fill', on ? '#082f49' : '#18181b');
+        r.psuOutBox.setAttribute('stroke', on ? '#0284c7' : '#3f3f46');
+      }
+      r.psuOutTxt.setAttribute('fill', on ? '#38bdf8' : '#71717a');
+      if (r.psuGlow) r.psuGlow.style.opacity = on ? '0.75' : '0';
+      if (r.psuBtnCap) {
+        r.psuBtnCap.setAttribute('fill', on ? '#0077e6' : '#1e293b');
+        r.psuBtnCap.setAttribute('stroke', on ? '#38bdf8' : '#475569');
+      }
+    }
+    if (r.psuLockTxt && r.psuLockBox) {
+      r.psuLockTxt.style.display = this._locked ? '' : 'none';
+      r.psuLockBox.style.display = this._locked ? '' : 'none';
+    }
     this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 3));
     this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
     this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 3)} ${t('a')}`);
