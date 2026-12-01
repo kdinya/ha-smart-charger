@@ -1,0 +1,7 @@
+{
+  "name": "XY6020L Smart Charger Card",
+  "filename": "ha-smart-charger.js",
+  "content_in_root": false,
+  "homeassistant": "2024.1.0",
+  "hacs": "2.0.0"
+}
