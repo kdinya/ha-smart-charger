@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.12.2-beta
+## 2026.12.1-beta
 
 ### Changed
 
@@ -22,9 +22,7 @@
 - The fallback sparkline path is now valid SVG when no samples are available.
 - Missing icon for unconfigured protections (`undefined` was shown).
 
-## 2026.12.1-beta
-
-### Added
+### Initial 2026.12.1-beta Features
 
 - Hyper-realistic XY6020L benchtop power supply illustration with authentic CNC anodized aluminum chassis, Torx hex screws, recessed TFT color screen, rotary encoder knob with knurled grip pattern and finger dimple, illuminated tactile output power button, and heavy-duty banana binding posts with chrome collars and brass jack receptacles.
 - Dynamic screen readouts on the PSU illustration: live Voltage (amber), Current (cyan), Power (mint), status badges (CV/CC, OUT:ON/OFF, lock state) and live setpoints (V_SET, I_SET).
