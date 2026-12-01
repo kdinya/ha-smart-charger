@@ -1,2 +1,6 @@
 secrets.yaml
 .esphome/
+
+# Ensure dist is tracked even with global ignores
+!dist/
+!dist/**
