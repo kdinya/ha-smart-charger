@@ -43,6 +43,7 @@
 
 ## 6. Version and release policy
 
+- Do not create release `2026.12.2-beta` or any new releases/tags without explicit owner instruction. Work strictly with the current version until told otherwise.
 - Use the release format `YYYY.MM.N`, for example `2026.12.1`: four-digit year, two-digit month, and release sequence within that month starting at `1`.
 - Synchronize the version in `dist/ha-smart-charger.js`, `CHANGELOG.md`, release tag and GitHub Release title/notes.
 - Do not use the old `v1.0.x` or `v1.1.x` format for new releases.
