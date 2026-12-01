@@ -1,0 +1,308 @@
+# XY6020L — Lovelace dashboard
+#
+# HACS dependencies:
+#   - button-card
+#   - apexcharts-card
+#   - card-mod
+#
+# This is a complete YAML dashboard configuration. You can either import it
+# as a separate dashboard or copy the view under `views:` in an existing one.
+# Entity IDs below follow the ESPHome node name `xy6020l`.
+
+button_card_templates:
+  xy_panel:
+    show_icon: true
+    show_name: true
+    styles:
+      card:
+        - border-radius: 24px
+        - background: '#f1f6fd'
+        - box-shadow: '0 10px 26px rgba(65,110,170,.13)'
+        - padding: 18px
+      name:
+        - color: '#203452'
+        - font-weight: 800
+  xy_value:
+    show_icon: true
+    show_name: true
+    show_state: true
+    styles:
+      card:
+        - min-height: 205px
+        - border-radius: 28px
+        - background: '#f1f6fd'
+        - box-shadow: '0 12px 28px rgba(65,110,170,.14)'
+        - padding: 24px
+      icon:
+        - width: 32px
+      name:
+        - color: '#213653'
+        - font-size: 18px
+        - font-weight: 800
+      state:
+        - color: '#172b49'
+        - font-size: 48px
+        - font-weight: 800
+        - justify-self: center
+        - align-self: center
+
+views:
+  - title: XY6020L
+    path: xy6020l
+    icon: mdi:battery-charging
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:button-card
+            name: XY6020L
+            label: Smart Power Supply
+            icon: mdi:power-supply
+            show_label: true
+            custom_fields:
+              online: >-
+                [[[ const ok = states['binary_sensor.xy6020l_xy6020l_link']?.state === 'on';
+                return `<span class="dot ${ok ? 'ok' : 'bad'}"></span>${ok ? 'Онлайн' : 'Немає зв’язку'}<small>ESP32</small>`; ]]]
+              temp: >-
+                [[[ const s = states['sensor.xy6020l_t_in']; return `<ha-icon icon="mdi:thermometer"></ha-icon>${s?.state ?? '—'} °C`; ]]]
+              wifi: >-
+                [[[ const s = states['sensor.xy6020l_wifi_signal']; return `<ha-icon icon="mdi:wifi"></ha-icon>${s?.state ?? '—'} dBm`; ]]]
+            styles:
+              card:
+                - padding: 18px 22px
+                - border-radius: 26px
+                - background: 'linear-gradient(135deg,#edf5ff,#dceaff)'
+                - box-shadow: '0 12px 30px rgba(55,110,190,.18)'
+              grid:
+                - grid-template-areas: '"i n online temp wifi" "i l online temp wifi"'
+                - grid-template-columns: 70px 1fr 145px 115px 130px
+                - grid-template-rows: 30px 30px
+              icon:
+                - color: '#087eff'
+                - width: 52px
+              name:
+                - color: '#13284b'
+                - font-size: 28px
+                - font-weight: 800
+                - justify-self: start
+              label:
+                - color: '#60708c'
+                - font-size: 14px
+                - justify-self: start
+              custom_fields:
+                online:
+                  - color: '#1a9352'
+                  - background: 'rgba(255,255,255,.62)'
+                  - border-radius: 18px
+                  - padding: 10px
+                temp:
+                  - color: '#33435e'
+                  - background: 'rgba(255,255,255,.5)'
+                  - border-radius: 18px
+                  - padding: 10px
+                wifi:
+                  - color: '#33435e'
+                  - background: 'rgba(255,255,255,.5)'
+                  - border-radius: 18px
+                  - padding: 10px
+            extra_styles: |
+              .dot {display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#888}
+              .dot.ok {background:#16c866;box-shadow:0 0 10px #16c866}
+              .dot.bad {background:#ed4956}
+              small {display:block;color:#687a98;font-weight:500;margin:4px 0 0 18px}
+              ha-icon {--mdc-icon-size:18px;vertical-align:middle;margin-right:4px}
+
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                template: xy_value
+                entity: sensor.xy6020l_vout
+                name: Напруга
+                icon: mdi:flash
+                state_display: '[[[ return `${entity.state} V`; ]]]'
+                custom_fields:
+                  setpoint: '[[[ return `Встановлено: ${states["number.xy6020l_v_set"]?.state ?? "—"} V`; ]]]'
+                styles:
+                  icon: [{color: '#087eff'}]
+                  custom_fields:
+                    setpoint: [{color: '#60708c', font-size: 14px, justify-self: center}]
+              - type: custom:button-card
+                template: xy_value
+                entity: sensor.xy6020l_iout
+                name: Струм
+                icon: mdi:current-dc
+                state_display: '[[[ return `${entity.state} A`; ]]]'
+                custom_fields:
+                  setpoint: '[[[ return `Встановлено: ${states["number.xy6020l_i_set"]?.state ?? "—"} A`; ]]]'
+                styles:
+                  icon: [{color: '#16bd68'}]
+                  custom_fields:
+                    setpoint: [{color: '#60708c', font-size: 14px, justify-self: center}]
+
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                template: xy_panel
+                entity: sensor.xy6020l_pout
+                name: Потужність
+                icon: mdi:lightning-bolt
+                show_state: true
+                state_display: '[[[ return `${entity.state} W`; ]]]'
+                styles:
+                  icon: [{color: '#1682ee'}]
+                  state: [{color: '#172b49', font-size: 28px, font-weight: 800}]
+              - type: custom:button-card
+                template: xy_panel
+                entity: sensor.xy6020l_energy_total
+                name: Енергія
+                icon: mdi:battery-charging
+                show_state: true
+                state_display: '[[[ return `${entity.state} kWh`; ]]]'
+                styles:
+                  icon: [{color: '#16bd68'}]
+                  state: [{color: '#172b49', font-size: 28px, font-weight: 800}]
+
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: number.xy6020l_v_set
+                name: Напруга
+                icon: mdi:flash
+                show_state: true
+                tap_action: {action: more-info}
+                styles:
+                  card: [{padding: 15px, border-radius: 22px, background: '#f3f7fe'}]
+                  icon: [{color: '#087eff'}]
+                  name: [{color: '#203452', font-size: 16px, font-weight: 700}]
+                  state: [{color: '#087eff', font-size: 24px, font-weight: 800}]
+              - type: custom:button-card
+                entity: number.xy6020l_i_set
+                name: Струм
+                icon: mdi:current-dc
+                show_state: true
+                tap_action: {action: more-info}
+                styles:
+                  card: [{padding: 15px, border-radius: 22px, background: '#f3f7fe'}]
+                  icon: [{color: '#16bd68'}]
+                  name: [{color: '#203452', font-size: 16px, font-weight: 700}]
+                  state: [{color: '#16bd68', font-size: 24px, font-weight: 800}]
+
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: switch.xy6020l_output
+                name: Увімкнути / вимкнути
+                icon: mdi:power
+                confirmation: {text: 'Змінити стан виходу XY6020L?'}
+                tap_action: {action: toggle}
+                state:
+                  - value: 'on'
+                    styles:
+                      card: [{background: 'linear-gradient(135deg,#087eff,#35b6ff)', box-shadow: '0 12px 24px rgba(8,126,255,.3)'}]
+                      icon: [{color: white}]
+                      name: [{color: white}]
+                styles:
+                  card: [{height: 82px, border-radius: 25px, background: '#e6edf8'}]
+                  icon: [{width: 38px}]
+                  name: [{font-size: 16px, font-weight: 800}]
+              - type: custom:button-card
+                entity: button.xy6020l_soft_start
+                name: Плавний старт
+                icon: mdi:chart-line-variant
+                tap_action: {action: call-service, service: button.press, target: {entity_id: button.xy6020l_soft_start}}
+                styles:
+                  card: [{height: 82px, border-radius: 25px, background: '#dfe8f7'}]
+                  icon: [{color: '#344867', width: 34px}]
+                  name: [{color: '#344867', font-size: 15px, font-weight: 700}]
+
+          - type: markdown
+            content: |
+              ## ⭐ Швидкі налаштування
+              Профілі нижче потребують створених у Home Assistant скриптів. До їх створення ці кнопки навмисно не додаються, щоб не було помилкового запуску небезпечних параметрів.
+            card_mod:
+              style: |
+                ha-card {border-radius:22px;background:#f3f7fe;padding:4px 12px;color:#203452}
+
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: text_sensor.xy6020l_protection
+                name: Захисти
+                icon: mdi:shield-check
+                show_state: true
+                state_display: '[[[ return entity.state === "Норма" ? "Норма" : entity.state; ]]]'
+                styles:
+                  card: [{min-height: 130px, border-radius: 24px, background: '#f1f6fd'}]
+                  icon: [{color: '#18b968', width: 36px}]
+                  name: [{color: '#203452', font-size: 20px, font-weight: 800}]
+                  state: [{color: '#16a75b', font-size: 15px, font-weight: 700}]
+              - type: custom:button-card
+                entity: sensor.xy6020l_t_in
+                name: Вентилятор / температура
+                icon: mdi:fan
+                show_state: true
+                state_display: '[[[ return `${entity.state} °C`; ]]]'
+                styles:
+                  card: [{min-height: 130px, border-radius: 24px, background: '#f1f6fd'}]
+                  icon: [{color: '#1682ee', width: 40px}]
+                  name: [{color: '#203452', font-size: 18px, font-weight: 800}]
+                  state: [{color: '#1682ee', font-size: 22px, font-weight: 800}]
+
+          - type: custom:apexcharts-card
+            header:
+              show: true
+              title: Графік
+              show_states: true
+              colorize_states: true
+            graph_span: 1h
+            update_interval: 5s
+            apex_config:
+              chart:
+                height: 270
+                toolbar: {show: false}
+              stroke: {width: 2, curve: smooth}
+              legend: {show: true, position: top}
+              grid: {borderColor: '#d5e0ef'}
+            series:
+              - entity: sensor.xy6020l_vout
+                name: Напруга
+                color: '#1682ee'
+                type: area
+                opacity: 0.25
+              - entity: sensor.xy6020l_iout
+                name: Струм
+                color: '#16bd68'
+                type: line
+              - entity: sensor.xy6020l_pout
+                name: Потужність
+                color: '#f2a900'
+                type: line
+
+          - type: entities
+            title: Діагностика
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: text_sensor.xy6020l_mode
+                name: Режим CV/CC
+              - entity: sensor.xy6020l_t_in
+                name: Температура БЖ
+              - entity: sensor.xy6020l_t_ex
+                name: Зовнішня температура
+              - entity: binary_sensor.xy6020l_xy6020l_link
+                name: Modbus-зв’язок
+              - entity: button.xy6020l_clear_protection
+                name: Скинути захист
+            card_mod:
+              style: |
+                ha-card {border-radius:24px;background:#f3f7fe;box-shadow:none}
