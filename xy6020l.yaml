@@ -7,10 +7,10 @@
 substitutions:
   name: xy6020l
   friendly_name: "XY6020L"
-  # Піни UART на ESP32-C3 SuperMini (підписані на платі як TX/RX)
-  # Якщо в лозі немає відповіді від БЖ — поміняй місцями GPIO21 і GPIO20
-  uart_tx_pin: GPIO21
-  uart_rx_pin: GPIO20
+  # Піни UART на ESP32-C3
+  # Якщо в лозі немає відповіді від БЖ — поміняй місцями GPIO4 і GPIO5
+  uart_tx_pin: GPIO4
+  uart_rx_pin: GPIO5
   status_led_pin: GPIO8      # синій світлодіод на ESP32-C3 SuperMini
   modbus_address: "1"
   max_voltage: "60"
@@ -38,13 +38,12 @@ logger:
   level: INFO
   hardware_uart: USB_SERIAL_JTAG   # лог в USB, UART вільний для Modbus
 
-# ESPHome 2026.1+ вимагає шифрування API. Без ключа HA не може під'єднатись
+# ESPHome 2026.1+ вимагає шифрування API. Без нього HA не може під'єднатись
 # і показує "Убедитесь, что YAML-конфигурация включает раздел api".
-# Ключ лежить у secrets.yaml (api_encryption_key), той самий ключ HA
-# попросить при додаванні пристрою.
+# Ключ вписувати не треба: HA сам згенерує його і передасть пристрою
+# при додаванні, пристрій збереже його у своїй пам'яті.
 api:
-  encryption:
-    key: !secret api_encryption_key
+  encryption: {}
   reboot_timeout: 0s         # не перезавантажуватись, якщо HA недоступний
 
 ota:
