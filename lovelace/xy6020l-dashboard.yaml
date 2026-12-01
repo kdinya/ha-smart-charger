@@ -265,7 +265,7 @@ views:
             square: false
             cards:
               - type: custom:button-card
-                entity: text_sensor.xy6020l_protection
+                entity: sensor.xy6020l_protection
                 name: Захисти
                 icon: mdi:shield-check
                 show_state: true
@@ -322,7 +322,7 @@ views:
             show_header_toggle: false
             state_color: true
             entities:
-              - entity: text_sensor.xy6020l_mode
+              - entity: sensor.xy6020l_mode
                 name: Режим CV/CC
               - entity: sensor.xy6020l_t_in
                 name: Температура БЖ
