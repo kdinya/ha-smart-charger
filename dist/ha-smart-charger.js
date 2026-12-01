@@ -1,5 +1,5 @@
 /* XY6020L Smart Charger Card — standalone, dependency-free Lovelace card. */
-const CARD_VERSION = '2026.12.2 (beta)';
+const CARD_VERSION = '2026.12.1 (beta)';
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
