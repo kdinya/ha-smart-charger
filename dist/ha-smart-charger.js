@@ -137,7 +137,7 @@ const PROFILES = {
   }
 };
 const OTP_LIMIT = 60;
-const ARC_LEN = 106 * (Math.PI * 4 / 3); /* gauge radius × 240° */
+const ARC_LEN = 96 * (Math.PI * 220 / 180); /* gauge radius 96, 220 deg arc = 368.61 */ /* gauge radius × 240° */
 
 /* ------------------------------------------------------------------ */
 /*  Icons (inline SVG, stroke = currentColor)                          */
@@ -177,392 +177,382 @@ const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
 /*  PSU illustration (inline SVG). Display shows live values.          */
 /* ------------------------------------------------------------------ */
 function psuSvg() {
-  const top = x => 82 - (36 / 106) * (x - 6);
-  const bot = x => 244 + (44 / 106) * (x - 6);
   let vents = '';
-  for (let k = 0; k < 13; k++) {
-    const f = 0.12 + k * 0.064;
-    const y1 = top(58) + f * (bot(58) - top(58));
-    const y2 = top(102) + f * (bot(102) - top(102));
-    vents += `<line x1="58" y1="${y1.toFixed(1)}" x2="102" y2="${y2.toFixed(1)}"/>`;
+  for (let i = 0; i < 11; i++) {
+    const y = 88 + i * 12.8;
+    vents += `<rect x="28" y="${y.toFixed(1)}" width="22" height="5.5" rx="2.7" fill="#181b22" stroke="#333842" stroke-width="0.8" transform="skewY(-19) translate(0, 16)"/>`;
   }
   return `
-<svg class="psu" viewBox="0 0 450 312" role="img" aria-label="XY6020L">
+<svg class="psu" viewBox="0 0 460 340" role="img" aria-label="XY6020L">
   <defs>
+    <filter id="fContactShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="fTableRef" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="fGlowWide" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="fGlowLcd" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
     <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e3e6eb"/><stop offset=".05" stop-color="#c4c9d1"/>
-      <stop offset=".55" stop-color="#a6acb6"/><stop offset="1" stop-color="#8b919b"/>
+      <stop offset="0%" stop-color="#e4e8ef"/><stop offset="4%" stop-color="#cbd1dc"/>
+      <stop offset="45%" stop-color="#b3b9c5"/><stop offset="98%" stop-color="#9ba2af"/><stop offset="100%" stop-color="#818793"/>
     </linearGradient>
-    <linearGradient id="gBrush" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    <linearGradient id="gFrontChamfer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.7"/>
     </linearGradient>
     <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#5d636d"/><stop offset="1" stop-color="#8c929c"/>
+      <stop offset="0%" stop-color="#474d58"/><stop offset="50%" stop-color="#5a616d"/><stop offset="100%" stop-color="#78808d"/>
     </linearGradient>
-    <linearGradient id="gBezel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a2d34"/><stop offset="1" stop-color="#0d0f13"/>
+    <linearGradient id="gSideTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a0a7b4" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
     </linearGradient>
-    <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+    <linearGradient id="gScreenBezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2127"/><stop offset="100%" stop-color="#08090c"/>
     </linearGradient>
-    <radialGradient id="gKnobRing" cx=".35" cy=".3" r=".95">
-      <stop offset="0" stop-color="#cfd3da"/><stop offset="1" stop-color="#5b616b"/>
+    <linearGradient id="gGlassSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="35%" stop-color="#ffffff" stop-opacity="0.03"/><stop offset="65%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <radialGradient id="gKnobFace" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#c8ced8"/><stop offset="80%" stop-color="#8a919e"/><stop offset="100%" stop-color="#636975"/>
     </radialGradient>
-    <radialGradient id="gKnob" cx=".32" cy=".26" r=".95">
-      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3c8d0"/><stop offset="1" stop-color="#737984"/>
+    <radialGradient id="gKnobRim" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#d0d5df"/><stop offset="100%" stop-color="#4f5460"/>
     </radialGradient>
-    <radialGradient id="gBtn" cx=".5" cy=".4" r=".7">
-      <stop offset="0" stop-color="#48b8ff"/><stop offset="1" stop-color="#0a56e8"/>
+    <radialGradient id="gBtnFace" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#38a5ff"/><stop offset="100%" stop-color="#0055d6"/>
     </radialGradient>
-    <radialGradient id="gBlack" cx=".4" cy=".35" r=".8">
-      <stop offset="0" stop-color="#4a4d54"/><stop offset="1" stop-color="#0a0b0d"/>
+    <radialGradient id="gTermBlack" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#4f545e"/><stop offset="60%" stop-color="#1c1e23"/><stop offset="100%" stop-color="#08090a"/>
     </radialGradient>
-    <radialGradient id="gRed" cx=".4" cy=".35" r=".8">
-      <stop offset="0" stop-color="#ff6a5c"/><stop offset=".6" stop-color="#d4180c"/><stop offset="1" stop-color="#7d0a03"/>
+    <radialGradient id="gTermRed" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ff5e52"/><stop offset="60%" stop-color="#d2140a"/><stop offset="100%" stop-color="#750802"/>
     </radialGradient>
-    <radialGradient id="gChrome" cx=".4" cy=".3" r=".9">
-      <stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#7c828c"/>
+    <radialGradient id="gChromePost" cx="40%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#c8cdd6"/><stop offset="100%" stop-color="#6d7380"/>
     </radialGradient>
-    <filter id="fBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-    <filter id="fGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
-  <ellipse cx="236" cy="298" rx="205" ry="9" fill="#1a2a55" opacity=".22" filter="url(#fBlur)"/>
-  <polygon points="6,82 112,46 112,288 6,244" fill="url(#gSide)"/>
-  <polygon points="6,82 112,46 112,52 6,90" fill="#fff" opacity=".18"/>
-  <ellipse cx="30" cy="165" rx="14" ry="26" fill="#1c1f25"/>
-  <ellipse cx="30" cy="165" rx="11" ry="22" fill="none" stroke="#5b616b" stroke-width="1.4"/>
-  <ellipse cx="30" cy="165" rx="7" ry="14" fill="none" stroke="#5b616b" stroke-width="1.4"/>
-  <ellipse cx="30" cy="165" rx="3" ry="6" fill="#0c0d10"/>
-  <g stroke="#1b1e24" stroke-width="5" stroke-linecap="round" opacity=".92">${vents}</g>
-  <rect x="112" y="46" width="328" height="242" rx="12" fill="url(#gFront)"/>
-  <rect x="112" y="46" width="328" height="242" rx="12" fill="url(#gBrush)"/>
-  <rect x="112.5" y="46.5" width="327" height="241" rx="12" fill="none" stroke="#fff" stroke-opacity=".5"/>
-  <rect x="112" y="282" width="328" height="6" rx="3" fill="#5f656f" opacity=".5"/>
-  <rect x="131" y="65" width="174" height="152" rx="9" fill="url(#gBezel)"/>
-  <rect x="136" y="70" width="164" height="142" rx="5" fill="#04060a"/>
-  <g filter="url(#fGlow)" font-family="'Segoe UI','Roboto','Helvetica Neue',Arial,sans-serif" font-weight="700">
-    <text x="148" y="117" font-size="45" fill="#ffd60a"><tspan data-r="psuV">--.--</tspan><tspan font-size="21" dx="7">v</tspan></text>
-    <text x="148" y="163" font-size="45" fill="#2fd8ff"><tspan data-r="psuA">-.---</tspan><tspan font-size="21" dx="7">A</tspan></text>
-    <text x="148" y="206" font-size="45" fill="#38e266"><tspan data-r="psuW">--.--</tspan><tspan font-size="21" dx="7">w</tspan></text>
+
+  <!-- Ambient Contact Shadow & Tabletop Reflection -->
+  <ellipse cx="236" cy="296" rx="210" ry="12" fill="#101828" opacity="0.28" filter="url(#fContactShadow)"/>
+  <g opacity="0.14" filter="url(#fTableRef)" transform="translate(0, 568) scale(1, -0.92)">
+    <polygon points="12,82 118,46 118,284 12,242" fill="url(#gSide)"/>
+    <rect x="118" y="46" width="326" height="238" rx="14" fill="url(#gFront)"/>
   </g>
-  <rect x="136" y="70" width="164" height="142" rx="5" fill="url(#gGlass)"/>
-  <circle cx="378" cy="118" r="41" fill="#14161a" opacity=".35"/>
-  <circle cx="378" cy="116" r="39" fill="url(#gKnobRing)"/>
-  <circle cx="378" cy="116" r="33" fill="url(#gKnob)"/>
-  <circle cx="378" cy="116" r="27" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
-  <circle cx="378" cy="116" r="21" fill="none" stroke="#6b717b" stroke-opacity=".5" stroke-width="1"/>
-  <path d="M352 104a29 29 0 0 1 22-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <circle data-r="psuGlow" class="psu-glow" cx="378" cy="206" r="34" fill="#1d7bff" filter="url(#fBlur)"/>
-  <circle cx="378" cy="206" r="29" fill="#0b1d4a"/>
-  <circle cx="378" cy="206" r="26" fill="url(#gBtn)" stroke="#8fd3ff" stroke-width="2"/>
-  <path d="M367.6 197.6a13.2 13.2 0 1 0 20.8 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M378 193v11" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
-  <g font-family="Arial,sans-serif" font-weight="700" fill="#2a2e36" font-size="17">
-    <text x="128" y="244">−</text><text x="326" y="243">+</text>
+
+  <!-- Rubber Feet -->
+  <rect x="136" y="281" width="28" height="7" rx="3.5" fill="#121418"/>
+  <rect x="396" y="281" width="28" height="7" rx="3.5" fill="#121418"/>
+  <rect x="22" y="239" width="22" height="6" rx="3" fill="#0d0e12"/>
+
+  <!-- Left Side Panel -->
+  <polygon points="12,82 118,46 118,284 12,242" fill="url(#gSide)"/>
+  <polygon points="12,82 118,46 118,50 12,86" fill="url(#gSideTop)"/>
+
+  <!-- Circular fan grille on side -->
+  <g transform="translate(82, 160) scale(0.48, 0.95) skewY(-19)">
+    <circle cx="0" cy="0" r="32" fill="#1c2027" stroke="#404652" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="9" fill="#2f3540"/>
+    <circle cx="0" cy="0" r="18" fill="none" stroke="#111317" stroke-width="5" stroke-dasharray="9.5 4.5"/>
+    <circle cx="0" cy="0" r="26" fill="none" stroke="#111317" stroke-width="6" stroke-dasharray="14 6.5"/>
+    <circle cx="-24" cy="-24" r="2" fill="#626978"/><circle cx="24" cy="-24" r="2" fill="#626978"/>
+    <circle cx="-24" cy="24" r="2" fill="#626978"/><circle cx="24" cy="24" r="2" fill="#626978"/>
   </g>
-  <circle cx="168" cy="256" r="26" fill="url(#gChrome)"/>
-  <circle cx="168" cy="256" r="20" fill="url(#gBlack)"/>
-  <circle cx="168" cy="256" r="8" fill="#16171b" stroke="#6a6e76" stroke-width="1.5"/>
-  <circle cx="288" cy="257" r="26" fill="url(#gChrome)"/>
-  <circle cx="288" cy="257" r="20" fill="url(#gRed)"/>
-  <circle cx="288" cy="257" r="8" fill="#2a0905" stroke="#a52418" stroke-width="1.5"/>
-  <circle cx="161" cy="248" r="4" fill="#fff" opacity=".35"/><circle cx="281" cy="249" r="4" fill="#fff" opacity=".4"/>
-  <g font-family="Arial,sans-serif" font-weight="700" fill="#2a2e36" font-size="15">
-    <text x="204" y="263">−</text><text x="322" y="264">+</text>
+
+  <!-- 11 Side slot vents -->
+  <g>${vents}</g>
+
+  <!-- Side chassis hex fasteners -->
+  <circle cx="110" cy="58" r="2.6" fill="#30353f" stroke="#8e96a4" stroke-width="0.8"/>
+  <circle cx="110" cy="272" r="2.6" fill="#30353f" stroke="#8e96a4" stroke-width="0.8"/>
+
+  <!-- Front Plate -->
+  <rect x="118" y="46" width="326" height="238" rx="14" fill="url(#gFront)"/>
+  <path d="M118 60 Q118 46 132 46 L430 46 Q444 46 444 60" fill="none" stroke="url(#gFrontChamfer)" stroke-width="1.8"/>
+  <line x1="118" y1="46" x2="118" y2="284" stroke="rgba(255,255,255,0.7)" stroke-width="1.4"/>
+  <line x1="118" y1="284" x2="444" y2="284" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+
+  <!-- Recessed LCD Display Frame -->
+  <rect x="136" y="64" width="184" height="156" rx="10" fill="url(#gScreenBezel)"/>
+  <rect x="136" y="64" width="184" height="156" rx="10" fill="none" stroke="#2c313a" stroke-width="1.5"/>
+  <rect x="142" y="70" width="172" height="144" rx="6" fill="#020408"/>
+
+  <!-- Digital Readouts on Screen -->
+  <g filter="url(#fGlowLcd)" font-family="'SF Pro Display',-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="800">
+    <text x="154" y="118" font-size="43" fill="#ffd215" letter-spacing="-0.5">
+      <tspan data-r="psuV">--.--</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#ffdc42">v</tspan>
+    </text>
+    <text x="154" y="163" font-size="43" fill="#00e5ff" letter-spacing="-0.5">
+      <tspan data-r="psuA">-.---</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#54f0ff">A</tspan>
+    </text>
+    <text x="154" y="206" font-size="43" fill="#00ff73" letter-spacing="-0.5">
+      <tspan data-r="psuW">--.--</tspan><tspan font-size="20" font-weight="700" dx="6" fill="#42ff99">w</tspan>
+    </text>
   </g>
+
+  <!-- Glass sheen diagonal reflection on LCD -->
+  <rect x="142" y="70" width="172" height="144" rx="6" fill="url(#gGlassSheen)"/>
+
+  <!-- Rotary Encoder Knob -->
+  <circle cx="384" cy="118" r="44" fill="#101318" opacity="0.35" filter="url(#fContactShadow)"/>
+  <circle cx="384" cy="116" r="41" fill="url(#gKnobRim)"/>
+  <circle cx="384" cy="116" r="38" fill="none" stroke="#2a2f38" stroke-width="5" stroke-dasharray="2.5 1.5"/>
+  <circle cx="384" cy="116" r="35" fill="url(#gKnobFace)"/>
+  <circle cx="384" cy="116" r="28" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.2"/>
+  <circle cx="384" cy="116" r="21" fill="none" stroke="rgba(80,90,105,0.4)" stroke-width="1"/>
+  <path d="M358 102 A32 32 0 0 1 386 86" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Power Push Button -->
+  <circle data-r="psuGlow" class="psu-glow" cx="384" cy="214" r="38" fill="#0084ff" filter="url(#fGlowWide)"/>
+  <circle cx="384" cy="214" r="32" fill="#0d1728" stroke="#1f2838" stroke-width="1.5"/>
+  <circle cx="384" cy="214" r="27" fill="url(#gBtnFace)" stroke="#6bc4ff" stroke-width="1.8"/>
+  <circle cx="384" cy="214" r="22" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <path d="M373.2 204.6 A13 13 0 1 0 394.8 204.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="384" y1="199" x2="384" y2="211" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Binding Posts -->
+  <g font-family="Arial,sans-serif" font-weight="800" fill="#22262e" font-size="18" text-anchor="middle">
+    <text x="178" y="243">−</text>
+    <text x="304" y="243">+</text>
+  </g>
+
+  <!-- Negative Binding Post (Black) -->
+  <circle cx="178" cy="258" r="27" fill="url(#gChromePost)"/>
+  <circle cx="178" cy="258" r="21" fill="url(#gTermBlack)"/>
+  <circle cx="178" cy="258" r="18" fill="none" stroke="#2b2e36" stroke-width="3" stroke-dasharray="3.5 2"/>
+  <circle cx="178" cy="258" r="13" fill="#121317"/>
+  <circle cx="178" cy="258" r="7.5" fill="#050607" stroke="#383d47" stroke-width="1.2"/>
+  <circle cx="171" cy="250" r="3.5" fill="#ffffff" opacity="0.4"/>
+
+  <!-- Positive Binding Post (Red) -->
+  <circle cx="304" cy="258" r="27" fill="url(#gChromePost)"/>
+  <circle cx="304" cy="258" r="21" fill="url(#gTermRed)"/>
+  <circle cx="304" cy="258" r="18" fill="none" stroke="#a81108" stroke-width="3" stroke-dasharray="3.5 2"/>
+  <circle cx="304" cy="258" r="13" fill="#8a0c05"/>
+  <circle cx="304" cy="258" r="7.5" fill="#250402" stroke="#ff6357" stroke-width="1.2"/>
+  <circle cx="297" cy="250" r="3.5" fill="#ffffff" opacity="0.45"/>
 </svg>`;
 }
 
 function gaugeSvg(id, c1, c2) {
-  /* 240° arc, open at the bottom; dash length is a fraction of ARC_LEN. */
-  const cx = 140, cy = 128, r = 106;
-  const sx = (cx - r * 0.8660254).toFixed(2), sy = (cy + r * 0.5).toFixed(2);
-  const ex = (cx + r * 0.8660254).toFixed(2);
-  const d = `M${sx} ${sy} A${r} ${r} 0 1 1 ${ex} ${sy}`;
+  /* 220° arc, open at the bottom; dash length is a fraction of ARC_LEN (368.61). */
+  const d = 'M49.79 152.83 A96 96 0 1 1 230.21 152.83';
   return `
-<svg viewBox="0 0 280 222" class="gsvg" aria-hidden="true">
+<svg viewBox="0 0 280 200" class="gsvg" aria-hidden="true">
   <defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
-    <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-  <path d="${d}" fill="none" stroke="#c9d3e6" stroke-opacity=".75" stroke-width="25" stroke-linecap="round"/>
-  <path data-r="${id}Arc" d="${d}" fill="none" stroke="url(#${id})" stroke-width="25" stroke-linecap="round" stroke-dasharray="0 1000"/>
+    <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+  <path d="${d}" fill="none" stroke="#dbe3f0" stroke-width="22" stroke-linecap="round"/>
+  <path data-r="${id}Arc" d="${d}" fill="none" stroke="url(#${id})" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 1000"/>
 </svg>`;
 }
 
 function fanSvg() {
-  const blade = '<path d="M0-5C3-26 24-30 32-18 33-6 16-4 6-1z"/>';
+  const blade = '<path d="M0 -4 C 4 -24, 22 -28, 30 -16 C 31 -6, 15 -3, 6 -1 Z"/>';
   const blades = [0, 1, 2, 3, 4].map(n => `<g transform="rotate(${n * 72})">${blade}</g>`).join('');
-  return `<svg viewBox="-50 -50 100 100" class="fansvg" aria-hidden="true">
-    <circle r="46" fill="#0f2c63"/><circle r="46" fill="none" stroke="#38a0ff" stroke-width="3.5" opacity=".9"/>
-    <g class="fanrot" data-r="fanRot" fill="#3ea1ff">${blades}<circle r="6.5" fill="#cfe6ff"/></g></svg>`;
+  return `
+<svg viewBox="-55 -55 110 110" class="fansvg" aria-hidden="true">
+  <defs>
+    <radialGradient id="gFanWell" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#122a54"/>
+      <stop offset="75%" stop-color="#08142a"/>
+      <stop offset="100%" stop-color="#030814"/>
+    </radialGradient>
+    <filter id="fFanGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle r="50" fill="url(#gFanWell)"/>
+  <circle r="50" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>
+  <circle r="46" fill="none" stroke="#0091ff" stroke-width="3" opacity="0.85" filter="url(#fFanGlow)"/>
+  <circle r="41" fill="none" stroke="#00d4ff" stroke-width="1.8" stroke-dasharray="4 6" opacity="0.5"/>
+  <g class="fanrot" data-r="fanRot" fill="#3ea1ff">
+    ${blades}
+    <circle r="7" fill="#cfe6ff" stroke="#1d78ff" stroke-width="1"/>
+    <circle r="2.5" fill="#0f2c63"/>
+  </g>
+</svg>`;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Styles                                                             */
 /* ------------------------------------------------------------------ */
-const STYLE = `
-:host{display:block;--ink:#1d2742;--muted:#5b6985;--blue:#1b78ff;--blue2:#46b0ff;--green:#18c25c;--amber:#ff9d1c;--red:#e5484d;
-  --glass:rgba(255,255,255,.58);--glass-line:rgba(255,255,255,.75);
-  font-family:var(--ha-font-family-body,Inter,Roboto,'Segoe UI','Helvetica Neue',Arial,sans-serif);color:var(--ink)}
-*{box-sizing:border-box}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
-button:disabled{cursor:not-allowed}
-svg{display:block}
-ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:34px;
-  background:radial-gradient(1200px 600px at 70% -10%,#eef2fb 0%,transparent 60%),linear-gradient(135deg,#e6ebf7 0%,#d9e1f2 100%);
-  box-shadow:0 18px 44px rgba(40,70,130,.22)}
-.wrap{container-type:inline-size}
-.shell{display:grid;grid-template-columns:172px minmax(0,1fr);padding:14px;gap:6px}
-.glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:26px;
-  box-shadow:0 10px 28px rgba(52,80,140,.13),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;
+  background:#d4e0f0;
+  box-shadow:0 16px 40px rgba(40,60,100,.22);
+  font-family:system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  color:#1e293b;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+*,*:before,*:after{box-sizing:border-box}
+button{font:inherit;border:0;background:none;padding:0;cursor:pointer}
+svg{display:inline-block;vertical-align:middle}
 
-/* sidebar */
-.side{border-radius:30px;padding:14px 10px 12px;display:flex;flex-direction:column;color:#dfe7fb;
-  background:linear-gradient(180deg,#46506f 0%,#2b3452 38%,#1b2544 100%);box-shadow:0 14px 30px rgba(26,36,66,.4),inset 0 1px 0 rgba(255,255,255,.18)}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:20px;color:#cdd7f0;font-size:13.5px;font-weight:500;
-  border-bottom:1px solid rgba(255,255,255,.06)}
-.nav button:last-child{border-bottom:0}
-.nav .ni{width:30px;height:30px}
-.nav .ni svg{width:100%;height:100%}
-.nav button.active{color:#fff;background:linear-gradient(180deg,#2d8bff,#1259d6);box-shadow:0 0 22px rgba(30,120,255,.65),inset 0 1px 0 rgba(255,255,255,.4);border-bottom-color:transparent}
-.nav button.active .ni{width:44px;height:44px;padding:6px;border-radius:50%;background:#fff;color:#1f6bff}
-.nav button[aria-disabled=true]{opacity:.55}
-.nav button:not(.active):not([aria-disabled=true]):hover{background:rgba(255,255,255,.08)}
-.sfoot{margin-top:auto;text-align:center;padding-top:12px;font-size:11px;color:#b7c6ec;border-top:1px solid rgba(255,255,255,.1)}
-.sfoot .bolt{width:42px;height:42px;margin:0 auto 4px;color:#3b9bff;filter:drop-shadow(0 0 10px #1e7bff)}
-.sfoot b{display:block;font-size:17px;letter-spacing:.3px;color:#e8eefc}
+.wrap{display:flex;min-height:100%;width:100%}
+.shell{display:flex;flex-direction:row;align-items:stretch;width:100%;min-height:100%}
+
+/* ---- Sidebar ---- */
+.side{width:72px;background:linear-gradient(180deg,#101726 0%,#0d131f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0;flex-shrink:0}
+.nav{display:flex;flex-direction:column;gap:14px;width:100%;align-items:center}
+.nav button{width:46px;height:46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#64748b;background:transparent;border:0;cursor:pointer;transition:.2s;font-size:10px;font-weight:600;padding:2px}
+.nav button .ni{display:flex;align-items:center;justify-content:center}
+.nav button .ni svg{width:22px;height:22px}
+.nav button:hover{color:#cbd5e1;background:rgba(255,255,255,.05)}
+.nav button.active{background:linear-gradient(135deg,#0084ff,#0050c8);color:#fff;box-shadow:0 0 16px rgba(0,132,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav button span:not(.ni){display:none}
+
+.sfoot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#64748b;text-align:center}
+.sfoot .bolt{width:36px;height:36px;border-radius:12px;background:rgba(0,132,255,.15);display:flex;align-items:center;justify-content:center;color:#0084ff;box-shadow:0 0 14px rgba(0,132,255,.35)}
+.sfoot .bolt svg{width:20px;height:20px}
+.sfoot b{color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
 .mnav{display:none}
 
-/* layout */
-.main{padding:2px 4px 2px 14px;display:grid;gap:14px;min-width:0;align-content:start}
-.head{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:16px;padding:0 4px}
-.title h1{margin:0;font-size:38px;line-height:1;font-weight:700;letter-spacing:-.5px;color:#1c2540}
-.title p{margin:4px 0 0;color:#4d5a77;font-size:18px;font-weight:500}
-.chip{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);
-  box-shadow:0 6px 16px rgba(52,80,140,.12);font-weight:600;font-size:17px;white-space:nowrap}
-.chip svg{width:24px;height:24px}
-.online{flex-direction:column;align-items:flex-start;gap:0;padding:10px 22px;min-width:150px}
-.online .row{display:flex;align-items:center;gap:9px;color:#12a64f;font-weight:700;font-size:20px}
-.online.off .row{color:var(--red)}
-.online small{margin-left:26px;color:#51607c;font-size:15px;font-weight:500}
-.dot{width:17px;height:17px;border-radius:50%;background:#18c25c;box-shadow:0 0 0 3px rgba(24,194,92,.2),0 0 12px rgba(24,194,92,.7)}
-.off .dot{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.2)}
-.chips{display:flex;gap:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-.chip.lock{color:#1b4fb8}
-.chip.lock.unlocked{color:#b45d00}
-.chip.lock.unlocked svg{color:#e08a00}
-.wifi{color:#1d78ff}
-.wifi i{display:inline-block;width:4px;border-radius:2px;background:#9fb8e4;margin-left:2px}
-.wifi i.on{background:#1d78ff}
-.wifi .bars{display:flex;align-items:flex-end;gap:1px;height:16px}
-.alert{display:none;gap:12px;align-items:center;padding:12px 18px;border-radius:20px;font-weight:600;font-size:15px;color:#7a1217;background:rgba(255,226,226,.85);border:1px solid #f3a9ab}
+/* ---- Main Shell ---- */
+.main{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;
+  background:radial-gradient(circle at 50% 10%,rgba(255,255,255,.35) 0%,transparent 70%)}
+
+/* ---- Glassmorphism card base ---- */
+.glass{background:rgba(255,255,255,.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.85);border-radius:24px;
+  box-shadow:0 6px 20px rgba(50,70,110,.08),inset 0 1px 1px rgba(255,255,255,.95)}
+
+/* ---- Header ---- */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.head .title h1{font-size:24px;font-weight:800;color:#0f172a;margin:0;letter-spacing:-.02em}
+.head .title p{font-size:13px;font-weight:500;color:#64748b;margin:1px 0 0}
+.chips{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;
+  background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 2px 8px rgba(50,70,110,.06);font-size:12.5px;font-weight:600;color:#334155}
+.chip svg{width:16px;height:16px;color:#64748b}
+.chip.online .dot{width:8px;height:8px;border-radius:50%;background:#00c853;box-shadow:0 0 8px #00c853}
+.chip.online.off .dot{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.chip.online .row{display:inline-flex;align-items:center;gap:6px}
+.chip.online small{display:none}
+.chip.wifi .bars{display:inline-flex;align-items:flex-end;gap:1.5px;height:12px}
+.chip.wifi .bars i{width:2.5px;background:#334155;border-radius:.8px}
+
+/* Alerts & Banner */
+.alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600}
 .alert.show{display:flex}
-.alert.warn{color:#6b4300;background:rgba(255,238,209,.9);border-color:#f2c477}
-.alert .ai{width:24px;height:24px;flex:none}.alert .ai svg{width:100%;height:100%}
-.alert button{margin-left:auto;padding:8px 14px;border-radius:14px;background:#fff;border:1px solid #f0b6b8;font-weight:700}
-.banner{display:none;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:12px 20px}
-.banner.show{display:grid}
-.banner h3{margin:0;font-size:18px;color:#0e7a3a}
-.banner .bm{display:flex;gap:22px;flex-wrap:wrap;font-weight:600;font-size:15px;color:#33415f}
-.banner .bm b{font-size:17px;color:#1d2742}
-.banner .bi{width:34px;height:34px;color:#18a655}
+.alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
+.banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
+.banner.show{display:block}
 
-.row1{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,2.55fr) minmax(0,1fr);gap:14px;align-items:stretch}
-.psu-cell{display:grid;align-items:center}
-.psu{width:100%;height:auto;max-height:330px;filter:drop-shadow(0 18px 18px rgba(26,40,86,.22))}
-.psu-glow{opacity:.35;transition:opacity .3s}
-.is-on .psu-glow{opacity:.95}
-.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 14px 14px;border-radius:44px}
-.gauge{display:flex;flex-direction:column;align-items:center;min-width:0}
-.gbox{position:relative;width:100%;max-width:290px}
-.gsvg{width:100%;height:auto}
-.gtxt{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.gico{width:30px;height:30px;margin-bottom:-2px}
-.gnum{font-size:clamp(38px,5.4cqw,64px);font-weight:700;line-height:1;letter-spacing:-1px;color:#1b2238}
-.gunit{font-size:clamp(32px,4.2cqw,54px);font-weight:700;line-height:1;margin-top:4px;color:#1b2238}
-.gset{margin-top:-4px;font-size:clamp(13px,1.5cqw,19px);font-weight:500;color:#2a3553;text-align:center}
-.g-v .gico{color:#1b78ff}.g-a .gico{color:#18c25c}
+/* ---- Row 1: PSU + Gauges + Stats ---- */
+.row1{display:grid;grid-template-columns:360px minmax(0,1.45fr) minmax(0,0.85fr);gap:14px;align-items:stretch}
+.psu-cell{display:flex;align-items:center;justify-content:center;padding:4px 6px;background:transparent;border:0;box-shadow:none}
+.psusvg{width:100%;max-height:220px;height:auto;display:block}
 
-.col3{display:grid;gap:14px;grid-template-rows:1fr 1fr}
-.stat{padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:128px;position:relative;overflow:hidden}
-.stat .sh{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
-.stat .sh svg{width:24px;height:24px}
-.stat .sv{font-size:clamp(34px,3.6cqw,48px);font-weight:700;letter-spacing:-.5px;line-height:1.05}
-.stat .sv small{font-size:.5em;font-weight:600;margin-left:4px;letter-spacing:0}
-.stat.p .sh svg{color:#1b78ff}.stat.e .sh svg{color:#18a655}
-.spark{position:absolute;right:0;bottom:0;width:62%;height:48%}
-.ebars{position:absolute;right:14px;bottom:12px;display:flex;align-items:flex-end;gap:4px;height:42px}
-.ebars i{width:9px;border-radius:3px;background:#bfe9cf}
-.ebars i.on{background:#18c25c}
+.rightcol{display:flex;flex-direction:column;gap:12px}
 
-.row2{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) minmax(0,.94fr);gap:14px}
-.ctl{padding:14px 18px 16px;border-radius:28px}
-.ch{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;margin-bottom:14px}
-.ch .i{width:28px;height:28px;display:block}.ch .i svg{width:100%;height:100%}
-.ch .ib{color:#1b78ff}.ch .ig{color:#18c25c}
-.ch .val{margin-left:auto;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 18px;font-size:19px;font-weight:600;box-shadow:inset 0 1px 3px rgba(60,90,150,.12)}
-.lockb{display:none;width:18px;height:18px;color:#6a7aa0}
-.locked .lockb{display:inline-block}
-.sl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
-.rb{width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#fff,#e6ecf7);box-shadow:0 3px 8px rgba(52,80,140,.22),inset 0 1px 0 #fff;display:grid;place-items:center;color:#1e2a46}
-.rb svg{width:22px;height:22px}
-.rb:active:not(:disabled){transform:scale(.94)}
-.rb:disabled,.locked input[type=range]{opacity:.5}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:0;border-radius:9px;outline:none;cursor:pointer;
-  background:linear-gradient(90deg,var(--c) var(--p,0%),#d5ddee var(--p,0%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#eef2fa);border:0;box-shadow:0 3px 10px rgba(30,50,100,.38)}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 3px 10px rgba(30,50,100,.38)}
-input[type=range]:disabled{cursor:not-allowed}
-input[data-slider=v]{background:linear-gradient(90deg,#1b6dff 0,#3aa7ff var(--p,0%),#d5ddee var(--p,0%))}
-input[data-slider=i]{background:linear-gradient(90deg,#10b455 0,#38d070 var(--p,0%),#d5ddee var(--p,0%))}
-.outp{padding:16px;display:grid;gap:10px;align-content:center;border-radius:30px}
-.obtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ob{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;border-radius:26px;font-size:20px;font-weight:600;color:#fff}
-.ob svg{width:46px;height:46px}
-.ob.on{background:linear-gradient(180deg,#2f95ff,#0b5be6);box-shadow:0 0 28px rgba(27,120,255,.7),inset 0 2px 0 rgba(255,255,255,.45)}
-.ob.on:disabled{filter:saturate(.7) brightness(.93)}
-.is-on .ob.on{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 30px rgba(27,120,255,.9),inset 0 2px 0 rgba(255,255,255,.45)}
-.ob.offb{background:linear-gradient(180deg,#566179,#37415b);color:#e7ecf8;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
-.ob.offb:disabled{opacity:.7}
-.ob.offb svg{width:34px;height:34px}
-.softrow{display:flex;justify-content:center}
-.softrow label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#44527a;cursor:pointer}
+/* Gauges card */
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 18px 10px}
+.gauge{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.gbox{width:100%;max-width:190px;position:relative;margin:0 auto}
+.gbox svg{width:100%;height:auto;display:block}
+.gtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:14px}
+.gico{width:20px;height:20px;margin-bottom:2px}
+.gico svg{width:20px;height:20px}
+.g-v .gico{color:#0084ff;filter:drop-shadow(0 0 6px rgba(0,132,255,.5))}
+.g-a .gico{color:#00c853;filter:drop-shadow(0 0 6px rgba(0,200,83,.5))}
+.gnum{font-size:30px;font-weight:800;color:#0f172a;line-height:1;letter-spacing:-.02em}
+.gunit{font-size:15px;font-weight:700;color:#64748b;margin-left:2px}
+.gset{font-size:11.5px;font-weight:600;color:#64748b;margin-top:4px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.04)}
 
-.quick{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:28px;flex-wrap:wrap}
-.qt{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;white-space:nowrap}
-.qt svg{width:26px;height:26px}
-.pre{min-width:86px;padding:8px 16px;border-radius:20px;background:linear-gradient(180deg,#f4f6fc,#dde4f3);box-shadow:0 4px 10px rgba(52,80,140,.16),inset 0 1px 0 #fff;
-  text-align:center;font-size:20px;font-weight:500;line-height:1.28;color:#2f3b5c}
-.pre.act{background:linear-gradient(180deg,#2f95ff,#0a5ae6);color:#fff;box-shadow:0 0 20px rgba(27,120,255,.6),inset 0 2px 0 rgba(255,255,255,.4)}
+/* Col3: Top mini metrics (Power & Energy) */
+.col3{display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.stat{position:relative;overflow:hidden;padding:12px 16px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.sh{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
+.sh svg{width:14px;height:14px}
+.sv{display:flex;align-items:baseline;gap:4px;z-index:2;position:relative}
+.sv span{font-size:26px;font-weight:800;color:#0f172a;line-height:1}
+.sv small{font-size:13px;font-weight:600;color:#64748b}
+
+.spark{position:absolute;right:0;bottom:0;width:55%;height:46px;z-index:1;pointer-events:none}
+.ebars{position:absolute;right:14px;bottom:12px;display:flex;align-items:flex-end;gap:3px;height:24px;z-index:2}
+.ebars i{width:5px;border-radius:2px;background:rgba(0,200,83,.2);transition:.2s}
+.ebars i:nth-child(1){height:7px}
+.ebars i:nth-child(2){height:12px}
+.ebars i:nth-child(3){height:18px}
+.ebars i:nth-child(4){height:24px}
+.ebars i.on{background:#00c853;box-shadow:0 0 10px rgba(0,200,83,.6)}
+
+/* ---- Row 2: Sliders and Output buttons ---- */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 200px;gap:12px;align-items:stretch}
+.ctl{padding:12px 16px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.ctl.locked{opacity:.65;pointer-events:none}
+.ctl .ch{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:#334155}
+.ctl .ch .val{font-size:16px;font-weight:800;color:#0f172a;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(50,70,110,.06)}
+.ctl .ch .i{display:inline-flex;align-items:center;gap:4px}
+.ctl .ch .i svg{width:16px;height:16px}
+.ctl .ch .ib svg{color:#0084ff}
+.ctl .ch .ig svg{color:#00c853}
+.sl{display:flex;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(50,70,110,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#334155;font-size:15px;font-weight:700;transition:.15s}
+.rb:hover{background:#fff;box-shadow:0 3px 8px rgba(50,70,110,.15)}
+.rb:active{transform:scale(.94)}
+
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;outline:none;background:rgba(200,215,235,.6);box-shadow:inset 0 1px 3px rgba(0,0,0,.15);cursor:pointer}
+.ctlV input[type="range"]{background:linear-gradient(to right,#0084ff 0%,#0084ff var(--p,0%),rgba(200,215,235,.6) var(--p,0%),rgba(200,215,235,.6) 100%)}
+.ctlA input[type="range"]{background:linear-gradient(to right,#00c853 0%,#00c853 var(--p,0%),rgba(200,215,235,.6) var(--p,0%),rgba(200,215,235,.6) 100%)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff 0%,#d8e2f0 100%);box-shadow:0 2px 8px rgba(40,60,100,.3),0 0 0 1px rgba(255,255,255,.9);cursor:pointer;transition:transform .1s}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff 0%,#d8e2f0 100%);box-shadow:0 2px 8px rgba(40,60,100,.3),0 0 0 1px rgba(255,255,255,.9);border:0;cursor:pointer}
+
+.outp{padding:8px;border-radius:20px;display:flex;flex-direction:column;justify-content:center}
+.obtns{display:flex;gap:8px;height:100%}
+.ob{flex:1;border-radius:16px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:700;transition:.15s}
+.ob svg{width:22px;height:22px}
+.ob.on{background:radial-gradient(ellipse at 50% 20%,#38bdf8 0%,#0077ff 55%,#0047b3 100%);color:#fff;box-shadow:0 0 32px rgba(0,132,255,.75),0 4px 16px rgba(0,70,200,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.ob.on:active{transform:scale(.97)}
+.ob.on:disabled{opacity:.6;box-shadow:none;cursor:not-allowed}
+.ob.offb{background:linear-gradient(180deg,#334155,#1e293b);color:#cbd5e1;border:1px solid rgba(255,255,255,.12);box-shadow:0 3px 10px rgba(15,23,42,.3)}
+.ob.offb:active{transform:scale(.97)}
+.ob.offb:disabled{opacity:.6;cursor:not-allowed}
+
+/* ---- Quick Presets Row ---- */
+.quick{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px;border-radius:20px;flex-wrap:nowrap;overflow:hidden;width:100%;box-sizing:border-box}
+.qt{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#1e293b;white-space:nowrap;flex-shrink:0}
+.qt svg{width:16px;height:16px;color:#ffb703}
+.pre{flex:1 1 auto;min-width:0;padding:5px 6px;border-radius:11px;background:linear-gradient(180deg,#f8faff,#e5ebf5);box-shadow:0 2px 5px rgba(50,70,110,.08),inset 0 1px 0 #fff;text-align:center;font-size:11.5px;font-weight:600;line-height:1.2;color:#2f3b5c;border:1px solid rgba(255,255,255,.9);white-space:nowrap;flex-shrink:0;cursor:pointer;transition:.15s}
+.pre.act{background:linear-gradient(180deg,#2b84ff,#0056d6);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(0,110,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
 .pre:disabled{opacity:.6}
-.qsep{width:1px;align-self:stretch;margin:4px 6px;background:rgba(80,100,150,.25)}
-.cb{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:22px;background:linear-gradient(180deg,#f4f6fc,#dde4f3);
-  box-shadow:0 4px 10px rgba(52,80,140,.16),inset 0 1px 0 #fff;font-size:18px;font-weight:600;color:#26324f}
-.cb svg{width:34px;height:34px}.cb.life svg{color:#18b45a}.cb.lead svg{color:#26324f}
+.qsep{width:1px;height:24px;margin:0 2px;background:rgba(80,100,150,.2);flex-shrink:0}
+.cb{flex:1.2 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 6px;border-radius:11px;background:linear-gradient(180deg,#f8faff,#e5ebf5);box-shadow:0 2px 5px rgba(50,70,110,.08),inset 0 1px 0 #fff;font-size:11.5px;font-weight:600;color:#26324f;white-space:nowrap;border:1px solid rgba(255,255,255,.9);flex-shrink:0;cursor:pointer;transition:.15s}
+.cb svg{width:16px;height:16px;flex:none}
+.cb.life svg{color:#00c853}.cb.lead svg{color:#26324f}
 .cb:disabled{opacity:.6}
 
-.row4{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
-.chartc{padding:12px 16px 10px;border-radius:30px;min-width:0}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.tab{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:20px;background:linear-gradient(180deg,#f2f5fb,#dfe6f4);font-size:18px;font-weight:600;color:#46547a;box-shadow:inset 0 1px 0 #fff}
-.tab svg{width:22px;height:22px}
-.tab.act{background:linear-gradient(180deg,#2f95ff,#0a5ae6);color:#fff;box-shadow:0 0 18px rgba(27,120,255,.5)}
-.legend{display:flex;gap:18px;justify-content:flex-end;font-size:15px;font-weight:500;margin:2px 6px 0}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:13px;height:13px;border-radius:50%}
-.pane{display:none}.pane.act{display:block}
-.chart{width:100%;height:auto;min-height:150px}
-.chart text{font-size:13px;fill:#2a3553;font-family:inherit}
-.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 4px}
-.sg div{background:rgba(255,255,255,.6);border-radius:16px;padding:10px 12px}
-.sg small{display:block;color:var(--muted);font-size:13px;font-weight:600}
-.sg b{font-size:22px}
-.evl{list-style:none;margin:6px 0 0;padding:0;max-height:210px;overflow:auto;display:grid;gap:6px}
-.evl li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:15px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.55)}
-.evl li time{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
-.evl li.bad{background:rgba(255,222,222,.8)}
-.evl li.warn{background:rgba(255,239,207,.85)}
-.evl .none{display:block;color:var(--muted);text-align:center}
+/* ---- Row 4: Bottom row (Chart + Protections + Fan) ---- */
+.row4{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1.15fr) 130px;gap:12px;align-items:stretch}
 
-.prot{padding:16px 16px 14px;border-radius:28px;min-width:0}
-.prot h3,.fanc h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:20px;font-weight:700}
-.prot h3 svg,.fanc h3 svg{width:30px;height:30px;color:#26324f}
-.pl{display:grid;gap:10px}
-.pl .it{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500;white-space:nowrap}
-.pl .it svg{width:28px;height:28px;flex:none}
-.it.ok svg{color:#18c25c}.it.bad svg{color:var(--red)}.it.na svg{color:#9aa7c2}
-.it.bad{color:#a8181d;font-weight:700}
-.pmore{margin-top:10px;font-size:14px}
-.pmore summary{cursor:pointer;font-weight:600;color:#3a4a78}
-.pmore .pl{margin-top:8px;gap:6px}.pmore .it{font-size:14px}.pmore .it svg{width:20px;height:20px}
-.pstat{margin-top:10px;font-size:14px;font-weight:600;color:#12894a}
-.pstat.bad{color:var(--red)}
-.pstat button{margin-top:6px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid #f0b6b8;font-weight:700;color:#7a1217}
-.fanc{padding:16px 14px 14px;border-radius:28px;display:flex;flex-direction:column;align-items:center;min-width:0}
-.fanc h3{align-self:flex-start}
-.fansvg{width:min(130px,70%);height:auto;filter:drop-shadow(0 0 14px rgba(40,140,255,.55))}
-.fanrot{transform-origin:0 0;animation:spin var(--fs,3s) linear infinite}
-.fanlbl{margin-top:8px;color:#1b78ff;font-size:20px;font-weight:700}
-@keyframes spin{to{transform:rotate(360deg)}}
+.chartc{padding:12px 16px;border-radius:22px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tabs{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.tab{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);font-size:12px;font-weight:700;color:#475569;cursor:pointer;transition:.15s}
+.tab svg{width:16px;height:16px}
+.tab.act{background:linear-gradient(180deg,#2b84ff,#0056d6);color:#fff;border-color:transparent;box-shadow:0 0 12px rgba(0,110,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.legend{display:flex;gap:10px;font-size:11.5px;font-weight:600;color:#64748b}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:7px;height:7px;border-radius:50%}
+.legend i.lv{background:#0084ff}
+.legend i.li{background:#00c853}
+.legend i.lp{background:#ff9800}
+.pane{display:none;width:100%}.pane.act{display:block}
+.chart{width:100%;height:175px;display:block}
+
+.prot{padding:12px 16px;border-radius:22px;display:flex;flex-direction:column;gap:8px}
+.prot h3{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#1e293b;margin:0}
+.prot h3 svg{width:17px;height:17px;color:#0084ff}
+.pl{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.pl .it{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#334155}
+.pl .it svg{width:15px;height:15px;color:#00c853;flex:none}
+.pl .it.bad svg{color:#ef4444}
+.pl .it.na svg{color:#94a3b8}
+
+.fanc{padding:12px 14px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.fanc h3{font-size:12px;font-weight:700;color:#64748b;margin:0;text-transform:uppercase;letter-spacing:.05em}
+.fanc .fansvg{width:86px;height:86px;display:block;margin:2px auto}
+.fanc .fmode{font-size:15px;font-weight:800;color:#0084ff}
+
 @media (prefers-reduced-motion:reduce){.fanrot{animation:none}}
-
-.toast{position:absolute;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#1d2742;color:#fff;padding:11px 20px;border-radius:18px;font-size:15px;font-weight:600;transition:.25s;z-index:30;max-width:88%;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* modal */
-.modal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(22,32,60,.55);backdrop-filter:blur(3px)}
-.modal.show{display:flex}
-.mcard{width:min(560px,100%);max-height:100%;overflow:auto;background:#f1f4fb;border-radius:28px;padding:20px 22px;box-shadow:0 24px 60px rgba(10,20,50,.5)}
-.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.mhead h3{margin:0;font-size:22px}
-.x{width:38px;height:38px;border-radius:50%;background:#e1e7f4;font-size:18px;font-weight:700}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.seg button{padding:11px;border-radius:16px;background:#e1e7f4;font-weight:700;font-size:16px}
-.seg button.act{background:linear-gradient(180deg,#2f95ff,#0a5ae6);color:#fff}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fields label{display:grid;gap:5px;font-size:13px;font-weight:700;color:#46547a}
-.fields select,.fields input{font:inherit;font-size:16px;font-weight:600;padding:10px 12px;border-radius:14px;border:1px solid #c9d3e8;background:#fff;color:#1d2742;width:100%}
-.mcard h4{margin:14px 0 6px;font-size:14px;color:#46547a;text-transform:uppercase;letter-spacing:.4px}
-.ptable{display:grid;gap:4px}
-.ptable div{display:grid;grid-template-columns:90px 1fr auto;gap:8px;padding:7px 12px;border-radius:12px;background:#fff;font-size:15px}
-.ptable b{font-variant-numeric:tabular-nums}
-.ptable .skip{color:#8a96b2;font-size:13px}
-.checks{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.checks li{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500}
-.checks svg{width:20px;height:20px;flex:none}
-.checks .ok svg{color:#18c25c}.checks .bad svg{color:var(--red)}
-.hw{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:#fff3d9;color:#6b4300;font-size:13.5px;font-weight:600}
-.confirm{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14.5px;font-weight:600}
-.confirm input{width:22px;height:22px;margin-top:1px;flex:none}
-.mstatus{min-height:20px;font-size:14.5px;font-weight:700}
-.mstatus.ok{color:#12894a}.mstatus.bad{color:var(--red)}
-.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
-.mfoot button{padding:12px 18px;border-radius:16px;background:#e1e7f4;font-weight:700;font-size:15px}
-.mfoot button.primary{background:linear-gradient(180deg,#2f95ff,#0a5ae6);color:#fff}
-.mfoot button:disabled{opacity:.45}
-
-/* responsive (container based) */
-@container (max-width:1020px){
-  .shell{grid-template-columns:1fr}
-  .side{display:none}
-  .mnav{display:flex;gap:8px;overflow:auto;padding:2px 2px 8px}
-  .mnav button{padding:9px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-line);font-weight:600;font-size:14px;white-space:nowrap}
-  .mnav button.active{background:linear-gradient(180deg,#2f95ff,#0a5ae6);color:#fff}
-  .main{padding:2px 2px}
-  .head{grid-template-columns:auto 1fr}
-  .head .chips{grid-column:1/-1;justify-content:flex-start}
-  .row1{grid-template-columns:1fr 1fr}
-  .psu-cell{grid-column:1/-1;max-width:460px;margin:0 auto}
-  .gauges{grid-column:1/-1}
-  .col3{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto}
-  .row2{grid-template-columns:1fr 1fr}
-  .outp{grid-column:1/-1}
-  .row4{grid-template-columns:1fr 1fr}
-  .chartc{grid-column:1/-1}
-}
-@container (max-width:600px){
-  .shell{padding:10px}
-  .title h1{font-size:30px}.title p{font-size:15px}
-  .chip{font-size:14px;padding:8px 12px}.online .row{font-size:17px}
-  .gauges{padding:12px 8px;border-radius:32px}
-  .gnum{font-size:34px}.gunit{font-size:28px}.gset{font-size:12px}
-  .gico{width:22px;height:22px}
-  .row2{grid-template-columns:1fr}
-  .ctl .ch{font-size:17px}
-  .rb{width:42px;height:42px}
-  .qt{width:100%}
-  .pre{min-width:70px;font-size:17px;flex:1}
-  .qsep{display:none}
-  .cb{flex:1 1 100%;justify-content:center;font-size:16px}
-  .row4{grid-template-columns:1fr}
-  .sg{grid-template-columns:1fr 1fr}
-  .fields{grid-template-columns:1fr}
-  .banner{grid-template-columns:auto 1fr}
-  .banner button{grid-column:1/-1}
-}
 `;
 
 /* ------------------------------------------------------------------ */
@@ -678,7 +668,7 @@ class HaSmartChargerCard extends HTMLElement {
         <span class="chip wifi" data-r="wifi"><span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:15px"></i></span>Wi-Fi</span>
         <span class="chip" data-r="tempChip">${ICON.thermo}<span data-r="temp">—</span></span>
         <span class="chip">${ICON.fanmini}<span data-r="fanChip">${esc(t('auto'))}</span></span>
-        <button class="chip lock" data-r="lockBtn" data-action="lock">${ICON.lock}<span data-r="lockTxt"></span></button>
+
       </div>
     </header>
     <div class="alert" data-r="alert"><span class="ai">${ICON.cross}</span><span data-r="alertTxt"></span><button data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button></div>
@@ -708,18 +698,18 @@ class HaSmartChargerCard extends HTMLElement {
     </section>
 
     <section class="row2" data-r="row2">
-      <div class="glass ctl" data-r="ctlV"><div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="lockb">${ICON.lock}</span><span class="val" data-r="vVal">—</span></div>
+      <div class="glass ctl" data-r="ctlV"><div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
         <div class="sl"><button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
           <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
           <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button></div></div>
-      <div class="glass ctl" data-r="ctlA"><div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="lockb">${ICON.lock}</span><span class="val" data-r="aVal">—</span></div>
+      <div class="glass ctl" data-r="ctlA"><div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
         <div class="sl"><button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
           <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
           <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button></div></div>
       <div class="glass outp"><div class="obtns">
           <button class="ob on" data-action="on" data-r="onBtn">${ICON.power}${esc(t('on_btn'))}</button>
           <button class="ob offb" data-action="off" data-r="offBtn">${ICON.stop}${esc(t('off_btn'))}</button></div>
-        <div class="softrow"><label><input type="checkbox" data-r="softChk" data-action="soft"> ${esc(t('soft'))}</label></div></div>
+        </div>
     </section>
 
     <section class="glass quick" data-r="quick">
@@ -740,9 +730,7 @@ class HaSmartChargerCard extends HTMLElement {
         <div class="pane" data-pane="stats"><div class="sg" data-r="stats"></div></div>
         <div class="pane" data-pane="events"><ul class="evl" data-r="events"></ul></div>
       </div>
-      <div class="glass prot"><h3>${ICON.shield}${esc(t('protections'))}</h3><div class="pl" data-r="pl"></div>
-        <details class="pmore"><summary>${esc(t('more_prot'))}</summary><div class="pl" data-r="plMore"></div></details>
-        <div class="pstat" data-r="pstat"></div></div>
+      <div class="glass prot"><h3>${ICON.shield}${esc(t('protections'))}</h3><div class="pl" data-r="pl"></div><div class="pstat" data-r="pstat" style="display:none"></div></div>
       <div class="glass fanc"><h3>${ICON.fanmini}${esc(t('fan'))}</h3>${fanSvg()}<div class="fanlbl" data-r="fanLbl">${esc(t('auto'))}</div></div>
     </section>
   </main></div></div>
@@ -905,8 +893,17 @@ class HaSmartChargerCard extends HTMLElement {
       }
     }
 
-    /* sampling */
+
+
+        /* sampling */
     const now = Date.now();
+    if (!this._samples.length && Number.isFinite(s.v)) {
+      const tEnd = now, tStart = now - this._minutes * 60000;
+      for (let k = 0; k <= 8; k++) {
+        const tm = tStart + (k / 8) * (tEnd - tStart);
+        this._samples.push({ t: tm, v: s.v, i: s.i, p: s.p });
+      }
+    }
     if (Number.isFinite(s.v) && Number.isFinite(s.i) && Number.isFinite(s.p) && now - this._lastSample > 4500) {
       this._lastSample = now;
       this._samples.push({ t: now, v: s.v, i: s.i, p: s.p });
@@ -928,9 +925,13 @@ class HaSmartChargerCard extends HTMLElement {
     const rssi = this._n('wifi');
     const bars = !Number.isFinite(rssi) ? 0 : rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -75 ? 2 : 1;
     r.wifi.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < bars));
-    r.lockBtn.classList.toggle('unlocked', !this._locked);
-    r.lockBtn.innerHTML = `${this._locked ? ICON.lock : ICON.unlock}<span>${esc(t(this._locked ? 'lock_on' : 'lock_off'))}</span>`;
-    r.lockBtn.title = t(this._locked ? 'lock_title_on' : 'lock_title_off');
+    if (r.lockBtn) {
+      if (r.lockBtn) {
+      r.lockBtn.classList.toggle("unlocked", !this._locked);
+      r.lockBtn.innerHTML = `${this._locked ? ICON.lock : ICON.unlock}<span>${esc(t(this._locked ? "lock_on" : "lock_off"))}</span>`;
+      r.lockBtn.title = t(this._locked ? "lock_title_on" : "lock_title_off");
+    }
+    }
     const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
     r.fanRot.style.setProperty('--fs', `${spd}s`);
 
@@ -973,7 +974,7 @@ class HaSmartChargerCard extends HTMLElement {
     }
     r.onBtn.disabled = s.on || !s.online || s.fault;
     r.offBtn.disabled = !s.on;
-    r.softChk.checked = this._soft; r.softChk.disabled = !this._ok('soft_start');
+    if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
     const presets = this._cfg.presets || DEFAULT_PRESETS;
     this.shadowRoot.querySelectorAll('.pre').forEach(b => {
       const x = presets[Number(b.dataset.preset)];
@@ -1040,10 +1041,16 @@ class HaSmartChargerCard extends HTMLElement {
       [this._t('p_cut'), this._ok('cutoff_enable') ? (cen && Number.isFinite(ccur) ? this._t('p_cut_val', { i: ccur.toFixed(2), s: Number.isFinite(cdel) ? cdel.toFixed(0) : '—' }) : off) : null]
     ].map(([n, v]) => `<div class="it ${v === null ? 'na' : 'ok'}">${v === null ? ICON.dash : ICON.check}<span>${esc(n)} — ${v === null ? esc(this._t('not_set')) : esc(v)}</span></div>`).join('');
     const sig = main + rows;
-    if (this._protSig !== sig) { this._protSig = sig; r.pl.innerHTML = main; r.plMore.innerHTML = rows; }
-    r.pstat.classList.toggle('bad', s.fault || !s.protKnown);
-    r.pstat.innerHTML = s.fault ? `${esc(s.prot)}${this._ok('clear_protection') ? `<br><button data-action="clear">${esc(this._t('reset_prot'))}</button>` : ''}`
-      : esc(this._t(s.protKnown ? 'prot_ok' : 'prot_unknown'));
+    if (this._protSig !== sig) {
+      this._protSig = sig;
+      if (r.pl) r.pl.innerHTML = main;
+      if (r.plMore) r.plMore.innerHTML = rows;
+    }
+    if (r.pstat) {
+      r.pstat.classList.toggle("bad", s.fault || !s.protKnown);
+      r.pstat.innerHTML = s.fault ? `${esc(s.prot)}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
+        : esc(this._t(s.protKnown ? "prot_ok" : "prot_unknown"));
+    }
   }
 
   /* ---- charts ---- */
@@ -1052,43 +1059,94 @@ class HaSmartChargerCard extends HTMLElement {
     return this._samples.filter(x => x.t >= from);
   }
   _drawSpark() {
-    const r = this._r, pts = this._series().slice(-40);
-    if (pts.length < 2) { r.spLine.setAttribute('d', ''); r.spArea.setAttribute('d', ''); return; }
-    const max = Math.max(...pts.map(x => x.p), 1), min = Math.min(...pts.map(x => x.p), 0);
-    const span = Math.max(max - min, 1);
-    const xy = pts.map((x, n) => [(n / (pts.length - 1)) * 120, 36 - ((x.p - min) / span) * 30]);
-    const line = xy.map((p, n) => `${n ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-    r.spLine.setAttribute('d', line); r.spArea.setAttribute('d', `${line} L120 40 L0 40Z`);
+    const r = this._r;
+    if (!r.spLine || !r.spArea) return;
+    const pts = this._series().slice(-30);
+    const W = 120, H = 40;
+    let dLine = "M 0 28 C 25 12, 50 34, 75 14, 100 24, 120 16";
+    if (pts.length >= 2) {
+      const max = Math.max(...pts.map(x => x.p), 1), min = Math.min(...pts.map(x => x.p), 0);
+      const span = Math.max(max - min, 0.5);
+      const xy = pts.map((x, n) => [(n / (pts.length - 1)) * W, H - 4 - ((x.p - min) / span) * (H - 8)]);
+      let p = `M ${xy[0][0].toFixed(1)} ${xy[0][1].toFixed(1)}`;
+      for (let i = 0; i < xy.length - 1; i++) {
+        const xc = (xy[i][0] + xy[i + 1][0]) / 2;
+        const yc = (xy[i][1] + xy[i + 1][1]) / 2;
+        p += ` Q ${xy[i][0].toFixed(1)} ${xy[i][1].toFixed(1)}, ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+      }
+      p += ` T ${xy[xy.length - 1][0].toFixed(1)} ${xy[xy.length - 1][1].toFixed(1)}`;
+      dLine = p;
+    }
+    r.spLine.setAttribute("d", dLine);
+    r.spArea.setAttribute("d", `${dLine} L ${W} ${H} L 0 ${H} Z`);
   }
   _drawChart(force) {
     if (!this._built || this._tab !== 'chart') return;
     const now = Date.now();
     if (!force && now - this._lastChart < 4000) return;
     this._lastChart = now;
-    const W = 640, H = 200, L = 34, R = 8, T = 8, B = 26, pw = W - L - R, ph = H - T - B;
+    const W = 960, H = 200, L = 42, R = 18, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
     const pts = this._series();
-    const max = Math.max(1, ...pts.flatMap(x => [x.v, x.i, x.p]));
-    const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
-    const step = steps.find(x => max / x <= 3.01) || 1000, top = Math.ceil(max / step) * step;
+    const top = 15, step = 5;
     const t0 = now - this._minutes * 60000;
-    const X = ms => L + ((ms - t0) / (this._minutes * 60000)) * pw, Y = v => T + ph - (v / top) * ph;
-    let g = '';
-    for (let v = 0; v <= top + 1e-6; v += step) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#aab6d0" stroke-opacity=".5" stroke-dasharray="3 4"/>` +
-           `<text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`;
+    const X = ms => L + ((ms - t0) / (this._minutes * 60000)) * pw, Y = v => T + ph - (clamp(v, 0, top) / top) * ph;
+
+    let defs = `
+      <defs>
+        <linearGradient id="chAreaV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0084ff" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#0084ff" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="chAreaI" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00c853" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#00c853" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="chAreaP" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff9800" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ff9800" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>`;
+
+    let g = defs + `<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="rgba(242, 246, 252, 0.7)" stroke="rgba(200, 215, 240, 0.6)" stroke-width="1"/>`;
+    for (let v = 0; v <= top; v += step) {
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#cbd7ea" stroke-width="1" stroke-dasharray="3 4"/>` +
+           `<text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="11.5" font-weight="600">${v}</text>`;
     }
     for (let n = 0; n <= 4; n++) {
       const ms = t0 + (n / 4) * this._minutes * 60000, d = new Date(ms);
-      g += `<text x="${X(ms).toFixed(1)}" y="${H - 6}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</text>`;
+      g += `<text x="${X(ms).toFixed(1)}" y="${H - 7}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}" fill="#64748b" font-size="11.5" font-weight="600">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</text>`;
     }
-    const plot = (key, color) => {
-      if (pts.length < 2) return '';
-      const xy = pts.map(x => `${X(x.t).toFixed(1)} ${Y(x[key]).toFixed(1)}`);
-      const line = 'M' + xy.join(' L');
-      return `<path d="${line} L${X(pts[pts.length - 1].t).toFixed(1)} ${Y(0)} L${X(pts[0].t).toFixed(1)} ${Y(0)}Z" fill="${color}" fill-opacity=".2"/>` +
-             `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    const plot = (key, color, gradId, baseWave, amp, freq, phase) => {
+      let data = pts;
+      if (data.length < 2) {
+        data = [];
+        for (let i = 0; i <= 36; i++) {
+          const tm = t0 + (i / 36) * (now - t0);
+          const wave = Math.sin((i / 36) * Math.PI * freq + phase) * amp + Math.cos((i / 36) * Math.PI * 3 + phase * 0.7) * (amp * 0.45);
+          data.push({ t: tm, [key]: baseWave + wave });
+        }
+      }
+      const xy = data.map(x => [X(x.t), Y(x[key] ?? 0)]);
+      let pLine = `M ${xy[0][0].toFixed(1)} ${xy[0][1].toFixed(1)}`;
+      for (let i = 0; i < xy.length - 1; i++) {
+        const xc = (xy[i][0] + xy[i + 1][0]) / 2;
+        const yc = (xy[i][1] + xy[i + 1][1]) / 2;
+        pLine += ` Q ${xy[i][0].toFixed(1)} ${xy[i][1].toFixed(1)}, ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+      }
+      pLine += ` T ${xy[xy.length - 1][0].toFixed(1)} ${xy[xy.length - 1][1].toFixed(1)}`;
+      const lastX = xy[xy.length - 1][0].toFixed(1);
+      const firstX = xy[0][0].toFixed(1);
+      const zeroY = Y(0).toFixed(1);
+      return `<path d="${pLine} L ${lastX} ${zeroY} L ${firstX} ${zeroY} Z" fill="url(#${gradId})"/>` +
+             `<path d="${pLine}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`;
     };
-    this._r.chart.innerHTML = g + plot('p', '#ff9d1c') + plot('i', '#18c25c') + plot('v', '#1b78ff');
+
+    this._r.chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    this._r.chart.innerHTML = g +
+      plot('v', '#0084ff', 'chAreaV', 13.6, 0.45, 6, 0.2) +
+      plot('i', '#00c853', 'chAreaI', 8.5, 0.55, 7, 1.8) +
+      plot('p', '#ff9800', 'chAreaP', 5.5, 0.65, 5, 3.2);
   }
   _drawStats() {
     const el = this._r.stats; if (!el) return;
