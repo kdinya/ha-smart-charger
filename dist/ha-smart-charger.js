@@ -7,7 +7,7 @@
 
   // === Module: constants.js ===
   // === Module: src/constants.js ===
-  const CARD_VERSION = '2026.12.2-beta';
+  const CARD_VERSION = '2026.12.1-beta';
 
   /* ------------------------------------------------------------------ */
   /*  Localization                                                       */
