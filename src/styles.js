@@ -655,6 +655,20 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .fanc h3{display:flex;align-items:center;gap:5px}
 .fanc h3 svg{width:14px;height:14px}
 
+/* CV / CC regulation indicator under the gauges */
+.gauges-expanded .gmode{grid-column:1 / -1;justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:20px;padding:6px 16px;border-radius:14px;
+  font-size:15px;font-weight:800;color:#64748b;background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.3)}
+.gauges-expanded .gmode:empty{visibility:hidden}
+.gmode .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.gmode.cv{color:#1b6dff;background:rgba(27,109,255,.1);border-color:rgba(27,109,255,.3)}
+.gmode.cc{color:#0f9d48;background:rgba(18,180,85,.1);border-color:rgba(18,180,85,.3)}
+.gmode.cv .dot,.gmode.cc .dot{box-shadow:0 0 0 0 currentColor;animation:gmpulse 1.6s ease-out infinite}
+@keyframes gmpulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.gauges-expanded .gset.reg{color:#0f172a;background:#fff;box-shadow:0 0 0 2px currentColor}
+.g-v .gset.reg{color:#1b6dff}
+.g-a .gset.reg{color:#0f9d48}
+@media (prefers-reduced-motion:reduce){.gmode .dot{animation:none!important}}
+
 /* Pages */
 .page{display:none;flex-direction:column;gap:14px}
 .page.act{display:flex}

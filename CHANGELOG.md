@@ -14,6 +14,7 @@
 
 - Charts page: one chart with all parameters, checkboxes to choose series, 15 min / 1 h / 6 h / 24 h windows from Home Assistant history, hover readout.
 - Settings page: every ESP32 and PSU entity of the device (protections, PSU settings, ESP diagnostics, buttons), grouped and editable.
+- CV / CC indicator under the gauges: shows whether the PSU is currently regulating voltage or current and highlights the matching setpoint.
 - Optional `read_only: true` mode: the card only displays data and makes no service calls.
 
 ### Fixed

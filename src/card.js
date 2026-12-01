@@ -192,6 +192,7 @@ class HaSmartChargerCard extends HTMLElement {
             </div>
             <div class="gset" data-r="gaSet"></div>
           </div>
+          <div class="gmode" data-r="gMode"></div>
         </div>
 
         <div class="dash-sub-row">
@@ -484,6 +485,16 @@ class HaSmartChargerCard extends HTMLElement {
     this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
     this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 2)} ${t('a')}`);
     this._arc(r.gvArc, s.v / maxV); this._arc(r.gaArc, s.i / maxI);
+    /* what the PSU is regulating right now: CV (voltage) or CC (current) */
+    const modeRaw = String(this._raw('mode') || '');
+    const mode = !s.on ? 'off' : /^CC/i.test(modeRaw) ? 'cc' : /^CV/i.test(modeRaw) ? 'cv' : '';
+    if (r.gMode) {
+      const html = mode ? `<span class="dot"></span>${esc(t('reg_' + mode))}` : '';
+      if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
+      r.gMode.className = `gmode ${mode}`;
+    }
+    r.gvSet?.classList.toggle('reg', mode === 'cv');
+    r.gaSet?.classList.toggle('reg', mode === 'cc');
 
     /* power / energy */
     this._txt(r.pVal, this._f(s.p, 2)); this._txt(r.pUnit, t('w'));
