@@ -158,40 +158,79 @@ class HaSmartChargerCard extends HTMLElement {
       <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
       <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
 
-    <section class="row1" data-r="row1">
-      <div class="psu-cell">${renderPsu3D(this._state())}</div>
-      <div class="glass gauges">
-        <div class="gauge g-v"><div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
-          <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div></div>
-          <div class="gset" data-r="gvSet"></div></div>
-        <div class="gauge g-a"><div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
-          <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div></div>
-          <div class="gset" data-r="gaSet"></div></div>
-      </div>
-      <div class="col3">
-        <div class="glass stat p"><div class="sh">${ICON.bolt}${esc(t('power'))}</div>
-          <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
-          <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
-            <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/></svg></div>
-        <div class="glass stat e"><div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-          <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
-          <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div></div>
-      </div>
-    </section>
+    <section class="dash-grid" data-r="dashGrid">
+      <!-- Left Column: 3D PSU (1.2x) + Voltage Block + Current Block -->
+      <div class="dash-col dash-col-left">
+        <div class="psu-cell psu-cell-large">${renderPsu3D({ v: this._state().v, i: this._state().i, p: this._state().p })}</div>
 
-    <section class="row2" data-r="row2">
-      <div class="glass ctl" data-r="ctlV"><div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
-        <div class="sl"><button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
-          <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
-          <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button></div></div>
-      <div class="glass ctl" data-r="ctlA"><div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
-        <div class="sl"><button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
-          <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
-          <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button></div></div>
-      <div class="glass outp"><div class="obtns">
-          <button class="ob on" data-action="on" data-r="onBtn">${ICON.power}${esc(t('on_btn'))}</button>
-          <button class="ob offb" data-action="off" data-r="offBtn">${ICON.stop}${esc(t('off_btn'))}</button></div>
+        <div class="glass ctl" data-r="ctlV">
+          <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
+          <div class="sl">
+            <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
+            <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
+            <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button>
+          </div>
         </div>
+
+        <div class="glass ctl" data-r="ctlA">
+          <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
+          <div class="sl">
+            <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
+            <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
+            <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Gauges (expanded to right edge) + Power / Energy / Tactile Power Button -->
+      <div class="dash-col dash-col-right">
+        <div class="glass gauges gauges-expanded">
+          <div class="gauge g-v">
+            <div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
+              <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div>
+            </div>
+            <div class="gset" data-r="gvSet"></div>
+          </div>
+          <div class="gauge g-a">
+            <div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
+              <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div>
+            </div>
+            <div class="gset" data-r="gaSet"></div>
+          </div>
+        </div>
+
+        <div class="dash-sub-row">
+          <div class="glass stat p">
+            <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
+            <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
+            <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
+              <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
+            </svg>
+          </div>
+
+          <div class="glass stat e">
+            <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
+            <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
+            <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
+          </div>
+
+          <div class="glass pwr-cell">
+            <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('power'))}">
+              <div class="btn-bezel">
+                <div class="btn-face">
+                  <div class="btn-led-ring"></div>
+                  <span class="btn-icon">${ICON.power}</span>
+                </div>
+              </div>
+              <div class="btn-meta">
+                <span class="btn-status" data-r="pwrStatusTxt">${esc(t('off_btn'))}</span>
+                <small class="btn-caption">ВИХІД</small>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="glass quick" data-r="quick">
@@ -254,6 +293,7 @@ class HaSmartChargerCard extends HTMLElement {
   /* ---- actions ---- */
   _action(a, el) {
     switch (a) {
+      case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
@@ -277,6 +317,15 @@ class HaSmartChargerCard extends HTMLElement {
     const id = this._ent(key); if (!id || !this._ok(key)) return;
     this._call('button', 'press', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
   }
+  _togglePower() {
+    const s = this._state();
+    if (s.on) {
+      return this._turnOff();
+    } else {
+      return this._turnOn();
+    }
+  }
+
   _turnOn() {
     const s = this._state();
     if (!s.online) return this._toast(this._t('toast_offline'));
@@ -418,7 +467,11 @@ class HaSmartChargerCard extends HTMLElement {
     r.fanRot.style.setProperty('--fs', `${spd}s`);
 
     /* PSU display + gauges */
-    updatePsu3D(this.shadowRoot, s);
+    updatePsu3D(this.shadowRoot, {
+      v: s.v,  // Measured live voltage on PSU terminals
+      i: s.i,  // Measured live current on PSU terminals
+      p: s.p   // Measured live power on PSU terminals
+    });
     this._txt(r.psuV, Number.isFinite(s.v) ? s.v.toFixed(2) : '--.--');
     this._txt(r.psuA, Number.isFinite(s.i) ? s.i.toFixed(3) : '-.---');
     this._txt(r.psuW, Number.isFinite(s.p) ? s.p.toFixed(2) : '--.--');
@@ -455,8 +508,16 @@ class HaSmartChargerCard extends HTMLElement {
         this._txt(valEl, `${this._f(val, dec)} ${u}`);
       }
     }
-    r.onBtn.disabled = s.on || !s.online || s.fault;
-    r.offBtn.disabled = !s.on;
+    /* Realistic single power pushbutton with backlight */
+    if (r.pwrToggleBtn) {
+      r.pwrToggleBtn.classList.toggle('is-on', s.on);
+      r.pwrToggleBtn.disabled = (!s.on && (!s.online || s.fault));
+      if (r.pwrStatusTxt) {
+        this._txt(r.pwrStatusTxt, s.on ? t('on_btn') : t('off_btn'));
+      }
+    }
+    if (r.onBtn) r.onBtn.disabled = s.on || !s.online || s.fault;
+    if (r.offBtn) r.offBtn.disabled = !s.on;
     if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
     const presets = this._cfg.presets || DEFAULT_PRESETS;
     this.shadowRoot.querySelectorAll('.pre').forEach(b => {

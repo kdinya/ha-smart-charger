@@ -396,6 +396,464 @@
     display: block;
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.18));
   }
+
+  /* Two-Column Responsive Dashboard Grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: minmax(360px, 1.05fr) minmax(380px, 1.3fr);
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 14px;
+  }
+  .dash-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dash-col-left {
+    justify-content: flex-start;
+  }
+  .dash-col-right {
+    justify-content: space-between;
+  }
+
+  /* 3D PSU Cell - 1.2x larger */
+  .psu-cell-large {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .psu-cell-large .psusvg {
+    width: 100%;
+    max-height: 275px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.22));
+    transition: transform 0.2s ease;
+  }
+
+  /* Gauges Expanded across the entire right edge */
+  .gauges-expanded {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 20px 24px 16px;
+    align-items: center;
+    flex: 1;
+  }
+  .gauges-expanded .gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauges-expanded .gauge .gbox {
+    width: 100%;
+    max-width: 250px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .gauges-expanded .gauge .gsvg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .gauges-expanded .gauge .gnum {
+    font-size: 38px;
+    font-weight: 800;
+  }
+  .gauges-expanded .gauge .gset {
+    margin-top: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  /* Sub-row under Gauges: Power, Energy, Power Button */
+  .dash-sub-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr 1.35fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  /* Realistic Tactile Pushbutton with Backlight */
+  .pwr-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 22px;
+  }
+  .real-pwr-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 6px 12px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .real-pwr-btn .btn-bezel {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(145deg, #d8e5f5, #b4cae4);
+    box-shadow:
+      0 6px 14px rgba(30, 50, 90, 0.25),
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 3px rgba(30, 50, 90, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.25s ease;
+  }
+  .real-pwr-btn .btn-face {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dce8f7 60%, #b8cde6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.95),
+      0 3px 6px rgba(0, 0, 0, 0.15);
+    position: relative;
+    color: #64748b;
+    transition: all 0.25s ease;
+  }
+  .real-pwr-btn .btn-icon {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+  }
+  .real-pwr-btn .btn-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+  .real-pwr-btn .btn-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+  }
+  .real-pwr-btn .btn-status {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #475569;
+    transition: color 0.25s ease;
+  }
+  .real-pwr-btn .btn-caption {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.06em;
+  }
+
+  /* STATE: ON (Illuminated Backlight & Glow) */
+  .real-pwr-btn.is-on .btn-bezel {
+    background: linear-gradient(145deg, #0084ff, #0050c7);
+    box-shadow:
+      0 0 22px rgba(0, 132, 255, 0.75),
+      0 4px 12px rgba(0, 70, 180, 0.45),
+      inset 0 2px 4px rgba(255, 255, 255, 0.7);
+  }
+  .real-pwr-btn.is-on .btn-face {
+    background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 0 12px rgba(255, 255, 255, 0.6),
+      0 0 14px rgba(56, 189, 248, 0.85);
+  }
+  .real-pwr-btn.is-on .btn-icon {
+    color: #ffffff;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px #38bdf8);
+    animation: pwrIconPulse 2s infinite ease-in-out;
+  }
+  .real-pwr-btn.is-on .btn-status {
+    color: #007aff;
+    text-shadow: 0 0 8px rgba(0, 122, 255, 0.35);
+  }
+
+  .real-pwr-btn:active .btn-face {
+    transform: scale(0.93);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  }
+  @keyframes pwrIconPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.92; }
+  }
+
+  /* Modal Styling - Light Glossy Neumorphic */
+  .modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 28, 52, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    border-radius: 32px;
+  }
+  .modal.show {
+    display: flex;
+  }
+  .mcard {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(15, 35, 75, 0.35), 0 4px 16px rgba(0, 0, 0, 0.08);
+    padding: 24px;
+    color: #1e293b;
+    position: relative;
+  }
+  .mhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(180, 205, 235, 0.5);
+  }
+  .mhead h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .mhead .x {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e2eaf5;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    font-size: 16px;
+    font-weight: 700;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mhead .x:hover {
+    background: #cbdcf2;
+    color: #0f172a;
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #dbe7f5;
+    padding: 5px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+  }
+  .seg button {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .seg button.act {
+    background: #ffffff;
+    color: #007aff;
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .fields select, .fields input {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #cbdcef;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+    transition: border-color 0.2s;
+  }
+  .fields select:focus, .fields input:focus {
+    border-color: #007aff;
+  }
+  .mcard h4 {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 16px 0 8px 0;
+  }
+  .ptable {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #d4e2f2;
+    border-radius: 16px;
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+    font-size: 13px;
+  }
+  .ptable > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(200, 220, 245, 0.6);
+    padding: 4px 0;
+  }
+  .ptable > div b {
+    color: #0066cc;
+    font-weight: 700;
+  }
+  .ptable > div .skip {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-left: 4px;
+  }
+  .checks {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .checks li svg {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .checks li.ok svg { color: #16a34a; }
+  .checks li.bad svg { color: #dc2626; }
+  .hw {
+    font-size: 11px;
+    color: #64748b;
+    background: #f1f6fc;
+    border-left: 3px solid #007aff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .mfoot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(180, 205, 235, 0.5);
+  }
+  .mfoot button {
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #cbdcef;
+    background: #e6eef8;
+    color: #334155;
+  }
+  .mfoot button.primary {
+    background: linear-gradient(135deg, #0084ff, #005cd2);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 120, 255, 0.35);
+  }
+  .mfoot button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 900px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+    .dash-sub-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pwr-cell {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 600px) {
+    .dash-sub-row {
+      grid-template-columns: 1fr;
+    }
+    .pwr-cell {
+      grid-column: span 1;
+    }
+    .gauges-expanded {
+      grid-template-columns: 1fr;
+    }
+  }
+
   `;
 
 
@@ -696,40 +1154,79 @@
         <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
         <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
 
-      <section class="row1" data-r="row1">
-        <div class="psu-cell">${renderPsu3D(this._state())}</div>
-        <div class="glass gauges">
-          <div class="gauge g-v"><div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
-            <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div></div>
-            <div class="gset" data-r="gvSet"></div></div>
-          <div class="gauge g-a"><div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
-            <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div></div>
-            <div class="gset" data-r="gaSet"></div></div>
-        </div>
-        <div class="col3">
-          <div class="glass stat p"><div class="sh">${ICON.bolt}${esc(t('power'))}</div>
-            <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
-            <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
-              <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/></svg></div>
-          <div class="glass stat e"><div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-            <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
-            <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div></div>
-        </div>
-      </section>
+      <section class="dash-grid" data-r="dashGrid">
+        <!-- Left Column: 3D PSU (1.2x) + Voltage Block + Current Block -->
+        <div class="dash-col dash-col-left">
+          <div class="psu-cell psu-cell-large">${renderPsu3D({ v: this._state().v, i: this._state().i, p: this._state().p })}</div>
 
-      <section class="row2" data-r="row2">
-        <div class="glass ctl" data-r="ctlV"><div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
-          <div class="sl"><button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
-            <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
-            <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button></div></div>
-        <div class="glass ctl" data-r="ctlA"><div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
-          <div class="sl"><button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
-            <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
-            <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button></div></div>
-        <div class="glass outp"><div class="obtns">
-            <button class="ob on" data-action="on" data-r="onBtn">${ICON.power}${esc(t('on_btn'))}</button>
-            <button class="ob offb" data-action="off" data-r="offBtn">${ICON.stop}${esc(t('off_btn'))}</button></div>
+          <div class="glass ctl" data-r="ctlV">
+            <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}<span class="val" data-r="vVal">—</span></div>
+            <div class="sl">
+              <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
+              <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
+              <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button>
+            </div>
           </div>
+
+          <div class="glass ctl" data-r="ctlA">
+            <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
+            <div class="sl">
+              <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
+              <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
+              <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Gauges (expanded to right edge) + Power / Energy / Tactile Power Button -->
+        <div class="dash-col dash-col-right">
+          <div class="glass gauges gauges-expanded">
+            <div class="gauge g-v">
+              <div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
+                <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div>
+              </div>
+              <div class="gset" data-r="gvSet"></div>
+            </div>
+            <div class="gauge g-a">
+              <div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
+                <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div>
+              </div>
+              <div class="gset" data-r="gaSet"></div>
+            </div>
+          </div>
+
+          <div class="dash-sub-row">
+            <div class="glass stat p">
+              <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
+              <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
+              <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
+                <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
+              </svg>
+            </div>
+
+            <div class="glass stat e">
+              <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
+              <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
+              <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
+            </div>
+
+            <div class="glass pwr-cell">
+              <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('power'))}">
+                <div class="btn-bezel">
+                  <div class="btn-face">
+                    <div class="btn-led-ring"></div>
+                    <span class="btn-icon">${ICON.power}</span>
+                  </div>
+                </div>
+                <div class="btn-meta">
+                  <span class="btn-status" data-r="pwrStatusTxt">${esc(t('off_btn'))}</span>
+                  <small class="btn-caption">ВИХІД</small>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="glass quick" data-r="quick">
@@ -792,6 +1289,7 @@
     /* ---- actions ---- */
     _action(a, el) {
       switch (a) {
+        case 'toggle-power': return this._togglePower();
         case 'on': return this._turnOn();
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
@@ -815,6 +1313,15 @@
       const id = this._ent(key); if (!id || !this._ok(key)) return;
       this._call('button', 'press', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
     }
+    _togglePower() {
+      const s = this._state();
+      if (s.on) {
+        return this._turnOff();
+      } else {
+        return this._turnOn();
+      }
+    }
+
     _turnOn() {
       const s = this._state();
       if (!s.online) return this._toast(this._t('toast_offline'));
@@ -956,7 +1463,11 @@
       r.fanRot.style.setProperty('--fs', `${spd}s`);
 
       /* PSU display + gauges */
-      updatePsu3D(this.shadowRoot, s);
+      updatePsu3D(this.shadowRoot, {
+        v: s.v,  // Measured live voltage on PSU terminals
+        i: s.i,  // Measured live current on PSU terminals
+        p: s.p   // Measured live power on PSU terminals
+      });
       this._txt(r.psuV, Number.isFinite(s.v) ? s.v.toFixed(2) : '--.--');
       this._txt(r.psuA, Number.isFinite(s.i) ? s.i.toFixed(3) : '-.---');
       this._txt(r.psuW, Number.isFinite(s.p) ? s.p.toFixed(2) : '--.--');
@@ -993,8 +1504,16 @@
           this._txt(valEl, `${this._f(val, dec)} ${u}`);
         }
       }
-      r.onBtn.disabled = s.on || !s.online || s.fault;
-      r.offBtn.disabled = !s.on;
+      /* Realistic single power pushbutton with backlight */
+      if (r.pwrToggleBtn) {
+        r.pwrToggleBtn.classList.toggle('is-on', s.on);
+        r.pwrToggleBtn.disabled = (!s.on && (!s.online || s.fault));
+        if (r.pwrStatusTxt) {
+          this._txt(r.pwrStatusTxt, s.on ? t('on_btn') : t('off_btn'));
+        }
+      }
+      if (r.onBtn) r.onBtn.disabled = s.on || !s.online || s.fault;
+      if (r.offBtn) r.offBtn.disabled = !s.on;
       if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
       const presets = this._cfg.presets || DEFAULT_PRESETS;
       this.shadowRoot.querySelectorAll('.pre').forEach(b => {
