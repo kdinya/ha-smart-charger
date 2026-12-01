@@ -14,7 +14,7 @@
   /* ------------------------------------------------------------------ */
   const I18N = {
     uk: {
-      esp32: 'ESP32', esp_on: 'ESP32 онлайн', esp_off: 'ESP32 немає в мережі',
+      esp32: 'ESP32', lbl_temp_psu: 'БЖ', lbl_temp_esp: 'ESP', esp_on: 'ESP32 онлайн', esp_off: 'ESP32 немає в мережі',
       ch_title: 'Усі параметри', ch_hint: 'Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
       ch_none: 'Вибери хоча б один параметр', ch_nodata: 'Ще немає даних за цей період', ch_loading: 'Завантаження історії…',
       w15: '15 хв', w60: '1 год', w360: '6 год', w1440: '24 год',
@@ -136,7 +136,7 @@
     voltage: 'sensor.xy6020l_vout', current: 'sensor.xy6020l_iout', power: 'sensor.xy6020l_pout',
     energy: 'sensor.xy6020l_energy_total', voltage_set: 'number.xy6020l_v_set', current_set: 'number.xy6020l_i_set',
     output: 'switch.xy6020l_output', protection: 'sensor.xy6020l_protection', mode: 'sensor.xy6020l_mode',
-    temperature: 'sensor.xy6020l_t_in', link: 'binary_sensor.xy6020l_xy6020l_link',
+    temperature: 'sensor.xy6020l_t_in', temp_esp: 'sensor.xy6020l_esp_temperature', link: 'binary_sensor.xy6020l_xy6020l_link',
     soft_start: 'button.xy6020l_soft_start', clear_protection: 'button.xy6020l_clear_protection',
     wifi: 'sensor.xy6020l_wifi_signal', fan: null,
     ovp: 'number.xy6020l_ovp', ocp: 'number.xy6020l_ocp', otp: 'number.xy6020l_otp', opp: 'number.xy6020l_opp',
@@ -152,7 +152,7 @@
     voltage: ['sensor', ['vout'], ['vout']], current: ['sensor', ['iout'], ['iout']], power: ['sensor', ['pout'], ['pout']],
     vin: ['sensor', ['vin'], ['vin']], energy: ['sensor', ['energy'], ['energy', 'energy_total']],
     session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
-    temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp'], ['esp_temp']],
+    temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
     load_r: ['sensor', ['r'], ['load_r']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
     wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
@@ -228,6 +228,7 @@
     log: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></svg>',
     info: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 8h.01M11 12h1v4h1M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>',
     thermo: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8a5 5 0 1 0 6 0zm-3-9c.55 0 1 .45 1 1v4h-2V5c0-.55.45-1 1-1z"/></svg>',
+    chip: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3-3H7v2h2V1zm4 0h-2v2h2V1zm4 0h-2v2h2V1zm4 6v2h2V7h-2zm0 4v2h2v-2h-2zm0 4v2h2v-2h-2zm-4 6h2v2h-2v-2zm-4 0h2v2h-2v-2zm-4 0h2v2H7v-2zM3 15H1v2h2v-2zm0-4H1v2h2v-2zm0-4H1v2h2V7zm5 1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H8z"/></svg>',
     fanmini: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0-9C9 2 7 4.5 7 7c0 1.9 1 3.5 2.6 4.3C7.2 11.7 5.3 11 3.8 11 1.7 11 0 12.7 0 14.8c0 2.5 2.5 4.5 5 4.5 1.9 0 3.5-1 4.3-2.6.4 2.4-.3 4.3-.3 5.8 0 2.1 1.7 3.8 3.8 3.8 2.5 0 4.5-2.5 4.5-5 0-1.9-1-3.5-2.6-4.3 2.4-.4 4.3.3 5.8.3 2.1 0 3.8-1.7 3.8-3.8 0-2.5-2.5-4.5-5-4.5-1.9 0-3.5 1-4.3 2.6-.4-2.4.3-4.3.3-5.8C20.3 3.7 18.6 2 16.5 2c-.8 0-1.5.3-2.1.8-.7-.5-1.5-.8-2.4-.8z"/></svg>',
     shield: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg>',
     star: '<svg viewBox="0 0 24 24" class="ic"><path fill="#f59e0b" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
@@ -463,7 +464,8 @@
     justify-content: flex-start;
   }
   .dash-col-right {
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
   }
 
   /* 3D PSU Cell - 1.2x larger */
@@ -478,11 +480,67 @@
   }
   .psu-cell-large .psusvg {
     width: 100%;
-    max-height: 275px;
+    max-height: 240px;
     height: auto;
     display: block;
-    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.22));
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.2));
     transition: transform 0.2s ease;
+  }
+
+  /* Horizontal Compact Temperature Blocks under PSU */
+  .psu-temp-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .temp-mini-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 6px rgba(30, 50, 90, 0.05);
+  }
+  .temp-mini-cell .temp-icon {
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .temp-mini-cell .temp-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .temp-mini-cell .temp-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .temp-mini-cell .temp-val {
+    margin-left: auto;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .temp-mini-cell .temp-unit {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .temp-mini-cell.warn .temp-val {
+    color: #ea580c;
+  }
+  .temp-mini-cell.hot .temp-val {
+    color: #dc2626;
   }
 
   /* Gauges Expanded across the entire right edge */
@@ -535,29 +593,47 @@
     color: #475569;
   }
 
-  /* Sub-row under Gauges: Power, Energy, Power Button */
+  /* Sub-row under Gauges: Power & Energy on Left, Round Power Button in Square Block on Right */
   .dash-sub-row {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 12px;
+    grid-template-columns: 1fr 140px;
+    gap: 10px;
     align-items: stretch;
   }
+  .dash-stats-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .dash-stats-col .stat {
+    padding: 8px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
 
-  /* Realistic Tactile Pushbutton with Backlight */
+  /* Square Glass Container with Round Pushbutton Inside */
   .pwr-cell {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px;
-    border-radius: 22px;
+    border-radius: 20px;
+    width: 140px;
+    height: 140px;
+    align-self: center;
+    justify-self: center;
+    box-sizing: border-box;
   }
   .real-pwr-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 124px;
-    height: 124px;
-    border-radius: 22px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
     border: none;
     background: transparent;
     cursor: pointer;
@@ -566,13 +642,13 @@
   }
   .real-pwr-btn:disabled { opacity: .55; cursor: not-allowed; }
   .real-pwr-btn .btn-bezel {
-    width: 124px;
-    height: 124px;
-    border-radius: 22px;
-    padding: 7px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    padding: 6px;
     background: linear-gradient(145deg, #d8e5f5, #b4cae4);
     box-shadow:
-      0 6px 14px rgba(30, 50, 90, 0.25),
+      0 6px 14px rgba(30, 50, 90, 0.22),
       inset 0 2px 3px rgba(255, 255, 255, 0.95),
       inset 0 -2px 3px rgba(30, 50, 90, 0.35);
     display: flex;
@@ -583,7 +659,7 @@
   .real-pwr-btn .btn-face {
     width: 100%;
     height: 100%;
-    border-radius: 16px;
+    border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dce8f7 60%, #b8cde6 100%);
     display: flex;
     align-items: center;
@@ -593,8 +669,8 @@
     transition: all 0.25s ease;
   }
   .real-pwr-btn .btn-icon, .real-pwr-btn .btn-icon svg {
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -614,14 +690,13 @@
     color: #ffffff;
     box-shadow:
       inset 0 0 12px rgba(255, 255, 255, 0.6),
-      0 0 14px rgba(56, 189, 248, 0.85);
+      0 0 16px rgba(56, 189, 248, 0.85);
   }
   .real-pwr-btn.is-on .btn-icon {
     color: #ffffff;
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px #38bdf8);
     animation: pwrIconPulse 2s infinite ease-in-out;
   }
-
   .real-pwr-btn:active .btn-face {
     transform: scale(0.93);
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
@@ -963,7 +1038,7 @@
   @media (max-width: 600px){
     .bigchart{height:260px}
     .spage{grid-template-columns:1fr}
-    .real-pwr-btn,.real-pwr-btn .btn-bezel{width:112px;height:112px}
+    .dash-sub-row{grid-template-columns:1fr}.pwr-cell{width:100%;height:auto;min-height:120px}.real-pwr-btn,.real-pwr-btn .btn-bezel{width:100px;height:100px}
   }
   `;
 
@@ -982,22 +1057,88 @@
   }
 
   function renderPsu3D(data = {}) {
-    const S = PSU_SCREEN, rowH = S.h / 3;
-    const rows = [['v', 'V', '#7cc4ff'], ['i', 'A', '#6ee7a8'], ['p', 'W', '#ffb04d']].map(([k, unit, color], n) => {
-      const base = (S.y + rowH * n + rowH * 0.86).toFixed(1);
-      return `<text id="psu-${k}" x="${S.x + S.w - 112}" y="${base}" text-anchor="end" font-size="128" font-weight="800" fill="${color}"
-          font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-4" style="font-variant-numeric:tabular-nums">${psuFmt(k, data[k])}</text>
-        <text x="${S.x + S.w - 96}" y="${base}" font-size="78" font-weight="800" fill="${color}" opacity=".85"
-          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${unit}</text>`;
+    const S = PSU_SCREEN;
+    const padY = 16;
+    const availH = S.h - padY * 2;
+    const rowH = availH / 3;
+
+    const rows = [
+      { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
+      { k: 'i', unit: 'A', label: 'I_OUT', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
+      { k: 'p', unit: 'W', label: 'P_OUT', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
+    ].map((item, n) => {
+      const rowY = S.y + padY + rowH * n;
+      const textY = (rowY + rowH * 0.76).toFixed(1);
+      const badgeY = (rowY + rowH * 0.34).toFixed(1);
+      const val = psuFmt(item.k, data[item.k]);
+      return `
+        <g class="psu-row-${item.k}">
+          <!-- Row label badge -->
+          <rect x="${S.x + 22}" y="${(rowY + 10).toFixed(1)}" width="70" height="26" rx="6" fill="#0b1e3b" stroke="${item.color}" stroke-opacity="0.45" stroke-width="1.5"/>
+          <text x="${S.x + 57}" y="${badgeY}" text-anchor="middle" font-size="15" font-weight="800" fill="${item.color}"
+            font-family="-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1">${item.label}</text>
+
+          <!-- Digital 7-seg faint background ghost -->
+          <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
+            font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>
+
+          <!-- Live value with drop-shadow glow -->
+          <text id="psu-${item.k}" x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="800" fill="${item.color}"
+            filter="url(#psu-glow-${item.k})"
+            font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-3" style="font-variant-numeric:tabular-nums">${val}</text>
+
+          <!-- Unit -->
+          <text x="${S.x + S.w - 92}" y="${textY}" font-size="64" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
+            font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.unit}</text>
+        </g>`;
     }).join('');
-    const sep = [1, 2].map(n => `<line x1="${S.x + 18}" x2="${S.x + S.w - 18}" y1="${(S.y + rowH * n).toFixed(1)}" y2="${(S.y + rowH * n).toFixed(1)}" stroke="#1e3a66" stroke-width="2"/>`).join('');
+
+    const sep = [1, 2].map(n => {
+      const y = (S.y + padY + rowH * n).toFixed(1);
+      return `<line x1="${S.x + 20}" x2="${S.x + S.w - 20}" y1="${y}" y2="${y}" stroke="url(#psu-sep-grad)" stroke-width="1.8"/>`;
+    }).join('');
+
     return `
       <div class="psu-wrapper">
         <svg class="psu-svg-element psusvg" viewBox="0 0 1400 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XY6020L">
+          <defs>
+            <linearGradient id="psu-lcd-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#081426"/>
+              <stop offset="50%" stop-color="#030a17"/>
+              <stop offset="100%" stop-color="#01050d"/>
+            </linearGradient>
+            <linearGradient id="psu-glass-glare" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+              <stop offset="36%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="37%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="psu-sep-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1e3a66" stop-opacity="0.1"/>
+              <stop offset="20%" stop-color="#2563eb" stop-opacity="0.6"/>
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.8"/>
+              <stop offset="80%" stop-color="#2563eb" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#1e3a66" stop-opacity="0.1"/>
+            </linearGradient>
+            <filter id="psu-glow-v" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#38bdf8" flood-opacity="0.45"/>
+            </filter>
+            <filter id="psu-glow-i" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#22c55e" flood-opacity="0.45"/>
+            </filter>
+            <filter id="psu-glow-p" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.45"/>
+            </filter>
+          </defs>
           <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
           <g class="lcd-live-layer">
-            <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="10" fill="#030b1c" opacity=".96"/>
-            ${sep}${rows}
+            <!-- Screen Outer Bezel & Inset Shadow -->
+            <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
+            <rect x="${S.x + 2}" y="${S.y + 2}" width="${S.w - 4}" height="${S.h - 4}" rx="10" fill="url(#psu-lcd-bg)"/>
+            ${sep}
+            ${rows}
+            <!-- Authentic Screen Glass Glare Reflection -->
+            <polygon points="${S.x},${S.y} ${S.x + S.w},${S.y} ${S.x + S.w},${S.y + S.h * 0.42} ${S.x},${S.y + S.h * 0.68}" fill="url(#psu-glass-glare)" pointer-events="none"/>
           </g>
         </svg>
       </div>
@@ -1182,7 +1323,7 @@
       const st = this._raw('esp_status');
       const espOnline = st !== null ? st === 'on' : ['voltage', 'output', 'voltage_set', 'link'].some(k => this._ok(k));
       return { v, i, p, on, online, espOnline, prot, protKnown: prot !== null, fault: prot !== null && !normal,
-        temp: this._n('temperature'), vs: this._n('voltage_set'), is: this._n('current_set') };
+        temp: this._n('temperature'), tempEsp: this._n('temp_esp'), vs: this._n('voltage_set'), is: this._n('current_set') };
     }
 
     /* ---- build ---- */
@@ -1218,13 +1359,28 @@
         <div class="dash-col dash-col-left">
           <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
+          <div class="psu-temp-row">
+            <div class="glass temp-mini-cell">
+              <span class="temp-icon">${ICON.thermo}</span>
+              <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
+              <span class="temp-val" data-r="psuTempVal">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <div class="glass temp-mini-cell">
+              <span class="temp-icon">${ICON.chip}</span>
+              <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
+              <span class="temp-val" data-r="espTempVal">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+          </div>
+
           <div class="glass ctl ctlV" data-r="ctlV">
             <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}
               <button class="lockb" data-action="lock" data-r="lockBtn"></button>
               <span class="val" data-r="vVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
-              <input type="range" data-slider="v" data-r="vSlider" min="0" max="60" step="0.01" value="0" aria-label="${esc(t('voltage'))}">
+              <input type="range" data-slider="v" data-r="vSlider" min="0" max="20" step="0.1" value="0" aria-label="${esc(t('voltage'))}">
               <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button>
             </div>
           </div>
@@ -1233,7 +1389,7 @@
             <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
-              <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.01" value="0" aria-label="${esc(t('current'))}">
+              <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
               <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
             </div>
           </div>
@@ -1257,19 +1413,21 @@
           </div>
 
           <div class="dash-sub-row">
-            <div class="glass stat p">
-              <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
-              <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
-              <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
-                <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
-              </svg>
-            </div>
+            <div class="dash-stats-col">
+              <div class="glass stat p">
+                <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
+                <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
+                <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+                  <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
+                  <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
+                </svg>
+              </div>
 
-            <div class="glass stat e">
-              <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-              <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
-              <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
+              <div class="glass stat e">
+                <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
+                <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
+                <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
+              </div>
             </div>
 
             <div class="glass pwr-cell">
@@ -1279,22 +1437,6 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <section class="row4" data-r="row4">
-        <div class="glass chartc" data-r="chartc">
-          <div class="tabs">
-            <button class="tab act" data-action="tab" data-tab="chart">${ICON.pulse}${esc(t('tab_chart'))}</button>
-            <button class="tab" data-action="tab" data-tab="stats">${ICON.chart}${esc(t('tab_stats'))}</button>
-            <button class="tab" data-action="tab" data-tab="events">${ICON.log}${esc(t('tab_events'))}</button></div>
-          <div class="pane act" data-pane="chart">
-            <div class="legend"><span><i style="background:#0084ff"></i>${esc(t('voltage'))}</span><span><i style="background:#00c853"></i>${esc(t('current'))}</span><span><i style="background:#ff9800"></i>${esc(t('power'))}</span></div>
-            <svg class="chart" data-r="chart" viewBox="0 0 640 200" aria-hidden="true"></svg></div>
-          <div class="pane" data-pane="stats"><div class="sg" data-r="stats"></div></div>
-          <div class="pane" data-pane="events"><ul class="evl" data-r="events"></ul></div>
-        </div>
-        <div class="glass prot"><h3>${ICON.shield}${esc(t('protections'))}</h3><div class="pl" data-r="pl"></div><div class="pstat" data-r="pstat" style="display:none"></div></div>
-        <div class="glass fanc"><h3>${ICON.fanmini}${esc(t('fan'))}</h3>${fanSvg()}<div class="fanlbl" data-r="fanLbl">${esc(t('auto'))}</div></div>
       </section>
     </div>
 
@@ -1425,26 +1567,47 @@
     }
     _step(key, kind, dir) {
       if (!this._guard()) return;
-      const step = Number(kind === 'v' ? this._cfg.step_v : this._cfg.step_i) || 0.1;
-      const max = Number(this._attr(key, 'max')) || (kind === 'v' ? 60 : 20);
+      const step = kind === 'v' ? 0.1 : 0.05;
+      const max = 20;
       const cur = Number(this._drag[`val${kind}`] ?? this._n(key));
       if (!Number.isFinite(cur)) return;
-      const next = clamp(Math.round((cur + dir * step) * 100) / 100, 0, max);
+      let next;
+      if (kind === 'v') {
+        next = clamp(Math.round((cur + dir * step) * 10) / 10, 0, max);
+        next = Number(next.toFixed(1));
+      } else {
+        next = clamp(Math.round((cur + dir * step) * 20) / 20, 0, max);
+        next = Number(next.toFixed(2));
+      }
       this._setNumber(key, next).catch(() => this._toast(this._t('toast_err')));
     }
     _sliderInput(el) {
-      const kind = el.dataset.slider, v = Number(el.value);
+      const kind = el.dataset.slider;
+      let v = Number(el.value);
+      if (kind === 'v') {
+        v = clamp(Math.round(v * 10) / 10, 0, 20);
+        el.value = v.toFixed(1);
+      } else {
+        v = clamp(Math.round(v * 20) / 20, 0, 20);
+        el.value = v.toFixed(2);
+      }
       this._drag[`val${kind}`] = v;
-      const max = Number(el.max) || 1;
+      const max = Number(el.max) || 20;
       el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
-      this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
+      this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 1 : 2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
     }
     _sliderCommit(el) {
       const kind = el.dataset.slider;
       const key = kind === 'v' ? 'voltage_set' : 'current_set';
+      let val = Number(el.value);
+      if (kind === 'v') {
+        val = clamp(Math.round(val * 10) / 10, 0, 20);
+      } else {
+        val = clamp(Math.round(val * 20) / 20, 0, 20);
+      }
       delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
       if (!this._guard()) { this._update(true); return; }
-      this._setNumber(key, el.value).catch(() => this._toast(this._t('toast_err')));
+      this._setNumber(key, val).catch(() => this._toast(this._t('toast_err')));
     }
     async _preset(n) {
       if (!this._guard()) return;
@@ -1484,7 +1647,7 @@
     _update(force) {
       if (!this._built || !this._hass) return;
       const r = this._r, t = k => this._t(k), s = this._state();
-      const maxV = Number(this._attr('voltage_set', 'max')) || 60, maxI = Number(this._attr('current_set', 'max')) || 20;
+      const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
       const prev = this._prev;
       this._prev = { on: s.on, online: s.online, prot: s.prot, fault: s.fault };
 
@@ -1542,6 +1705,20 @@
         i: s.i,  // Measured live current on PSU terminals
         p: s.p   // Measured live power on PSU terminals
       });
+
+      /* Live temperatures under PSU */
+      const tempPsu = this._n('temperature');
+      const tempEsp = this._n('temp_esp');
+      if (r.psuTempVal) {
+        this._txt(r.psuTempVal, Number.isFinite(tempPsu) ? tempPsu.toFixed(1) : '—');
+        r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempPsu) && tempPsu >= 55);
+        r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempPsu) && tempPsu >= 65);
+      }
+      if (r.espTempVal) {
+        this._txt(r.espTempVal, Number.isFinite(tempEsp) ? tempEsp.toFixed(1) : '—');
+        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempEsp) && tempEsp >= 65);
+        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempEsp) && tempEsp >= 75);
+      }
       this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 2));
       this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
       this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 2)} ${t('a')}`);
@@ -1573,16 +1750,18 @@
 
       /* controls */
       const dis = this._locked || !s.online;
-      for (const [kind, key, max, dec, valEl, sl, m, p, u] of [
-        ['v', 'voltage_set', maxV, 2, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
-        ['i', 'current_set', maxI, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
+      for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
+        ['v', 'voltage_set', maxV, 0.1, 1, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
+        ['i', 'current_set', maxI, 0.05, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
         const val = s[kind === 'v' ? 'vs' : 'is'];
-        sl.max = String(max); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
+        sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
         if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
-          const shown = Number.isFinite(val) ? val : 0;
+          let shown = Number.isFinite(val) ? val : 0;
+          if (kind === 'v') shown = clamp(Math.round(shown * 10) / 10, 0, max);
+          else shown = clamp(Math.round(shown * 20) / 20, 0, max);
           if (Number(sl.value) !== shown || force) sl.value = String(shown);
           sl.style.setProperty('--p', `${clamp(shown / max * 100, 0, 100)}%`);
-          this._txt(valEl, `${this._f(val, dec)} ${u}`);
+          this._txt(valEl, `${shown.toFixed(dec)} ${u}`);
         }
       }
       /* Realistic single power pushbutton with backlight */
@@ -2035,7 +2214,7 @@
       const pm = this._pm, def = PROFILES[pm.chem];
       const cfg = def.configs.find(c => c.id === pm.cfg), tgt = def.targets.find(c => c.id === pm.target);
       const ah = Number(String(pm.ah).replace(',', '.'));
-      const maxV = Number(this._attr('voltage_set', 'max')) || 60, maxI = Number(this._attr('current_set', 'max')) || 20;
+      const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
       const maxOvp = Number(this._attr('ovp', 'max')) || 62, maxOcp = Number(this._attr('ocp', 'max')) || 21;
       const rnd = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
       const v = rnd(cfg.cells * tgt.cv, 2);

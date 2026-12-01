@@ -11,22 +11,88 @@ function psuFmt(kind, n) {
 }
 
 function renderPsu3D(data = {}) {
-  const S = PSU_SCREEN, rowH = S.h / 3;
-  const rows = [['v', 'V', '#7cc4ff'], ['i', 'A', '#6ee7a8'], ['p', 'W', '#ffb04d']].map(([k, unit, color], n) => {
-    const base = (S.y + rowH * n + rowH * 0.86).toFixed(1);
-    return `<text id="psu-${k}" x="${S.x + S.w - 112}" y="${base}" text-anchor="end" font-size="128" font-weight="800" fill="${color}"
-        font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-4" style="font-variant-numeric:tabular-nums">${psuFmt(k, data[k])}</text>
-      <text x="${S.x + S.w - 96}" y="${base}" font-size="78" font-weight="800" fill="${color}" opacity=".85"
-        font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${unit}</text>`;
+  const S = PSU_SCREEN;
+  const padY = 16;
+  const availH = S.h - padY * 2;
+  const rowH = availH / 3;
+
+  const rows = [
+    { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
+    { k: 'i', unit: 'A', label: 'I_OUT', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
+    { k: 'p', unit: 'W', label: 'P_OUT', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
+  ].map((item, n) => {
+    const rowY = S.y + padY + rowH * n;
+    const textY = (rowY + rowH * 0.76).toFixed(1);
+    const badgeY = (rowY + rowH * 0.34).toFixed(1);
+    const val = psuFmt(item.k, data[item.k]);
+    return `
+      <g class="psu-row-${item.k}">
+        <!-- Row label badge -->
+        <rect x="${S.x + 22}" y="${(rowY + 10).toFixed(1)}" width="70" height="26" rx="6" fill="#0b1e3b" stroke="${item.color}" stroke-opacity="0.45" stroke-width="1.5"/>
+        <text x="${S.x + 57}" y="${badgeY}" text-anchor="middle" font-size="15" font-weight="800" fill="${item.color}"
+          font-family="-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1">${item.label}</text>
+
+        <!-- Digital 7-seg faint background ghost -->
+        <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
+          font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>
+
+        <!-- Live value with drop-shadow glow -->
+        <text id="psu-${item.k}" x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="800" fill="${item.color}"
+          filter="url(#psu-glow-${item.k})"
+          font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-3" style="font-variant-numeric:tabular-nums">${val}</text>
+
+        <!-- Unit -->
+        <text x="${S.x + S.w - 92}" y="${textY}" font-size="64" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
+          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.unit}</text>
+      </g>`;
   }).join('');
-  const sep = [1, 2].map(n => `<line x1="${S.x + 18}" x2="${S.x + S.w - 18}" y1="${(S.y + rowH * n).toFixed(1)}" y2="${(S.y + rowH * n).toFixed(1)}" stroke="#1e3a66" stroke-width="2"/>`).join('');
+
+  const sep = [1, 2].map(n => {
+    const y = (S.y + padY + rowH * n).toFixed(1);
+    return `<line x1="${S.x + 20}" x2="${S.x + S.w - 20}" y1="${y}" y2="${y}" stroke="url(#psu-sep-grad)" stroke-width="1.8"/>`;
+  }).join('');
+
   return `
     <div class="psu-wrapper">
       <svg class="psu-svg-element psusvg" viewBox="0 0 1400 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XY6020L">
+        <defs>
+          <linearGradient id="psu-lcd-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#081426"/>
+            <stop offset="50%" stop-color="#030a17"/>
+            <stop offset="100%" stop-color="#01050d"/>
+          </linearGradient>
+          <linearGradient id="psu-glass-glare" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+            <stop offset="36%" stop-color="#ffffff" stop-opacity="0.03"/>
+            <stop offset="37%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="psu-sep-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1e3a66" stop-opacity="0.1"/>
+            <stop offset="20%" stop-color="#2563eb" stop-opacity="0.6"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.8"/>
+            <stop offset="80%" stop-color="#2563eb" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#1e3a66" stop-opacity="0.1"/>
+          </linearGradient>
+          <filter id="psu-glow-v" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#38bdf8" flood-opacity="0.45"/>
+          </filter>
+          <filter id="psu-glow-i" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#22c55e" flood-opacity="0.45"/>
+          </filter>
+          <filter id="psu-glow-p" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.45"/>
+          </filter>
+        </defs>
         <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
         <g class="lcd-live-layer">
-          <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="10" fill="#030b1c" opacity=".96"/>
-          ${sep}${rows}
+          <!-- Screen Outer Bezel & Inset Shadow -->
+          <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
+          <rect x="${S.x + 2}" y="${S.y + 2}" width="${S.w - 4}" height="${S.h - 4}" rx="10" fill="url(#psu-lcd-bg)"/>
+          ${sep}
+          ${rows}
+          <!-- Authentic Screen Glass Glare Reflection -->
+          <polygon points="${S.x},${S.y} ${S.x + S.w},${S.y} ${S.x + S.w},${S.y + S.h * 0.42} ${S.x},${S.y + S.h * 0.68}" fill="url(#psu-glass-glare)" pointer-events="none"/>
         </g>
       </svg>
     </div>

@@ -210,7 +210,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   justify-content: flex-start;
 }
 .dash-col-right {
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 /* 3D PSU Cell - 1.2x larger */
@@ -225,11 +226,67 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 }
 .psu-cell-large .psusvg {
   width: 100%;
-  max-height: 275px;
+  max-height: 240px;
   height: auto;
   display: block;
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.2));
   transition: transform 0.2s ease;
+}
+
+/* Horizontal Compact Temperature Blocks under PSU */
+.psu-temp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+.temp-mini-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(30, 50, 90, 0.05);
+}
+.temp-mini-cell .temp-icon {
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.temp-mini-cell .temp-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.temp-mini-cell .temp-label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.temp-mini-cell .temp-val {
+  margin-left: auto;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.temp-mini-cell .temp-unit {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+.temp-mini-cell.warn .temp-val {
+  color: #ea580c;
+}
+.temp-mini-cell.hot .temp-val {
+  color: #dc2626;
 }
 
 /* Gauges Expanded across the entire right edge */
@@ -282,29 +339,47 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   color: #475569;
 }
 
-/* Sub-row under Gauges: Power, Energy, Power Button */
+/* Sub-row under Gauges: Power & Energy on Left, Round Power Button in Square Block on Right */
 .dash-sub-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 12px;
+  grid-template-columns: 1fr 140px;
+  gap: 10px;
   align-items: stretch;
 }
+.dash-stats-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dash-stats-col .stat {
+  padding: 8px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 
-/* Realistic Tactile Pushbutton with Backlight */
+/* Square Glass Container with Round Pushbutton Inside */
 .pwr-cell {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 10px;
-  border-radius: 22px;
+  border-radius: 20px;
+  width: 140px;
+  height: 140px;
+  align-self: center;
+  justify-self: center;
+  box-sizing: border-box;
 }
 .real-pwr-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 124px;
-  height: 124px;
-  border-radius: 22px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -313,13 +388,13 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 }
 .real-pwr-btn:disabled { opacity: .55; cursor: not-allowed; }
 .real-pwr-btn .btn-bezel {
-  width: 124px;
-  height: 124px;
-  border-radius: 22px;
-  padding: 7px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  padding: 6px;
   background: linear-gradient(145deg, #d8e5f5, #b4cae4);
   box-shadow:
-    0 6px 14px rgba(30, 50, 90, 0.25),
+    0 6px 14px rgba(30, 50, 90, 0.22),
     inset 0 2px 3px rgba(255, 255, 255, 0.95),
     inset 0 -2px 3px rgba(30, 50, 90, 0.35);
   display: flex;
@@ -330,7 +405,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .real-pwr-btn .btn-face {
   width: 100%;
   height: 100%;
-  border-radius: 16px;
+  border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dce8f7 60%, #b8cde6 100%);
   display: flex;
   align-items: center;
@@ -340,8 +415,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   transition: all 0.25s ease;
 }
 .real-pwr-btn .btn-icon, .real-pwr-btn .btn-icon svg {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,14 +436,13 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   color: #ffffff;
   box-shadow:
     inset 0 0 12px rgba(255, 255, 255, 0.6),
-    0 0 14px rgba(56, 189, 248, 0.85);
+    0 0 16px rgba(56, 189, 248, 0.85);
 }
 .real-pwr-btn.is-on .btn-icon {
   color: #ffffff;
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px #38bdf8);
   animation: pwrIconPulse 2s infinite ease-in-out;
 }
-
 .real-pwr-btn:active .btn-face {
   transform: scale(0.93);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
@@ -710,6 +784,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 @media (max-width: 600px){
   .bigchart{height:260px}
   .spage{grid-template-columns:1fr}
-  .real-pwr-btn,.real-pwr-btn .btn-bezel{width:112px;height:112px}
+  .dash-sub-row{grid-template-columns:1fr}.pwr-cell{width:100%;height:auto;min-height:120px}.real-pwr-btn,.real-pwr-btn .btn-bezel{width:100px;height:100px}
 }
 `;
