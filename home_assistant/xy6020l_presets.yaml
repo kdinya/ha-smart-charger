@@ -1,0 +1,47 @@
+# Add this file under your Home Assistant `script:` configuration,
+# or copy these entries into scripts.yaml.
+# The card calls these scripts from its quick preset buttons.
+
+xy6020l_preset_5v_1a:
+  alias: XY6020L — 5 V / 1 A
+  mode: single
+  sequence:
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_v_set}
+      data: {value: 5}
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_i_set}
+      data: {value: 1}
+
+xy6020l_preset_12v_1a:
+  alias: XY6020L — 12 V / 1 A
+  mode: single
+  sequence:
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_v_set}
+      data: {value: 12}
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_i_set}
+      data: {value: 1}
+
+xy6020l_preset_12v_2a:
+  alias: XY6020L — 12 V / 2 A
+  mode: single
+  sequence:
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_v_set}
+      data: {value: 12}
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_i_set}
+      data: {value: 2}
+
+xy6020l_preset_24v_1a:
+  alias: XY6020L — 24 V / 1 A
+  mode: single
+  sequence:
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_v_set}
+      data: {value: 24}
+    - action: number.set_value
+      target: {entity_id: number.xy6020l_i_set}
+      data: {value: 1}

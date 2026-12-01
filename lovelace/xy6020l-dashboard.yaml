@@ -226,10 +226,39 @@ views:
           - type: markdown
             content: |
               ## ⭐ Швидкі налаштування
-              Профілі нижче потребують створених у Home Assistant скриптів. До їх створення ці кнопки навмисно не додаються, щоб не було помилкового запуску небезпечних параметрів.
+              Пресет змінює лише уставки V/I. Перед підключенням АКБ перевір профіль і захисти.
             card_mod:
               style: |
                 ha-card {border-radius:22px;background:#f3f7fe;padding:4px 12px;color:#203452}
+
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:button-card
+                name: 5 V / 1 A
+                icon: mdi:numeric-5-box-outline
+                confirmation: {text: 'Застосувати 5 V / 1 A?'}
+                tap_action: {action: call-service, service: script.turn_on, target: {entity_id: script.xy6020l_preset_5v_1a}}
+                styles: {card: [{padding: 17px 5px, border-radius: 20px, background: '#eaf1fb'}], icon: [{color: '#087eff'}], name: [{color: '#263b5e', font-size: 14px, font-weight: 700}]}
+              - type: custom:button-card
+                name: 12 V / 1 A
+                icon: mdi:numeric-1-box-outline
+                confirmation: {text: 'Застосувати 12 V / 1 A?'}
+                tap_action: {action: call-service, service: script.turn_on, target: {entity_id: script.xy6020l_preset_12v_1a}}
+                styles: {card: [{padding: 17px 5px, border-radius: 20px, background: '#087eff'}], icon: [{color: white}], name: [{color: white, font-size: 14px, font-weight: 800}]}
+              - type: custom:button-card
+                name: 12 V / 2 A
+                icon: mdi:numeric-2-box-outline
+                confirmation: {text: 'Застосувати 12 V / 2 A?'}
+                tap_action: {action: call-service, service: script.turn_on, target: {entity_id: script.xy6020l_preset_12v_2a}}
+                styles: {card: [{padding: 17px 5px, border-radius: 20px, background: '#eaf1fb'}], icon: [{color: '#087eff'}], name: [{color: '#263b5e', font-size: 14px, font-weight: 700}]}
+              - type: custom:button-card
+                name: 24 V / 1 A
+                icon: mdi:numeric-2-box-outline
+                confirmation: {text: 'Застосувати 24 V / 1 A?'}
+                tap_action: {action: call-service, service: script.turn_on, target: {entity_id: script.xy6020l_preset_24v_1a}}
+                styles: {card: [{padding: 17px 5px, border-radius: 20px, background: '#eaf1fb'}], icon: [{color: '#087eff'}], name: [{color: '#263b5e', font-size: 14px, font-weight: 700}]}
 
           - type: grid
             columns: 2
