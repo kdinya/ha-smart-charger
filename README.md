@@ -2,6 +2,8 @@
 
 Standalone Lovelace-картка для XY6020L + ESP32-C3 + Home Assistant (ESPHome).
 
+Поточна версія: `2026.12.1`. Історія змін: [`CHANGELOG.md`](CHANGELOG.md).
+
 Картка встановлюється через HACS/Marketplace як Dashboard plugin і **не залежить від жодних сторонніх frontend-карток або додатків**. Вона використовує тільки стандартний Lovelace API Home Assistant.
 
 ## Встановлення через HACS / Marketplace

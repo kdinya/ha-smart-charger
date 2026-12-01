@@ -1,5 +1,5 @@
 /* XY6020L Smart Charger Card — standalone, dependency-free Lovelace card. */
-const CARD_VERSION = '1.1.0';
+const CARD_VERSION = '2026.12.1';
 
 class HaSmartChargerCard extends HTMLElement {
   constructor() { super(); this.attachShadow({mode:'open'}); this._config={}; this._hass=null; }
