@@ -477,7 +477,9 @@ class HaSmartChargerCard extends HTMLElement {
 
   _turnOn() {
     const s = this._state();
-    if (!s.online) return this._toast(this._t('toast_offline'));
+    // The card writes to the ESPHome output switch. PSU Modbus telemetry may be offline
+    // while the ESP remains reachable, so do not block power-on on s.online alone.
+    if (!s.espOnline) return this._toast(this._t('toast_offline'));
     if (s.fault) return this._toast(this._t('toast_fault'));
     if (this._soft && this._ok('soft_start')) return this._press('soft_start');
     const id = this._ent('output'); if (!id) return;
@@ -743,11 +745,11 @@ class HaSmartChargerCard extends HTMLElement {
     /* Realistic single power pushbutton with backlight */
     if (r.pwrToggleBtn) {
       r.pwrToggleBtn.classList.toggle('is-on', s.on);
-      r.pwrToggleBtn.disabled = (!s.on && (!s.online || s.fault));
+      r.pwrToggleBtn.disabled = (!s.on && (!s.espOnline || s.fault));
       const lbl = s.on ? t('off_btn') : t('on_btn');
       if (r.pwrToggleBtn.title !== lbl) { r.pwrToggleBtn.title = lbl; r.pwrToggleBtn.setAttribute('aria-label', lbl); }
     }
-    if (r.onBtn) r.onBtn.disabled = s.on || !s.online || s.fault;
+    if (r.onBtn) r.onBtn.disabled = s.on || !s.espOnline || s.fault;
     if (r.offBtn) r.offBtn.disabled = !s.on;
     if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
 
