@@ -79,7 +79,20 @@ const I18N = {
     param_current_val: 'Поточне значення',
     param_range: 'Діапазон',
     param_step: 'Крок',
-    close: 'Закрити'
+    close: 'Закрити',
+    alert_offline_s: 'Немає зв’язку з БЖ', alert_more: 'Докладніше',
+    alert_offline_d: 'ESP32 не отримує відповіді від блока живлення по Modbus. Перевір живлення БЖ, кабель UART (TX/RX/GND) та адресу Modbus. Поки зв’язку немає, картка не може змінювати параметри, а вихід БЖ може залишатися увімкненим — захисти OVP/OCP/OTP працюють у самому БЖ та ESPHome.',
+    alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
+    alert_hot_s: 'БЖ гріється: {x} °C',
+    alert_hot_d: 'Температура БЖ {x} °C наближається до порогу OTP. Зменш струм навантаження або покращ охолодження — при досягненні OTP блок живлення вимкне вихід.',
+    pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
+    pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
+    pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
+    pf_del_q: 'Видалити профіль «{x}»? Налаштування в пам’яті модуля не зміняться.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено',
+    pf_write_slot: 'Після запису зберегти налаштування в програму {x} модуля',
+    pf_no_mem: 'Сутності пам’яті модуля не знайдено — профіль збережеться лише в картці.',
+    pf_new_title: 'Новий профіль', pf_edit_title: 'Профіль заряджання', ev_slot_saved: 'Налаштування записано в програму {x}',
+    ah_unit: 'Ач'
   },
   en: {
     esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -155,7 +168,20 @@ const I18N = {
     param_current_val: 'Current value',
     param_range: 'Range',
     param_step: 'Step',
-    close: 'Close'
+    close: 'Close',
+    alert_offline_s: 'No link to the PSU', alert_more: 'Details',
+    alert_offline_d: 'The ESP32 gets no Modbus response from the power supply. Check PSU power, the UART cable (TX/RX/GND) and the Modbus address. While the link is down the card cannot change settings and the PSU output may stay on — OVP/OCP/OTP protections run in the PSU and ESPHome.',
+    alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
+    alert_hot_s: 'PSU is hot: {x} °C',
+    alert_hot_d: 'PSU temperature {x} °C is close to the OTP limit. Reduce the load current or improve cooling — at OTP the power supply turns the output off.',
+    pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
+    pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
+    pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
+    pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved',
+    pf_write_slot: 'After writing, store the settings in module program {x}',
+    pf_no_mem: 'Module memory entities not found — the profile is stored in the card only.',
+    pf_new_title: 'New profile', pf_edit_title: 'Charging profile', ev_slot_saved: 'Settings stored in program {x}',
+    ah_unit: 'Ah'
   }
 };
 
@@ -278,7 +304,8 @@ const ENTITY_CODES = {
   ohp_h: ['number', ['ohp h'], ['ohp_h']], ohp_m: ['number', ['ohp m'], ['ohp_m']],
   cutoff_enable: ['switch', ['cutoff'], ['cutoff']], cutoff_current: ['number', ['cutoff current'], ['cutoff_current']],
   cutoff_delay: ['number', ['cutoff delay'], ['cutoff_delay']], ramp_time: ['number', ['ramp time'], ['ramp_time']],
-  soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']]
+  soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']],
+  mem_slot: ['select', ['memory slot'], ['memory_slot', 'mem_slot']], mem_save: ['button', ['save to slot'], ['save_to_slot']]
 };
 
 /* Settings page groups by "(Code)" of the entity name */

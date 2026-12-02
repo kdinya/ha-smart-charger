@@ -36,8 +36,18 @@ class HaSmartChargerCard extends HTMLElement {
   getCardSize() { return 12; }
   getGridOptions() { return { columns: 12, rows: 'auto', min_columns: 6 }; }
   static getStubConfig() { return { type: 'custom:ha-smart-charger', name: 'XY6020L' }; }
-  connectedCallback() { this._timer = setInterval(() => this._drawChart(true), 10000); }
-  disconnectedCallback() { clearInterval(this._timer); }
+  connectedCallback() {
+    this._timer = setInterval(() => this._drawChart(true), 10000);
+    /* an expanded alert collapses on any tap, inside or outside the card */
+    this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
+    document.addEventListener('pointerdown', this._docDown, true);
+    if (this._built) this._observeLayout();
+  }
+  disconnectedCallback() {
+    clearInterval(this._timer);
+    document.removeEventListener('pointerdown', this._docDown, true);
+    this._ro_obs?.disconnect(); this._ro_obs = null;
+  }
 
   /* ---- helpers ---- */
   _t(k, p) {
@@ -130,7 +140,7 @@ class HaSmartChargerCard extends HTMLElement {
     const t = k => this._t(k);
     const nav = [
       ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
-      ['gear', 'nav_settings', 'settings'], ['log', 'nav_log', 'log'], ['info', 'nav_about', 'soon']
+      ['gear', 'nav_settings', 'settings']
     ];
     const navHtml = nav.map(([ic, lb, go]) =>
       `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span>${esc(t(lb))}</button>`).join('');
@@ -141,8 +151,7 @@ class HaSmartChargerCard extends HTMLElement {
 
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
 <ha-card><div class="wrap"><div class="shell${this._ro ? ' ro' : ''}" data-r="shell">
-  <aside class="side"><nav class="nav">${navHtml}</nav>
-    <div class="sfoot"><div class="bolt">${ICON.bolt}</div><b>XY6020L</b>${esc(t('sub'))}</div></aside>
+  <aside class="side"><nav class="nav">${navHtml}</nav></aside>
   <main class="main">
     <div class="mnav">${mnavHtml}</div>
     <header class="head">
@@ -155,10 +164,34 @@ class HaSmartChargerCard extends HTMLElement {
   <div class="page act" data-page="home">
     <section class="dash-grid" data-r="dashGrid">
       <div class="dash-col dash-col-left">
+        <div class="psu-temp-row">
+          <div class="glass temp-mini-cell">
+            <span class="temp-icon">${ICON.thermo}</span>
+            <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
+            <span class="temp-val" data-r="psuTempVal">—</span>
+            <span class="temp-unit">°C</span>
+          </div>
+          <div class="glass temp-mini-cell">
+            <span class="temp-icon">${ICON.chip}</span>
+            <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
+            <span class="temp-val" data-r="espTempVal">—</span>
+            <span class="temp-unit">°C</span>
+          </div>
+        </div>
+
         <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
+        <div class="alert" data-r="alert">
+          <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
+            <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
+            <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
+            <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
+          </div>
+          <div class="al-more" data-r="alertMore"></div>
+        </div>
+
         <div class="glass ctl ctlV" data-r="ctlV">
-          <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}
+          <div class="ch"><span class="i ib">${ICON.bolt}</span><span class="ct">${esc(t('voltage'))}</span>
             <button class="lockb lockb-v" data-action="lock_v" data-r="lockVBtn"></button>
             <span class="val" data-r="vVal">—</span></div>
           <div class="sl">
@@ -169,7 +202,7 @@ class HaSmartChargerCard extends HTMLElement {
         </div>
 
         <div class="glass ctl ctlA" data-r="ctlA">
-          <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}
+          <div class="ch"><span class="i ig">${ICON.pulse}</span><span class="ct">${esc(t('current'))}</span>
             <button class="lockb lockb-a" data-action="lock_a" data-r="lockABtn"></button>
             <span class="val" data-r="aVal">—</span></div>
           <div class="sl">
@@ -195,21 +228,6 @@ class HaSmartChargerCard extends HTMLElement {
             <div class="gset" data-r="gaSet"></div>
           </div>
           <div class="gmode" data-r="gMode"></div>
-        </div>
-
-        <div class="psu-temp-row">
-          <div class="glass temp-mini-cell">
-            <span class="temp-icon">${ICON.thermo}</span>
-            <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
-            <span class="temp-val" data-r="psuTempVal">—</span>
-            <span class="temp-unit">°C</span>
-          </div>
-          <div class="glass temp-mini-cell">
-            <span class="temp-icon">${ICON.chip}</span>
-            <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
-            <span class="temp-val" data-r="espTempVal">—</span>
-            <span class="temp-unit">°C</span>
-          </div>
         </div>
 
         <div class="dash-sub-row">
@@ -282,10 +300,13 @@ class HaSmartChargerCard extends HTMLElement {
     </section>
   </div>
 
+  <div class="page" data-page="profiles">
+    <section class="ppage" data-r="profBody"></section>
+  </div>
+
   <div class="page" data-page="settings">
     <section class="spage" data-r="setBody"></section>
   </div>
-  <div class="alert" data-r="alert"><span class="ai">${ICON.cross}</span><span data-r="alertTxt"></span><button data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button></div>
   </main></div></div>
   <div class="modal" data-r="modal"></div><div class="toast" data-r="toast" role="status"></div>
 </ha-card>`;
@@ -296,8 +317,33 @@ class HaSmartChargerCard extends HTMLElement {
     this._r.gaArc = this.shadowRoot.querySelector('[data-r="gaArc"]');
     this._bind();
     this._built = true;
+    this._alertOpen = false; this._profSig = '';
     this._showPage(this._page);
     this._drawEvents();
+    this._observeLayout();
+  }
+
+  /* Wide layout: the top edge of the gauges block follows the top edge of the ESP32 badge */
+  _observeLayout() {
+    this._ro_obs?.disconnect();
+    const main = this.shadowRoot.querySelector('.main');
+    if (main && typeof ResizeObserver !== 'undefined') {
+      this._ro_obs = new ResizeObserver(() => this._alignTop());
+      this._ro_obs.observe(main);
+      const head = this.shadowRoot.querySelector('.head'); if (head) this._ro_obs.observe(head);
+    }
+    document.fonts?.ready?.then(() => this._alignTop());
+    requestAnimationFrame(() => this._alignTop());
+  }
+  _alignTop() {
+    const col = this.shadowRoot.querySelector('.dash-col-right');
+    const g = this.shadowRoot.querySelector('.gauges'), b = this._r.espBadge, grid = this._r.dashGrid;
+    if (!col || !g || !b || !grid || this._page !== 'home') return;
+    if (getComputedStyle(grid).display !== 'grid') { col.style.marginTop = ''; return; }
+    const d = b.getBoundingClientRect().top - g.getBoundingClientRect().top;
+    if (Math.abs(d) < 0.5) return;
+    const cur = parseFloat(getComputedStyle(col).marginTop) || 0;
+    col.style.marginTop = `${(cur + d).toFixed(1)}px`;
   }
 
   _bind() {
@@ -316,7 +362,7 @@ class HaSmartChargerCard extends HTMLElement {
     root.addEventListener('change', e => {
       const t = e.target;
       if (t.dataset?.slider) this._sliderCommit(t);
-      if (t.dataset?.pm) this._pmInput(t, true);
+      if (t.dataset?.pm) this._pmInput(t);
       if (t.dataset?.action === 'soft') { this._soft = t.checked; this._save('soft', this._soft); }
       if (t.dataset?.cser) this._toggleSeries(t.dataset.cser, t.checked);
       if (t.dataset?.set) this._setChange(t);
@@ -331,12 +377,15 @@ class HaSmartChargerCard extends HTMLElement {
     }, true);
     root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
     root.addEventListener('pointerup', () => { this._drag = {}; });
-    root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal(); });
+    root.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === this._r.alertHead) { e.preventDefault(); this._setAlertOpen(!this._alertOpen); }
+    });
   }
 
   /* ---- actions ---- */
   _action(a, el) {
-    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock'].includes(a)) return undefined; /* read-only: no service calls */
+    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle'].includes(a)) return undefined; /* read-only: no service calls */
     switch (a) {
       case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
@@ -358,14 +407,20 @@ class HaSmartChargerCard extends HTMLElement {
       case 'iminus': return this._step('current_set', 'i', -1);
       case 'iplus': return this._step('current_set', 'i', 1);
       case 'preset': return this._preset(Number(el.dataset.preset));
-      case 'charge': return this._openProfile(el.dataset.chem);
+      case 'charge': return this._openProfile({ chem: el.dataset.chem });
+      case 'alert-toggle': return this._setAlertOpen(!this._alertOpen);
+      case 'confirm-ok': { const cb = this._confirmCb; this._closeModal(); return cb ? cb() : undefined; }
+      case 'pf-new': return this._openProfile({});
+      case 'pf-open': { const pr = this._profiles().find(x => x.id === el.dataset.id); return pr ? this._openProfile(pr) : undefined; }
+      case 'pf-del': return this._deleteProfile(el.dataset.id);
+      case 'pm-save': return this._pmSave();
       case 'tab': return this._setTab(el.dataset.tab);
       case 'nav': return this._nav(el.dataset.go);
       case 'modal-close': return this._closeModal();
       case 'cwin': return this._setWin(Number(el.dataset.win));
       case 'set-toggle': return this._setToggle(el.dataset.eid);
       case 'set-press': return this._setPress(el.dataset.eid);
-      case 'pm-chem': return this._openProfile(el.dataset.chem);
+      case 'pm-chem': return this._openProfile({ ...this._pm, chem: el.dataset.chem, cfg: null, target: null, rate: null });
       case 'pm-apply': return this._applyProfile(false);
       case 'pm-apply-on': return this._applyProfile(true);
       default: return undefined;
@@ -493,21 +548,16 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _nav(go) {
     if (go === 'soon') return this._toast(this._t('toast_nav'));
-    if (go === 'profiles') return this._ro ? this._toast(this._t('toast_nav')) : this._openProfile('life');
-    if (go === 'log') {
-      this._showPage('home'); this._setTab('events');
-      this._r.chartc?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-      return undefined;
-    }
     return this._showPage(go);
   }
   _showPage(page) {
-    this._page = ['home', 'charts', 'settings'].includes(page) ? page : 'home';
+    this._page = ['home', 'charts', 'profiles', 'settings'].includes(page) ? page : 'home';
     this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
     this.shadowRoot.querySelectorAll('.nav button, .mnav button').forEach(b => b.classList.toggle('active', b.dataset.go === this._page));
     if (this._page === 'charts') { this._renderSeriesPicker(); this._loadChartHistory(); this._drawBig(true); }
     if (this._page === 'settings') { this._setSig = ''; this._updateSettings(); }
-    if (this._page === 'home') this._drawChart(true);
+    if (this._page === 'profiles') { this._profSig = ''; this._renderProfiles(); }
+    if (this._page === 'home') { this._drawChart(true); requestAnimationFrame(() => this._alignTop()); }
   }
 
   /* ---- main update ---- */
@@ -655,6 +705,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (this._page === 'home') { this._drawChart(); if (this._tab === 'stats') this._drawStats(); }
     if (this._page === 'charts') this._drawBig();
     if (this._page === 'settings') this._updateSettings();
+    if (this._page === 'profiles') this._renderProfiles();
     if (this._pm) this._pmRefresh();
   }
 
@@ -665,13 +716,21 @@ class HaSmartChargerCard extends HTMLElement {
   }
 
   _updateAlerts(s) {
-    const r = this._r; let msg = '', warn = false, btn = false;
+    const r = this._r; let msg = '', more = '', warn = false, btn = false;
     const otp = this._n('otp');
-    if (!s.online) msg = this._t('alert_offline');
-    else if (s.fault) { msg = this._t('alert_fault', { x: s.prot }); btn = this._ok('clear_protection'); }
-    else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) { msg = this._t('alert_hot', { x: s.temp.toFixed(0) }); warn = true; }
+    if (!s.online) { msg = this._t('alert_offline_s'); more = this._t('alert_offline_d'); }
+    else if (s.fault) { msg = this._t('alert_fault', { x: s.prot }); more = this._t('alert_fault_d', { x: s.prot }); btn = this._ok('clear_protection'); }
+    else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
+      msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
+    }
+    if (!msg && this._alertOpen) this._setAlertOpen(false);
     r.alert.classList.toggle('show', !!msg); r.alert.classList.toggle('warn', warn);
-    this._txt(r.alertTxt, msg); r.alertBtn.style.display = btn ? '' : 'none';
+    this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); r.alertBtn.style.display = btn ? '' : 'none';
+  }
+  _setAlertOpen(open) {
+    this._alertOpen = !!open;
+    this._r.alert?.classList.toggle('open', this._alertOpen);
+    this._r.alertHead?.setAttribute('aria-expanded', String(this._alertOpen));
   }
 
   _updateBanner(s) {
@@ -1108,25 +1167,102 @@ class HaSmartChargerCard extends HTMLElement {
     } catch (_) { /* history is optional; live samples keep working */ }
   }
 
-  /* ---- charging profile (writes values to ESPHome entities after confirmation) ---- */
-  _openProfile(chem) {
-    const def = PROFILES[chem]; if (!def) return;
-    const saved = this._load(`pm:${chem}`, {});
+  /* ---- profiles: one per module program (memory slot), settings written after confirmation ---- */
+  _slots() {
+    const opts = this._attr('mem_slot', 'options');
+    if (Array.isArray(opts) && opts.length) return opts.map(String);
+    const n = clamp(Math.round(Number(this._cfg.memory_slots) || 9), 1, 20);
+    return Array.from({ length: n }, (_, k) => `M${k + 1}`);
+  }
+  _profiles() { const l = this._load('profiles', []); return Array.isArray(l) ? l.filter(x => x && x.id && x.slot) : []; }
+  _avail(k) { const st = this._st(k); return !!st && String(st.state).toLowerCase() !== 'unavailable'; }
+  _memOk() { return this._avail('mem_slot') && this._avail('mem_save'); }
+  _chemDef(chem) {
+    const d = PROFILES[chem]; if (!d) return null;
+    if (d.targets) return d;
+    return { ...d, targets: d.subtypes.map(x => ({ id: x.id, key: x.name, cv: x.cv })), defTarget: d.defSubtype };
+  }
+  _chemName(chem) { return chem === 'lead' ? this._t('pm_chem_lead') : this._t('pm_chem_life'); }
+  _profSummary(pr) {
+    const t = k => this._t(k), def = this._chemDef(pr.chem); if (!def) return [];
+    const cfg = def.configs.find(c => c.id === pr.cfg) || def.configs[0];
+    const tgt = def.targets.find(c => c.id === pr.target) || def.targets[0];
+    const ah = Number(String(pr.ah ?? '').replace(',', '.'));
+    const out = [this._chemName(pr.chem), t(cfg.label || cfg.key), `${(cfg.cells * tgt.cv).toFixed(2)} ${t('v')}`];
+    if (Number.isFinite(ah) && ah > 0) out.push(`${(ah * Number(pr.rate || def.defRate)).toFixed(2)} ${t('a')}`, `${ah} ${t('ah_unit')}`);
+    return out;
+  }
+  _renderProfiles() {
+    const body = this._r.profBody; if (!body) return;
+    const t = (k, p) => this._t(k, p), slots = this._slots();
+    const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+    const memOk = this._memOk();
+    const sig = JSON.stringify([slots, list, memOk, this._ro]);
+    if (sig === this._profSig) return;
+    this._profSig = sig;
+    const used = new Set(list.map(x => x.slot));
+    const full = slots.every(x => used.has(x));
+    const chips = slots.map(x => `<i class="${used.has(x) ? 'used' : ''}">${esc(x)}</i>`).join('');
+    const cards = list.map(pr => `<div class="glass pcard">
+        <div class="pcard-top"><span class="pslot">${esc(pr.slot)}</span><span class="pname">${esc(pr.name)}</span></div>
+        <div class="pmeta">${this._profSummary(pr).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+        ${this._ro ? '' : `<div class="pact"><button class="pbtn primary" data-action="pf-open" data-id="${esc(pr.id)}">${esc(t('pf_open'))}</button>
+          <button class="pbtn danger" data-action="pf-del" data-id="${esc(pr.id)}">${esc(t('pf_del'))}</button></div>`}
+      </div>`).join('');
+    body.innerHTML = `<div class="glass phead">
+        <div><h3>${ICON.profiles}${esc(t('pf_title'))}</h3><p>${esc(t('pf_sub', { n: used.size, m: slots.length }))}</p>
+          <div class="pslots">${chips}</div></div>
+        ${this._ro ? '' : `<button class="pbtn primary" data-action="pf-new" ${full ? 'disabled' : ''} title="${esc(full ? t('pf_full') : t('pf_new'))}">${ICON.plus}${esc(t('pf_new'))}</button>`}
+      </div>
+      ${memOk ? '' : `<div class="glass pnote">${esc(t('pf_no_mem'))}</div>`}
+      ${list.length ? `<div class="pgrid">${cards}</div>` : `<div class="glass pempty">${esc(t('pf_empty'))}</div>`}`;
+  }
+  _deleteProfile(id) {
+    const pr = this._profiles().find(x => x.id === id); if (!pr) return;
+    this._confirmAsk(this._t('pf_del_q', { x: pr.name }), this._t('pf_del'), () => {
+      this._save('profiles', this._profiles().filter(x => x.id !== id));
+      this._profSig = ''; this._renderProfiles();
+    });
+  }
+  _confirmAsk(msg, btn, cb) {
+    this._confirmCb = cb;
+    this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
+      <div class="mhead"><h3>${esc(this._t('pf_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
+      <div class="confirm-body"><p class="confirm-msg">${esc(msg)}</p></div>
+      <div class="mfoot" style="justify-content:flex-end; gap:10px;">
+        <button data-action="modal-close">${esc(this._t('cancel'))}</button>
+        <button class="primary danger-btn" data-action="confirm-ok">${esc(btn)}</button></div></div>`;
+    this._r.modal.classList.add('show');
+  }
+
+  _openProfile(o = {}) {
+    const chem = PROFILES[o.chem] ? o.chem : 'life';
+    const def = this._chemDef(chem), t = (k, p) => this._t(k, p);
     const has = (list, id) => list.some(x => x.id === id);
+    const slots = this._slots();
+    const taken = new Set(this._profiles().filter(x => x.id !== o.id).map(x => x.slot));
+    const free = slots.filter(x => !taken.has(x));
+    const slot = free.includes(o.slot) ? o.slot : free[0];
+    if (!slot) return this._toast(t('pf_full'));
     this._pm = {
-      chem, cfg: has(def.configs, saved.cfg) ? saved.cfg : def.configs[0].id,
-      target: has(def.targets, saved.target) ? saved.target : def.defTarget,
-      rate: def.rates.includes(saved.rate) ? saved.rate : def.defRate,
-      ah: saved.ah || '', confirmed: false, busy: false, status: '', kind: ''
+      id: o.id || null, name: o.name ?? '', slot, chem,
+      cfg: has(def.configs, o.cfg) ? o.cfg : (has(def.configs, def.defCfg) ? def.defCfg : def.configs[0].id),
+      target: has(def.targets, o.target) ? o.target : def.defTarget,
+      rate: def.rates.includes(Number(o.rate)) ? Number(o.rate) : def.defRate,
+      ah: o.ah ?? '', writeSlot: o.writeSlot !== false, confirmed: false, busy: false, status: '', kind: ''
     };
-    const t = k => this._t(k), pm = this._pm;
-    const cfgLabel = c => c.label || t(c.key);
+    const pm = this._pm, memOk = this._memOk();
+    const cfgLabel = c => t(c.label || c.key);
     const tgtLabel = c => `${c.key ? `${t(c.key)} · ` : ''}${c.cv.toFixed(2)} ${t('v')} ${t('cell')}`;
     const optsCfg = def.configs.map(c => `<option value="${c.id}" ${c.id === pm.cfg ? 'selected' : ''}>${esc(cfgLabel(c))}</option>`).join('');
     const optsTgt = def.targets.map(c => `<option value="${c.id}" ${c.id === pm.target ? 'selected' : ''}>${esc(tgtLabel(c))}</option>`).join('');
     const optsRate = def.rates.map(c => `<option value="${c}" ${c === pm.rate ? 'selected' : ''}>${c} C</option>`).join('');
+    const optsSlot = free.map(x => `<option value="${esc(x)}" ${x === pm.slot ? 'selected' : ''}>${esc(x)}</option>`).join('');
     this._r.modal.innerHTML = `<div class="mcard" role="document">
-      <div class="mhead"><h3>${esc(t('pm_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+      <div class="mhead"><h3>${esc(t(pm.id ? 'pf_edit_title' : 'pf_new_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+      <div class="fields">
+        <label>${esc(t('pf_name'))}<input type="text" maxlength="40" data-pm="name" value="${esc(pm.name)}" placeholder="${esc(`${t('pf_default')} ${pm.slot}`)}"></label>
+        <label>${esc(t('pf_slot'))}<select data-pm="slot">${optsSlot}</select></label></div>
       <div class="seg"><button class="${chem === 'life' ? 'act' : ''}" data-action="pm-chem" data-chem="life">${esc(t('pm_chem_life'))}</button>
         <button class="${chem === 'lead' ? 'act' : ''}" data-action="pm-chem" data-chem="lead">${esc(t('pm_chem_lead'))}</button></div>
       <div class="fields">
@@ -1137,28 +1273,51 @@ class HaSmartChargerCard extends HTMLElement {
       <h4>${esc(t('pm_params'))}</h4><div class="ptable" data-r="pmTable"></div>
       <h4>${esc(t('pm_checks'))}</h4><ul class="checks" data-r="pmChecks"></ul>
       <div class="hw">${esc(t('pm_hw'))}</div>
+      ${memOk ? `<label class="confirm"><input type="checkbox" data-pm="writeslot" ${pm.writeSlot ? 'checked' : ''}><span data-r="pmWsLbl">${esc(t('pf_write_slot', { x: pm.slot }))}</span></label>`
+        : `<div class="pnote">${esc(t('pf_no_mem'))}</div>`}
       <label class="confirm"><input type="checkbox" data-pm="confirm"><span>${esc(t('pm_confirm'))}</span></label>
       <div class="mstatus" data-r="pmStatus"></div>
       <div class="mfoot"><button data-action="modal-close">${esc(t('cancel'))}</button>
+        <button data-action="pm-save" data-r="pmSave">${esc(t('pf_save'))}</button>
         <button data-action="pm-apply" data-r="pmApply">${esc(t('apply'))}</button>
         <button class="primary" data-action="pm-apply-on" data-r="pmApplyOn">${esc(t('apply_on'))}</button></div></div>`;
-    ['pmTable', 'pmChecks', 'pmStatus', 'pmApply', 'pmApplyOn'].forEach(k => { this._r[k] = this._r.modal.querySelector(`[data-r="${k}"]`); });
+    ['pmTable', 'pmChecks', 'pmStatus', 'pmApply', 'pmApplyOn', 'pmSave', 'pmWsLbl'].forEach(k => { this._r[k] = this._r.modal.querySelector(`[data-r="${k}"]`); });
     this._r.modal.classList.add('show');
     this._pmRefresh();
+    return undefined;
   }
-  _closeModal() { this._pm = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = ''; }
-  _pmInput(el, commit) {
+  _closeModal() { this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = ''; }
+  _pmInput(el) {
     const pm = this._pm; if (!pm) return;
     const k = el.dataset.pm;
     if (k === 'confirm') pm.confirmed = el.checked;
-    else if (k === 'ah') pm.ah = el.value;
+    else if (k === 'writeslot') pm.writeSlot = el.checked;
     else if (k === 'rate') pm.rate = Number(el.value);
     else pm[k] = el.value;
-    if (commit || k === 'ah') this._save(`pm:${pm.chem}`, { cfg: pm.cfg, target: pm.target, rate: pm.rate, ah: pm.ah });
+    if (k === 'slot') {
+      if (this._r.pmWsLbl) this._txt(this._r.pmWsLbl, this._t('pf_write_slot', { x: pm.slot }));
+      const nm = this._r.modal.querySelector('[data-pm="name"]'); if (nm) nm.placeholder = `${this._t('pf_default')} ${pm.slot}`;
+    }
     this._pmRefresh();
   }
+  /* stores the profile in the card, bound to its module program */
+  _pmStore() {
+    const pm = this._pm, list = this._profiles();
+    if (list.some(x => x.slot === pm.slot && x.id !== pm.id)) { this._toast(this._t('pf_full')); return null; }
+    const name = String(pm.name || '').trim() || `${this._t('pf_default')} ${pm.slot}`;
+    const rec = { id: pm.id || `p${Date.now().toString(36)}`, name, slot: pm.slot, chem: pm.chem, cfg: pm.cfg, target: pm.target, rate: pm.rate, ah: pm.ah };
+    const n = list.findIndex(x => x.id === rec.id);
+    if (n >= 0) list[n] = rec; else list.push(rec);
+    this._save('profiles', list);
+    pm.id = rec.id; pm.name = name; this._profSig = ''; this._renderProfiles();
+    return rec;
+  }
+  _pmSave() {
+    if (!this._pm || this._pm.busy) return;
+    if (this._pmStore()) { this._toast(this._t('pf_saved')); this._closeModal(); }
+  }
   _calc() {
-    const pm = this._pm, def = PROFILES[pm.chem];
+    const pm = this._pm, def = this._chemDef(pm.chem);
     const cfg = def.configs.find(c => c.id === pm.cfg), tgt = def.targets.find(c => c.id === pm.target);
     const ah = Number(String(pm.ah).replace(',', '.'));
     const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
@@ -1175,7 +1334,7 @@ class HaSmartChargerCard extends HTMLElement {
       oah: Number.isFinite(ah) ? rnd(ah * def.ahLimit, 1) : NaN,
       ohpH: Number.isFinite(totalMin) ? Math.floor(totalMin / 60) : NaN, ohpM: Number.isFinite(totalMin) ? totalMin % 60 : NaN,
       cutI: Number.isFinite(ah) ? Math.max(0.05, rnd(ah * def.cutoffC, 2)) : NaN, cutS: 60,
-      inRange: v <= maxV && ovp <= maxOvp, label: `${pm.chem === 'life' ? 'LiFePO4' : (this._t('pm_chem_lead'))} ${cfg.label || this._t(cfg.key)}`
+      inRange: v <= maxV && ovp <= maxOvp, label: String(pm.name || '').trim() || `${this._chemName(pm.chem)} ${this._t(cfg.label || cfg.key)}`
     };
   }
   _pmChecks(p) {
@@ -1205,12 +1364,14 @@ class HaSmartChargerCard extends HTMLElement {
     this._r.pmChecks.innerHTML = checks.map(([ok, k]) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? ICON.check : ICON.cross}<span>${esc(t(k))}</span></li>`).join('');
     const ready = checks.every(c => c[0]) && this._pm.confirmed && !this._pm.busy;
     this._r.pmApply.disabled = !ready; this._r.pmApplyOn.disabled = !ready;
+    if (this._r.pmSave) this._r.pmSave.disabled = this._pm.busy;
     this._r.pmStatus.className = `mstatus ${this._pm.kind}`; this._txt(this._r.pmStatus, this._pm.status);
   }
   async _applyProfile(startAfter) {
     const pm = this._pm; if (!pm || pm.busy) return;
     const p = this._calc();
     if (!this._pmChecks(p).every(c => c[0]) || !pm.confirmed) return;
+    const rec = this._pmStore(); if (!rec) return;
     pm.busy = true; pm.kind = ''; pm.status = this._t('applying'); this._pmRefresh();
     const plan = []; const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
     const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
@@ -1234,8 +1395,14 @@ class HaSmartChargerCard extends HTMLElement {
       if (bad.length) { pm.kind = 'bad'; pm.status = `${this._t('mismatch')}: ${bad.join(', ')}`; }
       else {
         pm.kind = 'ok'; pm.status = this._t('verified');
-        this._profile = { label: p.label, started: null }; this._save('profile', this._profile);
-        this._log(this._t('ev_profile', { x: p.label }));
+        this._profile = { label: rec.name, started: null }; this._save('profile', this._profile);
+        this._log(this._t('ev_profile', { x: `${rec.slot} · ${rec.name}` }));
+        if (pm.writeSlot && this._memOk()) {
+          await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: rec.slot });
+          await sleep(400);
+          await this._call('button', 'press', { entity_id: this._ent('mem_save') });
+          this._log(this._t('ev_slot_saved', { x: rec.slot }));
+        }
         this._toggleLock(true); /* keep V/A locked after a profile so nothing changes by accident */
         if (startAfter) { await sleep(300); this._turnOn(); this._closeModal(); return; }
       }
