@@ -49,6 +49,7 @@
 - Do not use the old `v1.0.x` or `v1.1.x` format for new releases.
 - A HACS card update is not delivered by a merge to `main` alone. After a requested release, publish a GitHub Release and attach `ha-smart-charger.js` as an asset.
 - Verify that the release tag points to the intended `main` commit and that the attached JavaScript is the same file as `dist/ha-smart-charger.js`.
+- Якщо нова версія не створюється (оновлюється поточна остання версія), обов'язково оновлювати існуючий Git-тег та відповідний GitHub Release (`target_commitish`), щоб вони вказували на актуальний коміт у `main`. Це гарантує, що при перевстановленні (Redownload) через HACS підтягнуться всі внесені зміни.
 - After updating through HACS, tell the user to use HACS repository **Update information** followed by **Update/Redownload**, then hard-refresh the browser or reload Home Assistant resources.
 
 ## 7. Validation before push
