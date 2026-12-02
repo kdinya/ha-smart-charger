@@ -199,7 +199,8 @@ class HaSmartChargerCard extends HTMLElement {
           <div class="al-more" data-r="alertMore"></div>
         </div>
 
-        <div class="info-row">
+        <div class="ctl-stack">
+          <div class="info-row">
           <div class="glass info-cell vin-cell" data-r="vinCell">
             <span class="info-icon">${ICON.plug}</span>
             <span class="info-label">${esc(t('lbl_vin'))}</span>
@@ -233,6 +234,7 @@ class HaSmartChargerCard extends HTMLElement {
             <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
             <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
           </div>
+        </div>
         </div>
       </div>
 

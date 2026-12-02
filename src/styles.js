@@ -1577,13 +1577,16 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .pi-sec.x{border-left-color:#f59e0b;background:#fffbeb}
 .pi-sec.x p{color:#92400e}
 
-/* Wide layout: temperature chips end at the right edge of the controls;
-   input voltage + V/A blocks sit at the bottom, level with the protections block */
+/* The input metrics and V/A controls move as one group so the control bottom
+   aligns with the protection panel without separating the metrics from voltage. */
+.ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (min-width: 821px){
-  @container (min-width: 761px){
-    .dash-col-left > .psu-temp-row{right:0}
-    .dash-col-left > .info-row{margin-top:auto}
-  }
+  .dash-col-left > .psu-temp-row{right:0}
+  .dash-col-left > .ctl-stack{margin-top:auto}
+}
+@container (min-width: 761px){
+  .dash-col-left > .psu-temp-row{right:0}
+  .dash-col-left > .ctl-stack{margin-top:auto}
 }
 
 @media (max-width: 600px){

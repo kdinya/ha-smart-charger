@@ -1,5 +1,5 @@
 // === Module: src/constants.js ===
-const CARD_VERSION = '2026.12.1-beta';
+const CARD_VERSION = '2026.12.2-beta';
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
@@ -326,6 +326,7 @@ const DEFAULT_ENTITIES = {
   oah: 'number.xy6020l_oah', ohp_h: 'number.xy6020l_ohp_h', ohp_m: 'number.xy6020l_ohp_m',
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
+  vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
   session_wh: 'sensor.xy6020l_session_wh'
 };
 
@@ -336,7 +337,7 @@ const ENTITY_CODES = {
   vin: ['sensor', ['vin'], ['vin']], energy: ['sensor', ['energy'], ['energy', 'energy_total']],
   session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
   temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
-  load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
+  load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
   wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
   link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
   output: ['switch', ['output'], ['output']],

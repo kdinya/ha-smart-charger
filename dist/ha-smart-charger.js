@@ -7,7 +7,7 @@
 
   // === Module: constants.js ===
   // === Module: src/constants.js ===
-  const CARD_VERSION = '2026.12.1-beta';
+  const CARD_VERSION = '2026.12.2-beta';
 
   /* ------------------------------------------------------------------ */
   /*  Localization                                                       */
@@ -334,6 +334,7 @@
     oah: 'number.xy6020l_oah', ohp_h: 'number.xy6020l_ohp_h', ohp_m: 'number.xy6020l_ohp_m',
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
+    vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
     session_wh: 'sensor.xy6020l_session_wh'
   };
 
@@ -344,7 +345,7 @@
     vin: ['sensor', ['vin'], ['vin']], energy: ['sensor', ['energy'], ['energy', 'energy_total']],
     session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
     temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
-    load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
+    load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
     wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
     output: ['switch', ['output'], ['output']],
@@ -2026,13 +2027,16 @@
   .pi-sec.x{border-left-color:#f59e0b;background:#fffbeb}
   .pi-sec.x p{color:#92400e}
 
-  /* Wide layout: temperature chips end at the right edge of the controls;
-     input voltage + V/A blocks sit at the bottom, level with the protections block */
+  /* The input metrics and V/A controls move as one group so the control bottom
+     aligns with the protection panel without separating the metrics from voltage. */
+  .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
   @media (min-width: 821px){
-    @container (min-width: 761px){
-      .dash-col-left > .psu-temp-row{right:0}
-      .dash-col-left > .info-row{margin-top:auto}
-    }
+    .dash-col-left > .psu-temp-row{right:0}
+    .dash-col-left > .ctl-stack{margin-top:auto}
+  }
+  @container (min-width: 761px){
+    .dash-col-left > .psu-temp-row{right:0}
+    .dash-col-left > .ctl-stack{margin-top:auto}
   }
 
   @media (max-width: 600px){
@@ -2439,7 +2443,8 @@
             <div class="al-more" data-r="alertMore"></div>
           </div>
 
-          <div class="info-row">
+          <div class="ctl-stack">
+            <div class="info-row">
             <div class="glass info-cell vin-cell" data-r="vinCell">
               <span class="info-icon">${ICON.plug}</span>
               <span class="info-label">${esc(t('lbl_vin'))}</span>
@@ -2473,6 +2478,7 @@
               <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
               <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
             </div>
+          </div>
           </div>
         </div>
 
