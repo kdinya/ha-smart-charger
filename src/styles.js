@@ -54,7 +54,7 @@ svg{display:inline-block;vertical-align:middle}
 .chip.wifi .bars i{width:2.5px;background:#334155;border-radius:.8px}
 
 /* Alerts & Banner */
-.alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600}
+.alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
 .alert.show{display:flex}
 .alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
 .banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
@@ -294,8 +294,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 4px 8px 6px;
+  gap: 10px;
+  padding: 8px 12px 10px;
   align-items: center;
   flex: 0 0 auto;
 }
@@ -305,38 +305,42 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   align-items: center;
   justify-content: center;
   min-width: 0;
+  width: 100%;
 }
 .gauges-expanded .gauge .gbox {
   width: 100%;
-  max-width: 200px;
-  max-height: 175px;
+  max-width: 250px;
+  height: auto;
   margin: 0 auto;
   position: relative;
 }
 .gauges-expanded .gauge .gsvg {
   width: 100%;
   height: auto;
-  max-height: 175px;
   display: block;
 }
 .gauges-expanded .gtxt {
-  padding-top: 10%;
+  padding-top: 6%;
 }
 .gauges-expanded .gico, .gauges-expanded .gico svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 .gauges-expanded .gauge .gnum {
-  font-size: clamp(28px, 3.8vw, 48px);
+  font-size: clamp(34px, 4vw, 54px);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .gauges-expanded .gunit {
-  font-size: clamp(15px, 1.5vw, 20px);
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 800;
+  color: #64748b;
+  margin-top: 2px;
 }
 .gauges-expanded .gauge .gset {
-  margin-top: -4px;
-  font-size: 13.5px;
+  margin-top: 2px;
+  font-size: 14px;
   font-weight: 700;
   color: #475569;
   padding: 2px 8px;
@@ -349,7 +353,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     margin-bottom: 0;
   }
   .page[data-page="home"].act .dash-col-right {
-    margin-top: -64px;
+    margin-top: -62px;
   }
 }
 @container (min-width: 821px) {
@@ -358,7 +362,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     margin-bottom: 0;
   }
   .page[data-page="home"].act .dash-col-right {
-    margin-top: -64px;
+    margin-top: -62px;
   }
 }
 
@@ -791,16 +795,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head .title {
     max-width: calc(100% - 125px);
   }
-  .psu-temp-row {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    width: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    z-index: 10;
-  }
+  /* psu-temp-row stays under gauges */
   .temp-mini-cell {
     padding: 2.5px 7px;
     border-radius: 8px;
@@ -956,16 +951,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head .title {
     max-width: calc(100% - 125px);
   }
-  .psu-temp-row {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    width: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    z-index: 10;
-  }
+  /* psu-temp-row stays under gauges */
   .temp-mini-cell {
     padding: 2.5px 7px;
     border-radius: 8px;
@@ -1074,11 +1060,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head .title h1 {
     font-size: 18px;
   }
-  .psu-temp-row {
-    top: 8px;
-    right: 10px;
-    gap: 3px;
-  }
+
   .temp-mini-cell {
     padding: 2px 5px;
     border-radius: 7px;
@@ -1354,4 +1336,102 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .bigchart{height:260px}
   .spage{grid-template-columns:1fr}
 }
+
+
+/* Protections Summary Card under Power/Energy and On/Off Button */
+.dash-prot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(30, 50, 90, 0.05);
+  margin-top: auto;
+}
+.prot-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.prot-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prot-card-icon {
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+}
+.prot-card-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.prot-card-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+.prot-card-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(18, 180, 85, 0.12);
+  color: #15803d;
+  border: 1px solid rgba(18, 180, 85, 0.25);
+}
+.prot-card-status.bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.prot-card-status.off {
+  background: rgba(148, 163, 184, 0.15);
+  color: #64748b;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.prot-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.prot-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  transition: all 0.2s ease;
+}
+.prot-badge .pb-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.prot-badge .pb-val {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+}
+.prot-badge.trip {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+}
+.prot-badge.trip .pb-lbl, .prot-badge.trip .pb-val {
+  color: #dc2626;
+}
+
 `;

@@ -262,7 +262,7 @@
     temperature: 'sensor.xy6020l_t_in', temp_esp: 'sensor.xy6020l_esp_temperature', link: 'binary_sensor.xy6020l_xy6020l_link',
     soft_start: 'button.xy6020l_soft_start', clear_protection: 'button.xy6020l_clear_protection',
     wifi: 'sensor.xy6020l_wifi_signal', fan: null,
-    ovp: 'number.xy6020l_ovp', ocp: 'number.xy6020l_ocp', otp: 'number.xy6020l_otp', opp: 'number.xy6020l_opp',
+    lvp: 'number.xy6020l_lvp', ovp: 'number.xy6020l_ovp', ocp: 'number.xy6020l_ocp', otp: 'number.xy6020l_otp', opp: 'number.xy6020l_opp',
     oah: 'number.xy6020l_oah', ohp_h: 'number.xy6020l_ohp_h', ohp_m: 'number.xy6020l_ohp_m',
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
@@ -431,7 +431,7 @@
   .chip.wifi .bars i{width:2.5px;background:#334155;border-radius:.8px}
 
   /* Alerts & Banner */
-  .alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600}
+  .alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
   .alert.show{display:flex}
   .alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
   .banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
@@ -671,8 +671,8 @@
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    padding: 4px 8px 6px;
+    gap: 10px;
+    padding: 8px 12px 10px;
     align-items: center;
     flex: 0 0 auto;
   }
@@ -682,38 +682,42 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
+    width: 100%;
   }
   .gauges-expanded .gauge .gbox {
     width: 100%;
-    max-width: 200px;
-    max-height: 175px;
+    max-width: 250px;
+    height: auto;
     margin: 0 auto;
     position: relative;
   }
   .gauges-expanded .gauge .gsvg {
     width: 100%;
     height: auto;
-    max-height: 175px;
     display: block;
   }
   .gauges-expanded .gtxt {
-    padding-top: 10%;
+    padding-top: 6%;
   }
   .gauges-expanded .gico, .gauges-expanded .gico svg {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
   }
   .gauges-expanded .gauge .gnum {
-    font-size: clamp(28px, 3.8vw, 48px);
+    font-size: clamp(34px, 4vw, 54px);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
   .gauges-expanded .gunit {
-    font-size: clamp(15px, 1.5vw, 20px);
+    font-size: clamp(16px, 1.8vw, 22px);
+    font-weight: 800;
+    color: #64748b;
+    margin-top: 2px;
   }
   .gauges-expanded .gauge .gset {
-    margin-top: -4px;
-    font-size: 13.5px;
+    margin-top: 2px;
+    font-size: 14px;
     font-weight: 700;
     color: #475569;
     padding: 2px 8px;
@@ -726,7 +730,7 @@
       margin-bottom: 0;
     }
     .page[data-page="home"].act .dash-col-right {
-      margin-top: -64px;
+      margin-top: -62px;
     }
   }
   @container (min-width: 821px) {
@@ -735,7 +739,7 @@
       margin-bottom: 0;
     }
     .page[data-page="home"].act .dash-col-right {
-      margin-top: -64px;
+      margin-top: -62px;
     }
   }
 
@@ -1168,16 +1172,7 @@
     .head .title {
       max-width: calc(100% - 125px);
     }
-    .psu-temp-row {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      width: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 10;
-    }
+    /* psu-temp-row stays under gauges */
     .temp-mini-cell {
       padding: 2.5px 7px;
       border-radius: 8px;
@@ -1333,16 +1328,7 @@
     .head .title {
       max-width: calc(100% - 125px);
     }
-    .psu-temp-row {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      width: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 10;
-    }
+    /* psu-temp-row stays under gauges */
     .temp-mini-cell {
       padding: 2.5px 7px;
       border-radius: 8px;
@@ -1451,11 +1437,7 @@
     .head .title h1 {
       font-size: 18px;
     }
-    .psu-temp-row {
-      top: 8px;
-      right: 10px;
-      gap: 3px;
-    }
+
     .temp-mini-cell {
       padding: 2px 5px;
       border-radius: 7px;
@@ -1731,6 +1713,104 @@
     .bigchart{height:260px}
     .spage{grid-template-columns:1fr}
   }
+
+
+  /* Protections Summary Card under Power/Energy and On/Off Button */
+  .dash-prot-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px rgba(30, 50, 90, 0.05);
+    margin-top: auto;
+  }
+  .prot-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .prot-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prot-card-icon {
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+  }
+  .prot-card-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .prot-card-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+  }
+  .prot-card-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(18, 180, 85, 0.12);
+    color: #15803d;
+    border: 1px solid rgba(18, 180, 85, 0.25);
+  }
+  .prot-card-status.bad {
+    background: rgba(239, 68, 68, 0.15);
+    color: #b91c1c;
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+  .prot-card-status.off {
+    background: rgba(148, 163, 184, 0.15);
+    color: #64748b;
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+  .prot-badges-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .prot-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 4px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    transition: all 0.2s ease;
+  }
+  .prot-badge .pb-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .prot-badge .pb-val {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .prot-badge.trip {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+  }
+  .prot-badge.trip .pb-lbl, .prot-badge.trip .pb-val {
+    color: #dc2626;
+  }
+
   `;
 
 
@@ -2047,7 +2127,6 @@
       <header class="head">
         <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span></h1><p>${esc(t('sub'))}</p></div>
       </header>
-      <div class="alert" data-r="alert"><span class="ai">${ICON.cross}</span><span data-r="alertTxt"></span><button data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button></div>
       <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
         <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
         <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
@@ -2056,21 +2135,6 @@
       <section class="dash-grid" data-r="dashGrid">
         <div class="dash-col dash-col-left">
           <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
-
-          <div class="psu-temp-row">
-            <div class="glass temp-mini-cell">
-              <span class="temp-icon">${ICON.thermo}</span>
-              <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
-              <span class="temp-val" data-r="psuTempVal">—</span>
-              <span class="temp-unit">°C</span>
-            </div>
-            <div class="glass temp-mini-cell">
-              <span class="temp-icon">${ICON.chip}</span>
-              <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
-              <span class="temp-val" data-r="espTempVal">—</span>
-              <span class="temp-unit">°C</span>
-            </div>
-          </div>
 
           <div class="glass ctl ctlV" data-r="ctlV">
             <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}
@@ -2112,6 +2176,21 @@
             <div class="gmode" data-r="gMode"></div>
           </div>
 
+          <div class="psu-temp-row">
+            <div class="glass temp-mini-cell">
+              <span class="temp-icon">${ICON.thermo}</span>
+              <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
+              <span class="temp-val" data-r="psuTempVal">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <div class="glass temp-mini-cell">
+              <span class="temp-icon">${ICON.chip}</span>
+              <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
+              <span class="temp-val" data-r="espTempVal">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+          </div>
+
           <div class="dash-sub-row">
             <div class="dash-stats-col">
               <div class="glass stat p">
@@ -2136,6 +2215,38 @@
               </button>
             </div>
           </div>
+
+          <div class="glass dash-prot-card" data-r="protCard">
+            <div class="prot-card-head">
+              <div class="prot-card-title-row">
+                <span class="prot-card-icon">${ICON.shield}</span>
+                <span class="prot-card-title">${esc(t('protections'))}</span>
+              </div>
+              <span class="prot-card-status" data-r="protCardStatus">${esc(t('prot_ok'))}</span>
+            </div>
+            <div class="prot-badges-grid">
+              <div class="prot-badge" data-r="pbOvp" title="OVP (Over Voltage Protection)">
+                <span class="pb-lbl">OVP</span>
+                <span class="pb-val" data-r="pvOvp">—</span>
+              </div>
+              <div class="prot-badge" data-r="pbOcp" title="OCP (Over Current Protection)">
+                <span class="pb-lbl">OCP</span>
+                <span class="pb-val" data-r="pvOcp">—</span>
+              </div>
+              <div class="prot-badge" data-r="pbOpp" title="OPP (Over Power Protection)">
+                <span class="pb-lbl">OPP</span>
+                <span class="pb-val" data-r="pvOpp">—</span>
+              </div>
+              <div class="prot-badge" data-r="pbOtp" title="OTP (Over Temperature Protection)">
+                <span class="pb-lbl">OTP</span>
+                <span class="pb-val" data-r="pvOtp">—</span>
+              </div>
+              <div class="prot-badge" data-r="pbLvp" title="LVP (Low Voltage Protection)">
+                <span class="pb-lbl">LVP</span>
+                <span class="pb-val" data-r="pvLvp">—</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -2153,6 +2264,7 @@
     <div class="page" data-page="settings">
       <section class="spage" data-r="setBody"></section>
     </div>
+    <div class="alert" data-r="alert"><span class="ai">${ICON.cross}</span><span data-r="alertTxt"></span><button data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button></div>
     </main></div></div>
     <div class="modal" data-r="modal"></div><div class="toast" data-r="toast" role="status"></div>
   </ha-card>`;
@@ -2556,35 +2668,33 @@
 
     _updateProtections(s) {
       const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
+      const ovp = this._n('ovp'), ocp = this._n('ocp'), opp = this._n('opp'), otp = this._n('otp'), lvp = this._n('lvp');
       const prot = (s.prot || '').toUpperCase();
-      const item = (code, label, value) => {
-        const present = this._st(code) !== undefined;
-        const known = value !== null;
-        let cls = 'ok', ic = ICON.check;
-        if (s.fault && prot.startsWith(label)) { cls = 'bad'; ic = ICON.cross; }
-        else if (!present || !known || !s.protKnown) { cls = 'na'; ic = ICON.dash; }
-        return `<div class="it ${cls}">${ic}<span>${label} — ${known ? value : '—'}</span></div>`;
-      };
-      const ovp = this._n('ovp'), ocp = this._n('ocp'), otp = this._n('otp');
-      const main = [
-        item('ovp', 'OVP', Number.isFinite(ovp) ? `${f1(ovp)} ${this._t('v')}` : null),
-        item('ocp', 'OCP', Number.isFinite(ocp) ? `${f1(ocp)} ${this._t('a')}` : null),
-        item('otp', 'OTP', Number.isFinite(otp) ? `${f1(otp, 0)} °C` : null)].join('');
-      const opp = this._n('opp'), oah = this._n('oah'), hh = this._n('ohp_h'), hm = this._n('ohp_m');
-      const ccur = this._n('cutoff_current'), cdel = this._n('cutoff_delay'), cen = this._raw('cutoff_enable') === 'on';
-      const off = this._t('off_label');
-      const rows = [
-        ['OPP', Number.isFinite(opp) ? (opp > 0 ? `${f1(opp, 0)} ${this._t('w')}` : off) : null],
-        ['OAH', Number.isFinite(oah) ? (oah > 0 ? `${oah.toFixed(2)} ${this._t('a')}·${this._t('hours')}` : off) : null],
-        ['OHP', Number.isFinite(hh) || Number.isFinite(hm) ? ((hh || 0) + (hm || 0) > 0 ? `${hh || 0} ${this._t('hours')} ${hm || 0} ${this._t('min')}` : off) : null],
-        [this._t('p_cut'), this._ok('cutoff_enable') ? (cen && Number.isFinite(ccur) ? this._t('p_cut_val', { i: ccur.toFixed(2), s: Number.isFinite(cdel) ? cdel.toFixed(0) : '—' }) : off) : null]
-      ].map(([n, v]) => `<div class="it ${v === null ? 'na' : 'ok'}">${v === null ? ICON.dash : ICON.check}<span>${esc(n)} — ${v === null ? esc(this._t('not_set')) : esc(v)}</span></div>`).join('');
-      const sig = main + rows;
-      if (this._protSig !== sig) {
-        this._protSig = sig;
-        if (r.pl) r.pl.innerHTML = main;
-        if (r.plMore) r.plMore.innerHTML = rows;
+
+      if (r.pvOvp) this._txt(r.pvOvp, Number.isFinite(ovp) ? `${f1(ovp, 1)} V` : '—');
+      if (r.pvOcp) this._txt(r.pvOcp, Number.isFinite(ocp) ? `${f1(ocp, 2)} A` : '—');
+      if (r.pvOpp) this._txt(r.pvOpp, Number.isFinite(opp) ? (opp > 0 ? `${f1(opp, 0)} W` : this._t('off_label')) : '—');
+      if (r.pvOtp) this._txt(r.pvOtp, Number.isFinite(otp) ? `${f1(otp, 0)} °C` : '—');
+      if (r.pvLvp) this._txt(r.pvLvp, Number.isFinite(lvp) ? (lvp > 0 ? `${f1(lvp, 1)} V` : this._t('off_label')) : '—');
+
+      if (r.pbOvp) r.pbOvp.classList.toggle('trip', s.fault && prot.includes('OVP'));
+      if (r.pbOcp) r.pbOcp.classList.toggle('trip', s.fault && prot.includes('OCP'));
+      if (r.pbOpp) r.pbOpp.classList.toggle('trip', s.fault && prot.includes('OPP'));
+      if (r.pbOtp) r.pbOtp.classList.toggle('trip', s.fault && prot.includes('OTP'));
+      if (r.pbLvp) r.pbLvp.classList.toggle('trip', s.fault && prot.includes('LVP'));
+
+      if (r.protCardStatus) {
+        r.protCardStatus.classList.toggle('bad', s.fault);
+        r.protCardStatus.classList.toggle('off', !s.online);
+        if (!s.online) {
+          this._txt(r.protCardStatus, '—');
+        } else if (s.fault) {
+          this._txt(r.protCardStatus, s.prot || 'FAULT');
+        } else {
+          this._txt(r.protCardStatus, this._t('prot_ok'));
+        }
       }
+
       if (r.pstat) {
         r.pstat.classList.toggle("bad", s.fault || !s.protKnown);
         r.pstat.innerHTML = s.fault ? `${esc(s.prot)}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
