@@ -55,15 +55,13 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # ESP32-C3 SuperMini: якісний зв'язок без перегріву чипа
-  # 12dB або 14dB дає стабільний лінк; power_save_mode: light знижує температуру на 15-20°C
-  output_power: 12dB
-  power_save_mode: light
-  fast_connect: true
+  # ESP32-C3 SuperMini: стабільний зв'язок без перегріву та збоїв.
+  # power_save_mode: none ОБОВ'ЯЗКОВО для постійного Native API зв'язку (в режимі light чип засинає і стає офлайн).
+  output_power: 8.5dB
+  power_save_mode: none
   ap:
     ssid: "${friendly_name} Setup"   # резервна точка доступу без пароля
   reboot_timeout: 0s
-
 captive_portal:
 
 web_server:
