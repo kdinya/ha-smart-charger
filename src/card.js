@@ -41,12 +41,39 @@ class HaSmartChargerCard extends HTMLElement {
     this._build();
     this._update();
   }
-  set hass(hass) { this._hass = hass; if (this._built) { this._update(); this._loadHistory(); } }
+  /* Re-render only when one of the card's own entities changed: Home Assistant replaces the
+     state object of an entity only when that entity changes, so a reference check is enough. */
+  set hass(hass) {
+    const prev = this._hass; this._hass = hass;
+    if (!this._built) return;
+    if (prev && !this._changed(prev, hass)) return;
+    this._update(); this._loadHistory();
+  }
+  _watchIds() {
+    const now = Date.now();
+    if (this._watch && now - this._watchT < ENT_RETRY_MS && this._watchPage === this._page) return this._watch;
+    const ids = new Set();
+    for (const k of new Set([...Object.keys(DEFAULT_ENTITIES), ...Object.keys(ENTITY_CODES)])) {
+      const id = this._ent(k); if (id) ids.add(id);
+    }
+    if (this._page === 'settings') for (const id of this._deviceEntities()) ids.add(id);
+    this._watch = [...ids]; this._watchT = now; this._watchPage = this._page;
+    return this._watch;
+  }
+  _changed(prev, next) {
+    const a = prev.states, b = next.states;
+    if (!a || !b || prev.entities !== next.entities || prev.language !== next.language) { this._watch = null; return true; }
+    if (a === b) return false;
+    for (const id of this._watchIds()) if (a[id] !== b[id]) return true;
+    return false;
+  }
   getCardSize() { return 12; }
   getGridOptions() { return { columns: 12, rows: 'auto', min_columns: 6 }; }
   static getStubConfig() { return { type: 'custom:ha-smart-charger', name: 'XY6020L' }; }
   connectedCallback() {
-    this._timer = setInterval(() => this._drawChart(true), 10000);
+    /* time-based parts (samples, session timer, offline grace) refresh even when no entity changes */
+    clearInterval(this._timer);
+    this._timer = setInterval(() => { this._update(); if (Date.now() - this._lastChart > 9000) this._drawChart(true); }, 5000);
     /* an expanded alert collapses on any tap, inside or outside the card */
     this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
     document.addEventListener('pointerdown', this._docDown, true);
@@ -74,14 +101,13 @@ class HaSmartChargerCard extends HTMLElement {
     if (explicit && userSet && states[explicit]) return explicit;
     const cached = this._resolvedEntities[k];
     if (cached && cached.id && states[cached.id]) return cached.id;
-    let id = null;
-    if (explicit && states[explicit]) id = explicit;
-    else id = this._findEntity(k);
-    if (id) {
-      this._resolvedEntities[k] = { id, t: Date.now() };
-      return id;
-    }
-    return explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : null;
+    const fallback = explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : null;
+    if (explicit && states[explicit]) { this._resolvedEntities[k] = { id: explicit, t: Date.now() }; return explicit; }
+    /* a missing entity is searched again only every ENT_RETRY_MS, not on every render */
+    if (cached && !cached.id && Date.now() - cached.t < ENT_RETRY_MS) return fallback;
+    const id = this._findEntity(k);
+    this._resolvedEntities[k] = { id, t: Date.now() };
+    return id || fallback;
   }
 
   /* Finds an entity by domain and the trailing "(Code)" in its name, then by object_id suffix.
@@ -100,7 +126,7 @@ class HaSmartChargerCard extends HTMLElement {
       let score = -1;
       if (code && codes.includes(code)) score = 4;
       else if (slugs.some(x => obj === `${dev}_${x}`)) score = 4;
-      else if (slugs.some(x => obj.endsWith(`_${x}`) || obj === x)) score = 2;
+      else if (obj.startsWith(`${dev}_`) && slugs.some(x => obj.endsWith(`_${x}`))) score = 2;
       if (score < 0) continue;
       if (obj.startsWith(dev) || fn.toLowerCase().startsWith(dev)) score += 2;
       if (score > bestScore || (score === bestScore && id.length < best.length)) { best = id; bestScore = score; }
@@ -126,6 +152,7 @@ class HaSmartChargerCard extends HTMLElement {
   _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
   _call(domain, service, data) {
     if (!this._hass) return Promise.reject(new Error('no hass'));
+    if (this._stale) { this._toast(this._t('esp_off')); return Promise.reject(new Error('esp offline')); }
     return Promise.resolve(this._hass.callService(domain, service, data));
   }
   _setNumber(key, value) {
@@ -312,6 +339,7 @@ class HaSmartChargerCard extends HTMLElement {
           </div>
         </div>
         </div>
+        <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
       </div>
 
       <div class="dash-col dash-col-right">
@@ -356,7 +384,6 @@ class HaSmartChargerCard extends HTMLElement {
             <span class="pwr-status-text" data-r="pwrStatusText" style="display:none"></span>
           </div>
         </div>
-        <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
 
         <div class="glass dash-prot-card" data-r="protCard">
           <div class="prot-card-head">
@@ -720,6 +747,17 @@ class HaSmartChargerCard extends HTMLElement {
     const r = this._r, t = k => this._t(k), s = this._state();
     const presets = this._cfg.presets || DEFAULT_PRESETS;
     const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
+    /* short ESP link drop: keep the last values (dimmed, controls blocked) for offline_grace seconds
+       instead of blanking the whole card; after that the usual offline placeholders are shown */
+    const tNow = Date.now(), grace = clamp(Number(this._cfg.offline_grace ?? 20), 0, 300) * 1000;
+    if (s.espOnline) { this._seenOnline = true; this._offSince = 0; }
+    else if (this._seenOnline && !this._offSince) this._offSince = tNow;
+    const stale = !s.espOnline && this._seenOnline && grace > 0 && tNow - this._offSince < grace;
+    if (this._stale !== stale) { this._stale = stale; r.shell.classList.toggle('stale', stale); }
+    if (stale) {
+      r.espBadge.classList.add('off'); r.espBadge.title = t('esp_off');
+      return;
+    }
     this._trackTransitions(s);
 
         /* sampling */

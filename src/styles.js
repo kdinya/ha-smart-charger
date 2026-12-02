@@ -1830,4 +1830,30 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .quick[data-r="quickPresets"]{margin-top:-2px;min-height:44px}
 .quick[data-r="quickPresets"] .qt{font-size:11px}
 @media (max-width:600px){.quick[data-r="quickPresets"]{gap:4px;padding:5px 7px}.quick[data-r="quickPresets"] .qt{font-size:10px}.quick[data-r="quickPresets"] .pre{font-size:10px;padding:5px 3px}}
+
+/* Wide layout: metrics and V/A controls sit right under the PSU image; presets close the
+   left column so their bottom lines up with the bottom of the protections panel. */
+@media (min-width: 821px){
+  .dash-col-left > .ctl-stack{margin-top:0}
+  .dash-col-left > .quick[data-r="quickPresets"]{margin-top:auto}
+  .dash-col-right > .dash-prot-card{flex:1 1 auto;display:flex;flex-direction:column}
+  .dash-col-right > .dash-prot-card .prot-badges-grid{flex:1 1 auto;align-items:stretch}
+  .dash-col-right > .dash-prot-card .prot-badge{justify-content:center;gap:6px}
+  .dash-col-right > .dash-prot-card .pb-lbl{font-size:13px}
+  .dash-col-right > .dash-prot-card .pb-val{font-size:clamp(15px,1.5vw,20px)}
+  .dash-col-right > .dash-prot-card .pb-cur{font-size:12.5px}
+}
+@container (min-width: 761px){
+  .dash-col-left > .ctl-stack{margin-top:0}
+  .dash-col-left > .quick[data-r="quickPresets"]{margin-top:auto}
+  .dash-col-right > .dash-prot-card{flex:1 1 auto;display:flex;flex-direction:column}
+  .dash-col-right > .dash-prot-card .prot-badges-grid{flex:1 1 auto;align-items:stretch}
+  .dash-col-right > .dash-prot-card .prot-badge{justify-content:center;gap:6px}
+  .dash-col-right > .dash-prot-card .pb-lbl{font-size:13px}
+  .dash-col-right > .dash-prot-card .pb-val{font-size:clamp(15px,1.5vw,20px)}
+  .dash-col-right > .dash-prot-card .pb-cur{font-size:12.5px}
+}
+/* ESP link lost: the last values stay visible but dimmed for a short grace period */
+.shell.stale .psu-cell,.shell.stale .gauges,.shell.stale .dash-stats-col,.shell.stale .info-row,.shell.stale .ctl .val{opacity:.5;transition:opacity .3s}
+.shell.stale .ctl,.shell.stale .pwr-cell,.shell.stale .quick,.shell.stale .sctl,.shell.stale .banner button{pointer-events:none}
 `;

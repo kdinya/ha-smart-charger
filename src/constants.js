@@ -317,6 +317,9 @@ const PARAM_DESCRIPTIONS = {
 /* ------------------------------------------------------------------ */
 /*  Defaults & Entity Patterns                                         */
 /* ------------------------------------------------------------------ */
+/* how often a missing entity is searched for again, ms */
+const ENT_RETRY_MS = 30000;
+
 const DEFAULT_ENTITIES = {
   voltage: 'sensor.xy6020l_vout', current: 'sensor.xy6020l_iout', power: 'sensor.xy6020l_pout',
   energy: 'sensor.xy6020l_energy_total', voltage_set: 'number.xy6020l_v_set', current_set: 'number.xy6020l_i_set',

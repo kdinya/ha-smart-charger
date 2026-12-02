@@ -303,4 +303,45 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.equal(c._profile, null, 'Real output-off must end the session');
 }
 
+// 10. Only changes of the card's own entities trigger a re-render
+{
+  const c = Object.create(Card.prototype);
+  c._cfg = { entities: { ...{} } }; c._userEntities = {}; c._resolvedEntities = {}; c._page = 'home';
+  const own = { state: '12.00', attributes: { friendly_name: 'XY6020L Вихідна напруга (Vout)' } };
+  const foreign = { state: '1', attributes: { friendly_name: 'Kitchen power source' } };
+  const a = { states: { 'sensor.xy6020l_vout': own, 'sensor.kitchen_source': foreign } };
+  c._hass = a;
+  const b = { states: { ...a.states, 'sensor.kitchen_source': { ...foreign, state: '2' } } };
+  assert.equal(c._changed(a, b), false, 'Unrelated entity change must not re-render the card');
+  c._hass = b;
+  const d = { states: { ...b.states, 'sensor.xy6020l_vout': { ...own, state: '12.01' } } };
+  assert.equal(c._changed(b, d), true, 'Own entity change must re-render the card');
+  // a foreign "*_source" sensor must not be taken as the PSU source
+  assert.equal(c._findEntity('source'), null, 'Entity search must not match another device by suffix only');
+  // a missing entity is not searched again on every render
+  c._resolvedEntities = {}; let scans = 0; const orig = c._findEntity; c._findEntity = k => { scans++; return orig.call(c, k); };
+  c._ent('fault'); c._ent('fault'); c._ent('fault');
+  assert.equal(scans, 1, 'Missing entity lookup must be cached');
+}
+
+// 11. A short ESP link drop keeps the last values (stale) instead of blanking the card
+{
+  const c = Object.create(Card.prototype);
+  const cls = new Set();
+  c._built = true; c._cfg = { offline_grace: 20 }; c._lang = 'uk';
+  c._hass = { states: {} };
+  c._r = { shell: { classList: { toggle: (k, on) => on ? cls.add(k) : cls.delete(k) } }, espBadge: { classList: { add() {} }, title: '' } };
+  c._setpointMax = () => 24;
+  let online = true;
+  c._state = () => ({ espOnline: online });
+  c._trackTransitions = () => { throw new Error('rendered'); };
+  assert.throws(() => c._update(), /rendered/, 'Online state renders normally');
+  online = false;
+  c._update();
+  assert.ok(cls.has('stale') && c._stale, 'Offline within grace must keep last values as stale');
+  c._offSince = Date.now() - 21000;
+  assert.throws(() => c._update(), /rendered/, 'After the grace period the offline state is rendered');
+  assert.ok(!cls.has('stale'), 'Stale mark must be cleared after grace');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
