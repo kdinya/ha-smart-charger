@@ -61,7 +61,7 @@
       ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
       alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
       alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
-      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', elapsed: 'Час', capacity: 'Ємність',
+      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
       pm_title: 'Профіль заряджання', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Свинцева АКБ',
       pm_cfg: 'Конфігурація', pm_target: 'Напруга заряду', pm_ah: 'Ємність АКБ, Ач', pm_rate: 'Струм заряду',
       pm_params: 'Параметри, що будуть записані', pm_checks: 'Перевірки перед запуском',
@@ -162,7 +162,7 @@
       ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
       alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
       alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
-      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', elapsed: 'Time', capacity: 'Capacity',
+      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
       pm_title: 'Charging profile', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Lead-acid',
       pm_cfg: 'Configuration', pm_target: 'Charge voltage', pm_ah: 'Battery capacity, Ah', pm_rate: 'Charge current',
       pm_params: 'Parameters to be written', pm_checks: 'Pre-start checks',
@@ -337,7 +337,7 @@
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
     vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-    session_wh: 'sensor.xy6020l_session_wh'
+    session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
   };
 
   /* Entity lookup: domain, code in the trailing "(Code)" of the ESPHome entity name, object_id suffixes.
@@ -348,7 +348,7 @@
     session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
     temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
     load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
-    wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
+    wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
     output: ['switch', ['output'], ['output']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
@@ -378,7 +378,7 @@
   const CHART_SERIES = [
     ['voltage', 's_vout', '#0a7cff', 2], ['current', 's_iout', '#10b350', 2], ['power', 's_pout', '#ff8a00', 1],
     ['vin', 's_vin', '#7c3aed', 2], ['temperature', 's_tin', '#e11d48', 0], ['temp_ext', 's_tex', '#f472b6', 0],
-    ['temp_esp', 's_tesp', '#a16207', 0], ['session_ah', 's_ah', '#0891b2', 3], ['session_wh', 's_wh', '#ca8a04', 2],
+    ['temp_esp', 's_tesp', '#a16207', 0], ['session_ah', 's_ah', '#0891b2', 1], ['session_wh', 's_wh', '#ca8a04', 2],
     ['load_r', 's_r', '#475569', 1], ['wifi', 's_rssi', '#94a3b8', 0]
   ];
 
@@ -854,22 +854,43 @@
   /* Square Glass Container with Round Pushbutton Inside */
   .pwr-cell {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    padding: 8px 10px;
     border-radius: 20px;
     width: 140px;
     height: 140px;
     align-self: center;
     justify-self: center;
     box-sizing: border-box;
+    gap: 6px;
+  }
+  .pwr-status-text {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #64748b;
+    line-height: 1;
+    transition: all 0.25s ease;
+  }
+  .pwr-status-text.is-on {
+    color: #0284c7;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  }
+  .pwr-status-text.is-off {
+    color: #64748b;
+  }
+  .pwr-status-text.offline {
+    color: #94a3b8;
   }
   .real-pwr-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 112px;
-    height: 112px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     border: none;
     background: transparent;
@@ -879,8 +900,8 @@
   }
   .real-pwr-btn:disabled { opacity: .55; cursor: not-allowed; }
   .real-pwr-btn .btn-bezel {
-    width: 112px;
-    height: 112px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     padding: 6px;
     background: linear-gradient(145deg, #d8e5f5, #b4cae4);
@@ -1562,6 +1583,17 @@
   .espb .net svg{width:18px;height:18px}
   .espb.off{color:#64748b}
   .espb.off .net{color:#a3b1c6;filter:none;opacity:.6}
+
+  .srcb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:.03em;color:#0369a1;
+    background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:4px 10px;box-shadow:0 2px 6px rgba(50,70,110,.08);vertical-align:middle;transition:all .2s ease}
+  .srcb .src-ico{display:inline-flex;align-items:center;color:#0a7cff}
+  .srcb .src-ico svg{width:16px;height:16px}
+  .srcb.battery{color:#047857;background:rgba(236,253,245,.8);border-color:rgba(52,211,153,.5)}
+  .srcb.battery .src-ico{color:#059669}
+  .srcb.mains{color:#0369a1;background:rgba(240,249,255,.8);border-color:rgba(56,189,248,.5)}
+  .srcb.mains .src-ico{color:#0284c7}
+  .srcb.off{color:#64748b;background:rgba(241,245,249,.6);border-color:rgba(203,213,225,.6)}
+  .srcb.off .src-ico{color:#94a3b8;opacity:.6}
 
   /* V/A lock */
   .lockb{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:3px 9px;border-radius:10px;font-size:11.5px;font-weight:700;
@@ -2358,16 +2390,20 @@
     _save(k, v) { try { localStorage.setItem(`${this._key}:${k}`, JSON.stringify(v)); } catch (_) { /* storage unavailable */ } }
     _ent(k) {
       const states = this._hass?.states;
+      if (!states) return null;
       const explicit = this._cfg?.entities?.[k];
       const userSet = this._cfg?.entities && Object.prototype.hasOwnProperty.call(this._userEntities || {}, k);
-      if (explicit && userSet && states?.[explicit]) return explicit;
+      if (explicit && userSet && states[explicit]) return explicit;
       const cached = this._resolvedEntities[k];
-      if (cached && (cached.id ? states?.[cached.id] : Date.now() - cached.t < 30000)) return cached.id || (explicit || null);
+      if (cached && cached.id && states[cached.id]) return cached.id;
       let id = null;
-      if (explicit && states?.[explicit]) id = explicit;
+      if (explicit && states[explicit]) id = explicit;
       else id = this._findEntity(k);
-      this._resolvedEntities[k] = { id, t: Date.now() };
-      return id || (explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : null);
+      if (id) {
+        this._resolvedEntities[k] = { id, t: Date.now() };
+        return id;
+      }
+      return explicit ? String(explicit).replace(/^text_sensor\./, 'sensor.') : null;
     }
 
     /* Finds an entity by domain and the trailing "(Code)" in its name, then by object_id suffix.
@@ -2401,7 +2437,7 @@
     _setpointMax(kind) {
       const key = kind === 'v' ? 'voltage_set' : 'current_set';
       const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
-      const fallback = kind === 'v' ? 24 : 20;
+      const fallback = kind === 'v' ? 24 : 29;
       const entityMax = Number(this._attr(key, 'max'));
       const cfgMax = Number(this._cfg?.[cfgKey]);
       const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
@@ -2431,17 +2467,47 @@
       this._drawEvents();
     }
     _state() {
-      const v = this._n('voltage'), i = this._n('current'), p = this._n('power');
-      const on = this._raw('output') === 'on';
       const link = this._raw('link');
       const hasLiveSignals = this._ok('voltage') || this._ok('output') || this._ok('voltage_set');
-      const online = link !== null ? (link === 'on' || hasLiveSignals) : hasLiveSignals;
-      const prot = this._raw('protection');
-      const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
       const st = this._raw('esp_status');
       const espOnline = st !== null ? st === 'on' : ['voltage', 'output', 'voltage_set', 'link'].some(k => this._ok(k));
-      return { v, i, p, on, online, espOnline, prot, protKnown: prot !== null, fault: prot !== null && !normal,
-        temp: this._n('temperature'), tempEsp: this._n('temp_esp'), vs: this._n('voltage_set'), is: this._n('current_set') };
+      const online = espOnline && (link !== null ? (link === 'on' || hasLiveSignals) : hasLiveSignals);
+      const prot = espOnline ? this._raw('protection') : null;
+      const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
+      const on = espOnline && this._raw('output') === 'on';
+
+      let source = 'unknown';
+      if (espOnline) {
+        const srcRaw = this._raw('source') || this._raw('power_source');
+        if (srcRaw) {
+          const sLow = srcRaw.toLowerCase();
+          if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) source = 'battery';
+          else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) source = 'mains';
+          else source = srcRaw;
+        } else {
+          const vin = this._n('vin');
+          if (Number.isFinite(vin) && vin > 0) {
+            source = vin >= 21.0 ? 'mains' : 'battery';
+          } else {
+            source = 'mains';
+          }
+        }
+      }
+
+      if (!espOnline) {
+        return {
+          v: NaN, i: NaN, p: NaN, on: false, online: false, espOnline: false,
+          prot: null, protKnown: false, fault: false,
+          temp: NaN, tempEsp: NaN, vs: NaN, is: NaN, source: 'unknown'
+        };
+      }
+
+      const v = this._n('voltage'), i = this._n('current'), p = this._n('power');
+      return {
+        v, i, p, on, online, espOnline, prot, protKnown: prot !== null, fault: prot !== null && !normal,
+        temp: this._n('temperature'), tempEsp: this._n('temp_esp'), vs: this._n('voltage_set'), is: this._n('current_set'),
+        source
+      };
     }
 
     /* ---- build ---- */
@@ -2470,7 +2536,7 @@
     <main class="main">
       <div class="mnav">${mnavHtml}</div>
       <header class="head">
-        <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
+        <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
       </header>
       <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
         <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
@@ -2522,7 +2588,7 @@
               <span class="val" data-r="aVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
-              <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
+              <input type="range" data-slider="i" data-r="aSlider" min="0" max="29" step="0.05" value="0" aria-label="${esc(t('current'))}">
               <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
             </div>
           </div>
@@ -2568,6 +2634,7 @@
               <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
                 <div class="btn-bezel"><div class="btn-face"><span class="btn-icon">${ICON.power}</span></div></div>
               </button>
+              <span class="pwr-status-text" data-r="pwrStatusText">—</span>
             </div>
           </div>
           <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
@@ -2844,7 +2911,7 @@
         el.value = v.toFixed(2);
       }
       this._drag[`val${kind}`] = v;
-      const max = Number(el.max) || 20;
+      const max = Number(el.max) || (kind === 'v' ? 24 : 29);
       el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
       this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 1 : 2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
     }
@@ -2937,6 +3004,21 @@
       /* header: ESP32 badge with network icon */
       r.espBadge.classList.toggle('off', !s.espOnline);
       r.espBadge.title = t(s.espOnline ? 'esp_on' : 'esp_off');
+      if (r.srcBadge) {
+        r.srcBadge.classList.toggle('off', !s.espOnline);
+        if (!s.espOnline) {
+          if (r.srcLbl) this._txt(r.srcLbl, '—');
+          if (r.srcIco) r.srcIco.innerHTML = ICON.plug;
+          r.srcBadge.className = 'srcb off';
+          r.srcBadge.title = t('src_offline');
+        } else {
+          const isBat = s.source === 'battery';
+          if (r.srcLbl) this._txt(r.srcLbl, t(isBat ? 'src_battery' : 'src_mains'));
+          if (r.srcIco) r.srcIco.innerHTML = isBat ? ICON.battery : ICON.plug;
+          r.srcBadge.className = `srcb ${isBat ? 'battery' : 'mains'}`;
+          r.srcBadge.title = `${t('src_title')}: ${t(isBat ? 'src_battery' : 'src_mains')}`;
+        }
+      }
       const fanState = this._raw('fan');
       this._txt(r.fanLbl, fanState ? fanState : t('auto'));
       if (r.lockVBtn) {
@@ -2977,43 +3059,62 @@
         r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 65);
         r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 75);
       }
-      this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 2));
-      this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
-      this._txt(r.gaSet, `${t('set')}: ${this._f(s.is, 2)} ${t('a')}`);
-      this._arc(r.gvArc, s.v / maxV); this._arc(r.gaArc, s.i / maxI);
+      this._txt(r.gvNum, s.espOnline ? this._f(s.v, 2) : '—');
+      this._txt(r.gaNum, s.espOnline ? this._f(s.i, 2) : '—');
+      this._txt(r.gvSet, s.espOnline && Number.isFinite(s.vs) ? `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}` : '—');
+      this._txt(r.gaSet, s.espOnline && Number.isFinite(s.is) ? `${t('set')}: ${this._f(s.is, 2)} ${t('a')}` : '—');
+      this._arc(r.gvArc, s.espOnline ? s.v / maxV : 0);
+      this._arc(r.gaArc, s.espOnline ? s.i / maxI : 0);
       /* what the PSU is regulating right now: CV (voltage) or CC (current) */
       const modeRaw = String(this._raw('mode') || '');
       const mode = !s.on ? 'off' : /^CC/i.test(modeRaw) ? 'cc' : /^CV/i.test(modeRaw) ? 'cv' : '';
       if (r.gMode) {
-        const html = mode ? `<span class="dot"></span>${esc(t('reg_' + mode))}` : '';
-        if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
-        r.gMode.className = `gmode ${mode}`;
+        if (!s.espOnline) {
+          const html = `<span class="dot"></span>—`;
+          if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
+          r.gMode.className = 'gmode off';
+        } else {
+          const html = mode ? `<span class="dot"></span>${esc(t('reg_' + mode))}` : '';
+          if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
+          r.gMode.className = `gmode ${mode}`;
+        }
       }
       r.gvSet?.classList.toggle('reg', mode === 'cv');
       r.gaSet?.classList.toggle('reg', mode === 'cc');
 
       /* power / energy */
-      this._txt(r.pVal, this._f(s.p, 2)); this._txt(r.pUnit, t('w'));
-      let wh = this._n('session_wh');
-      if (!Number.isFinite(wh)) {
-        const e = this._n('energy'); const unit = String(this._attr('energy', 'unit_of_measurement') || 'kWh').toLowerCase();
-        wh = Number.isFinite(e) ? (unit === 'wh' ? e : e * 1000) : NaN;
+      if (!s.espOnline) {
+        this._txt(r.pVal, '—'); this._txt(r.pUnit, t('w'));
+        this._txt(r.eVal, '—'); this._txt(r.ahVal, '—');
+      } else {
+        this._txt(r.pVal, this._f(s.p, 2)); this._txt(r.pUnit, t('w'));
+        let wh = this._n('session_wh');
+        if (!Number.isFinite(wh)) {
+          const e = this._n('energy'); const unit = String(this._attr('energy', 'unit_of_measurement') || 'kWh').toLowerCase();
+          wh = Number.isFinite(e) ? (unit === 'wh' ? e : e * 1000) : NaN;
+        }
+        if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
+        else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
+        const ah = this._n('session_ah');
+        this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(1) : '—');
       }
-      if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
-      else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
-      const ah = this._n('session_ah');
-      this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(ah >= 100 ? 1 : ah >= 10 ? 2 : 3) : '—');
 
       /* input voltage with headroom over the output, output on-time and load */
-      const vin = this._n('vin');
-      this._txt(r.vinVal, Number.isFinite(vin) ? vin.toFixed(2) : '—');
-      const head = Number.isFinite(vin) && Number.isFinite(s.v) && s.on ? vin - s.v : NaN;
-      this._txt(r.vinHead, Number.isFinite(head) ? `${t('vin_head')} ${head >= 0 ? '+' : ''}${head.toFixed(1)} ${t('v')}` : '');
-      r.vinCell?.classList.toggle('warn', Number.isFinite(head) && head < 1.5);
-      const lvpN = this._n('lvp');
-      r.vinCell?.classList.toggle('hot', Number.isFinite(vin) && Number.isFinite(lvpN) && lvpN > 0 && vin <= lvpN + 0.3);
-      const onRaw = this._raw('on_time');
-      this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
+      if (!s.espOnline) {
+        this._txt(r.vinVal, '—');
+        this._txt(r.vinHead, '');
+        this._txt(r.onTimeVal, '—');
+      } else {
+        const vin = this._n('vin');
+        this._txt(r.vinVal, Number.isFinite(vin) ? vin.toFixed(2) : '—');
+        const head = Number.isFinite(vin) && Number.isFinite(s.v) && s.on ? vin - s.v : NaN;
+        this._txt(r.vinHead, Number.isFinite(head) ? `${t('vin_head')} ${head >= 0 ? '+' : ''}${head.toFixed(1)} ${t('v')}` : '');
+        r.vinCell?.classList.toggle('warn', Number.isFinite(head) && head < 1.5);
+        const lvpN = this._n('lvp');
+        r.vinCell?.classList.toggle('hot', Number.isFinite(vin) && Number.isFinite(lvpN) && lvpN > 0 && vin <= lvpN + 0.3);
+        const onRaw = this._raw('on_time');
+        this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
+      }
       const maxP = Number(this._attr('power', 'max')) || maxV * maxI;
       const lvl = Number.isFinite(s.p) ? Math.ceil(clamp(s.p / (maxP * 0.5), 0, 1) * 4) : 0;
       r.ebars.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < Math.max(lvl, s.on ? 1 : 0)));
@@ -3027,12 +3128,18 @@
         const val = s[kind === 'v' ? 'vs' : 'is'];
         sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
         if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
-          let shown = Number.isFinite(val) ? val : 0;
-          if (kind === 'v') shown = clamp(Math.round(shown * 10) / 10, 0, max);
-          else shown = clamp(Math.round(shown * 20) / 20, 0, max);
-          if (Number(sl.value) !== shown || force) sl.value = String(shown);
-          sl.style.setProperty('--p', `${clamp(shown / max * 100, 0, 100)}%`);
-          this._txt(valEl, `${shown.toFixed(dec)} ${u}`);
+          if (!s.espOnline) {
+            sl.value = '0';
+            sl.style.setProperty('--p', '0%');
+            this._txt(valEl, '—');
+          } else {
+            let shown = Number.isFinite(val) ? val : 0;
+            if (kind === 'v') shown = clamp(Math.round(shown * 10) / 10, 0, max);
+            else shown = clamp(Math.round(shown * 20) / 20, 0, max);
+            if (Number(sl.value) !== shown || force) sl.value = String(shown);
+            sl.style.setProperty('--p', `${clamp(shown / max * 100, 0, 100)}%`);
+            this._txt(valEl, `${shown.toFixed(dec)} ${u}`);
+          }
         }
       }
       /* Realistic single power pushbutton with backlight */
@@ -3041,6 +3148,10 @@
         r.pwrToggleBtn.disabled = (!s.on && (!s.espOnline || s.fault));
         const lbl = s.on ? t('off_btn') : t('on_btn');
         if (r.pwrToggleBtn.title !== lbl) { r.pwrToggleBtn.title = lbl; r.pwrToggleBtn.setAttribute('aria-label', lbl); }
+      }
+      if (r.pwrStatusText) {
+        this._txt(r.pwrStatusText, !s.espOnline ? '—' : (s.on ? t('psu_is_on') : t('psu_is_off')));
+        r.pwrStatusText.className = `pwr-status-text ${!s.espOnline ? 'offline' : (s.on ? 'is-on' : 'is-off')}`;
       }
       if (r.onBtn) r.onBtn.disabled = s.on || !s.espOnline || s.fault;
       if (r.offBtn) r.offBtn.disabled = !s.on;
@@ -3097,11 +3208,17 @@
       const ah = this._n('session_ah'), oah = this._n('oah');
       this._txt(r.bnTitle, `${this._t('chg_title')}: ${p.label} · ${stage}`);
       r.bnMeta.innerHTML = `<span>${esc(this._t('elapsed'))}: <b>${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}</b></span>` +
-        `<span>${esc(this._t('capacity'))}: <b>${this._f(ah, 3)}${Number.isFinite(oah) && oah > 0 ? ` / ${oah.toFixed(1)}` : ''} ${esc(this._t('a'))}·${esc(this._t('hours'))}</b></span>`;
+        `<span>${esc(this._t('capacity'))}: <b>${this._f(ah, 1)}${Number.isFinite(oah) && oah > 0 ? ` / ${oah.toFixed(1)}` : ''} ${esc(this._t('a'))}·${esc(this._t('hours'))}</b></span>`;
     }
 
     _updateProtections(s) {
       const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
+      if (!s.espOnline) {
+        for (const el of [r.pvOvp, r.pvOcp, r.pvOpp, r.pvOtp, r.pvLvp, r.pvOhp]) { if (el) this._txt(el, '—'); }
+        for (const el of [r.pcOvp, r.pcOcp, r.pcOpp, r.pcOtp, r.pcLvp, r.pcOhp]) { if (el) this._txt(el, ''); }
+        if (r.protCardStatus) { r.protCardStatus.className = 'prot-card-status off'; this._txt(r.protCardStatus, '—'); }
+        return;
+      }
       const ovp = this._n('ovp'), ocp = this._n('ocp'), opp = this._n('opp'), otp = this._n('otp'), lvp = this._n('lvp');
       const prot = (s.prot || '').toUpperCase();
 

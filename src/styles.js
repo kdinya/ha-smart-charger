@@ -402,22 +402,43 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 /* Square Glass Container with Round Pushbutton Inside */
 .pwr-cell {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 8px 10px;
   border-radius: 20px;
   width: 140px;
   height: 140px;
   align-self: center;
   justify-self: center;
   box-sizing: border-box;
+  gap: 6px;
+}
+.pwr-status-text {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #64748b;
+  line-height: 1;
+  transition: all 0.25s ease;
+}
+.pwr-status-text.is-on {
+  color: #0284c7;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+.pwr-status-text.is-off {
+  color: #64748b;
+}
+.pwr-status-text.offline {
+  color: #94a3b8;
 }
 .real-pwr-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -427,8 +448,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 }
 .real-pwr-btn:disabled { opacity: .55; cursor: not-allowed; }
 .real-pwr-btn .btn-bezel {
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   padding: 6px;
   background: linear-gradient(145deg, #d8e5f5, #b4cae4);
@@ -1110,6 +1131,17 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .espb .net svg{width:18px;height:18px}
 .espb.off{color:#64748b}
 .espb.off .net{color:#a3b1c6;filter:none;opacity:.6}
+
+.srcb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:.03em;color:#0369a1;
+  background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:4px 10px;box-shadow:0 2px 6px rgba(50,70,110,.08);vertical-align:middle;transition:all .2s ease}
+.srcb .src-ico{display:inline-flex;align-items:center;color:#0a7cff}
+.srcb .src-ico svg{width:16px;height:16px}
+.srcb.battery{color:#047857;background:rgba(236,253,245,.8);border-color:rgba(52,211,153,.5)}
+.srcb.battery .src-ico{color:#059669}
+.srcb.mains{color:#0369a1;background:rgba(240,249,255,.8);border-color:rgba(56,189,248,.5)}
+.srcb.mains .src-ico{color:#0284c7}
+.srcb.off{color:#64748b;background:rgba(241,245,249,.6);border-color:rgba(203,213,225,.6)}
+.srcb.off .src-ico{color:#94a3b8;opacity:.6}
 
 /* V/A lock */
 .lockb{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:3px 9px;border-radius:10px;font-size:11.5px;font-weight:700;

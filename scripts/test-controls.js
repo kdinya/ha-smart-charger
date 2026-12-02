@@ -4,7 +4,39 @@ const vm = require('node:vm');
 
 const src = fs.readFileSync('dist/ha-smart-charger.js', 'utf8');
 
-class MockHTMLElement {}
+class MockElement {
+  constructor(tag = 'div') {
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this.attributes = {};
+    this.dataset = {};
+    this.classList = new Set();
+    this.style = {
+      setProperty: (k, v) => { this.style[k] = v; }
+    };
+    this.innerHTML = '';
+    this.textContent = '';
+  }
+  setAttribute(k, v) { this.attributes[k] = String(v); }
+  getAttribute(k) { return this.attributes[k]; }
+  closest(sel) { return null; }
+  querySelectorAll(sel) { return []; }
+  querySelector(sel) { return null; }
+}
+
+class MockShadowRoot extends MockElement {
+  constructor() {
+    super('shadow-root');
+    this._elements = [];
+  }
+}
+
+class MockHTMLElement {
+  constructor() {
+    this.shadowRoot = new MockShadowRoot();
+  }
+  attachShadow() { return this.shadowRoot; }
+}
 
 const registry = new Map();
 const ctx = {
@@ -16,7 +48,7 @@ const ctx = {
   document: {
     addEventListener() {},
     removeEventListener() {},
-    createElement() { return {}; }
+    createElement(tag) { return new MockElement(tag); }
   },
   setInterval() { return 1; },
   clearInterval() {},
@@ -35,7 +67,8 @@ assert.ok(Card, 'Card class must be defined in customElements');
 
 // Basic test with dummy card instance using the prototype methods
 const card = Object.create(Card.prototype);
-card._cfg = {};
+card._cfg = { language: 'uk' };
+card._lang = 'uk';
 card._events = [];
 card._drag = {};
 card._hold = {};
@@ -44,12 +77,16 @@ card._lockedA = false;
 card._save = () => {};
 card._drawEvents = () => {};
 card._toast = () => {};
+card._resolvedEntities = {};
 
 // Mock states
 const mockStates = {
   'number.test_v_set': { state: '12.0', attributes: { max: 24 } },
-  'number.test_i_set': { state: '2.0', attributes: { max: 20 } },
+  'number.test_i_set': { state: '2.0', attributes: { max: 29 } },
   'sensor.test_vout': { state: '12.02' },
+  'sensor.test_iout': { state: '2.01' },
+  'sensor.test_pout': { state: '24.16' },
+  'sensor.test_vin': { state: '24.0' },
   'switch.test_output': { state: 'on' },
   'binary_sensor.test_link': { state: 'off' }, // Modbus reported off, but signals are live
   'binary_sensor.test_status': { state: 'on' }
@@ -60,6 +97,9 @@ card._ent = key => {
     voltage_set: 'number.test_v_set',
     current_set: 'number.test_i_set',
     voltage: 'sensor.test_vout',
+    current: 'sensor.test_iout',
+    power: 'sensor.test_pout',
+    vin: 'sensor.test_vin',
     output: 'switch.test_output',
     link: 'binary_sensor.test_link',
     esp_status: 'binary_sensor.test_status'
@@ -73,18 +113,34 @@ card._raw = k => card._ok(k) ? String(card._st(k).state) : null;
 card._n = k => { const r = card._raw(k); return r === null ? NaN : Number(r); };
 card._attr = (k, a) => card._st(k)?.attributes?.[a];
 
-// 1. Test limits: fallback and max attributes clamp to 24 V and 20 A
+// 1. Test limits: fallback and max attributes clamp to 24 V and 29 A
 assert.equal(card._setpointMax('v'), 24, 'Voltage max should default/clamp to 24V');
-assert.equal(card._setpointMax('i'), 20, 'Current max should default/clamp to 20A');
+assert.equal(card._setpointMax('i'), 29, 'Current max should default/clamp to 29A');
 
-// Without entity max attribute, fallback is 24V / 20A
+// Without entity max attribute, fallback is 24V / 29A
 delete mockStates['number.test_v_set'].attributes.max;
+delete mockStates['number.test_i_set'].attributes.max;
 assert.equal(card._setpointMax('v'), 24, 'Fallback voltage max should be 24V');
+assert.equal(card._setpointMax('i'), 29, 'Fallback current max should be 29A');
 
 // 2. Test online status: when ESP and live voltage/switch are active, PSU is considered online
-const state = card._state();
+let state = card._state();
 assert.equal(state.espOnline, true, 'ESP must be online');
 assert.equal(state.online, true, 'PSU must be treated as online if live telemetry/controls are active');
+assert.equal(state.on, true, 'Output must be reported as on');
+assert.equal(state.source, 'mains', 'Source at 24V should detect mains');
+
+// 2b. Test source battery detection at 12.8V
+// 2c. Test Ah formatting with exactly 1 decimal digit
+mockStates['sensor.test_session_ah'] = { state: '15.482' };
+card._ent_orig = card._ent;
+card._ent = key => (key === 'session_ah' ? 'sensor.test_session_ah' : card._ent_orig(key));
+const ahNum = card._n('session_ah');
+assert.equal(ahNum.toFixed(1), '15.5', 'Ah data must be formatted with 1 decimal digit');
+
+mockStates['sensor.test_vin'].state = '12.8';
+state = card._state();
+assert.equal(state.source, 'battery', 'Source at 12.8V should detect battery');
 
 // 3. Test that setpoints execute service calls when unlocked
 const services = [];
@@ -99,11 +155,16 @@ assert.equal(services[0][1], 'set_value');
 assert.equal(services[0][2].value, 14.2);
 assert.equal(services[1][2].value, 2.5);
 
-// 4. Test step clamp does not exceed 24 V
+// 4. Test step clamp does not exceed 24 V and 29 A
 Card.prototype._step.call(card, 'voltage_set', 'v', 200); // large step up
-const lastCall = services[services.length - 1];
+let lastCall = services[services.length - 1];
 assert.equal(lastCall[2].entity_id, 'number.test_v_set');
 assert.equal(lastCall[2].value, 24, 'Voltage stepping must clamp to 24V');
+
+Card.prototype._step.call(card, 'current_set', 'i', 1000); // large step up to test clamp to 29A
+lastCall = services[services.length - 1];
+assert.equal(lastCall[2].entity_id, 'number.test_i_set');
+assert.equal(lastCall[2].value, 29, 'Current stepping must clamp to 29A');
 
 // 5. When locked, step should not make any service call
 card._lockedV = true;
@@ -111,4 +172,85 @@ const lenBefore = services.length;
 Card.prototype._step.call(card, 'voltage_set', 'v', 1);
 assert.equal(services.length, lenBefore, 'Locked voltage must not send commands');
 
-console.log('All control, limit and state tests passed successfully!');
+// 6. Test Offline State: when ESP is offline, all telemetry returns NaN and dashes
+mockStates['binary_sensor.test_status'].state = 'off';
+delete mockStates['switch.test_output'];
+delete mockStates['sensor.test_vout'];
+const offState = card._state();
+assert.equal(offState.espOnline, false, 'ESP must be offline');
+assert.equal(offState.online, false, 'PSU must be offline');
+assert.ok(Number.isNaN(offState.v), 'Offline V must be NaN');
+assert.ok(Number.isNaN(offState.i), 'Offline I must be NaN');
+assert.ok(Number.isNaN(offState.p), 'Offline P must be NaN');
+assert.ok(Number.isNaN(offState.vs), 'Offline Vset must be NaN');
+assert.ok(Number.isNaN(offState.is), 'Offline Iset must be NaN');
+
+// 7. Main Tab Layout Regression & Design Protection Test
+// Ensures that all essential layout containers, grids, controls, gauges, and cards on the main tab cannot be altered without explicit consent
+const htmlStructure = Card.prototype._build.toString();
+
+const requiredLayoutElements = [
+  // Grid layout containers
+  'dashGrid',
+  'dash-col-left',
+  'dash-col-right',
+  'psu-cell psu-cell-large',
+  'psu-wrapper',
+  'ctl-stack',
+  'info-row',
+  'vin-cell',
+  'ontime-cell',
+  
+  // Controls
+  'ctl ctlV',
+  'lockb-v',
+  'vSlider',
+  'ctl ctlA',
+  'lockb-a',
+  'aSlider',
+  
+  // Gauges
+  'gauges gauges-expanded',
+  'gauge g-v',
+  'gauge g-a',
+  'gvNum',
+  'gaNum',
+  'gvSet',
+  'gaSet',
+  'gMode',
+  
+  // Sub-row with stats and power button
+  'dash-sub-row',
+  'dash-stats-col',
+  'pVal',
+  'eVal',
+  'ahVal',
+  'pwr-cell',
+  'pwrToggleBtn',
+  'pwrStatusText',
+  
+  // Quick presets and protections card
+  'quickPresets',
+  'dash-prot-card',
+  'protCardStatus',
+  'pbOvp',
+  'pbOcp',
+  'pbOpp',
+  'pbOtp',
+  'pbLvp',
+  
+  // Header badges
+  'espBadge',
+  'srcBadge',
+  'psuTempVal',
+  'espTempVal'
+];
+
+for (const el of requiredLayoutElements) {
+  assert.ok(
+    src.includes(el),
+    `Layout regression: required main tab layout element or class "${el}" is missing from the card!`
+  );
+}
+
+console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

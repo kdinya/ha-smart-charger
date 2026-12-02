@@ -53,7 +53,7 @@ const I18N = {
     ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
     alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
     alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
-    chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', elapsed: 'Час', capacity: 'Ємність',
+    chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
     pm_title: 'Профіль заряджання', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Свинцева АКБ',
     pm_cfg: 'Конфігурація', pm_target: 'Напруга заряду', pm_ah: 'Ємність АКБ, Ач', pm_rate: 'Струм заряду',
     pm_params: 'Параметри, що будуть записані', pm_checks: 'Перевірки перед запуском',
@@ -154,7 +154,7 @@ const I18N = {
     ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
     alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
     alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
-    chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', elapsed: 'Time', capacity: 'Capacity',
+    chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
     pm_title: 'Charging profile', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Lead-acid',
     pm_cfg: 'Configuration', pm_target: 'Charge voltage', pm_ah: 'Battery capacity, Ah', pm_rate: 'Charge current',
     pm_params: 'Parameters to be written', pm_checks: 'Pre-start checks',
@@ -329,7 +329,7 @@ const DEFAULT_ENTITIES = {
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-  session_wh: 'sensor.xy6020l_session_wh'
+  session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
 };
 
 /* Entity lookup: domain, code in the trailing "(Code)" of the ESPHome entity name, object_id suffixes.
@@ -340,7 +340,7 @@ const ENTITY_CODES = {
   session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
   temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
   load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
-  wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
+  wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
   link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
   output: ['switch', ['output'], ['output']],
   voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
@@ -370,7 +370,7 @@ const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin'
 const CHART_SERIES = [
   ['voltage', 's_vout', '#0a7cff', 2], ['current', 's_iout', '#10b350', 2], ['power', 's_pout', '#ff8a00', 1],
   ['vin', 's_vin', '#7c3aed', 2], ['temperature', 's_tin', '#e11d48', 0], ['temp_ext', 's_tex', '#f472b6', 0],
-  ['temp_esp', 's_tesp', '#a16207', 0], ['session_ah', 's_ah', '#0891b2', 3], ['session_wh', 's_wh', '#ca8a04', 2],
+  ['temp_esp', 's_tesp', '#a16207', 0], ['session_ah', 's_ah', '#0891b2', 1], ['session_wh', 's_wh', '#ca8a04', 2],
   ['load_r', 's_r', '#475569', 1], ['wifi', 's_rssi', '#94a3b8', 0]
 ];
 
