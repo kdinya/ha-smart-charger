@@ -233,13 +233,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   transition: transform 0.2s ease;
 }
 
-/* Horizontal Compact Temperature Blocks under PSU */
-.psu-temp-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-}
 .temp-mini-cell {
   display: flex;
   align-items: center;
@@ -795,7 +788,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head .title {
     max-width: calc(100% - 125px);
   }
-  /* psu-temp-row stays under gauges */
   .temp-mini-cell {
     padding: 2.5px 7px;
     border-radius: 8px;
@@ -951,7 +943,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head .title {
     max-width: calc(100% - 125px);
   }
-  /* psu-temp-row stays under gauges */
   .temp-mini-cell {
     padding: 2.5px 7px;
     border-radius: 8px;
@@ -1458,19 +1449,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 @media (max-width: 820px){.dash-col-left > .alert{order:1}}
 @container (max-width: 760px){.dash-col-left > .alert{order:1}}
 
-/* Wide layout: compact temperature chips sit above the PSU image without moving it */
-@media (min-width: 821px){
-  @container (min-width: 761px){
-    .dash-col-left{position:relative}
-    .dash-col-left > .psu-temp-row{position:absolute;top:-30px;right:calc(4px + (100% - 8px) * .12);left:auto;display:flex;gap:8px;width:auto;z-index:3;pointer-events:none}
-    .dash-col-left .temp-mini-cell{padding:2px 9px;border-radius:9px;gap:4px;font-size:11px;white-space:nowrap}
-    .dash-col-left .temp-mini-cell .temp-icon svg{width:13px;height:13px}
-    .dash-col-left .temp-mini-cell .temp-label{font-size:9.5px}
-    .dash-col-left .temp-mini-cell .temp-val{margin-left:4px;font-size:12px}
-    .dash-col-left .temp-mini-cell .temp-unit{font-size:9.5px}
-  }
-}
-
 /* Profiles page */
 .ppage{display:flex;flex-direction:column;gap:12px}
 .phead{padding:14px 18px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1581,11 +1559,9 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
    aligns with the protection panel without separating the metrics from voltage. */
 .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (min-width: 821px){
-  .dash-col-left > .psu-temp-row{right:0}
   .dash-col-left > .ctl-stack{margin-top:auto}
 }
 @container (min-width: 761px){
-  .dash-col-left > .psu-temp-row{right:0}
   .dash-col-left > .ctl-stack{margin-top:auto}
 }
 
@@ -1598,4 +1574,39 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .dash-stats-col .stat.e .sv span{font-size:19px}
   .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
 }
+
+/* Header temperature chips sit directly beside the ESP32 badge. */
+.head .title h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.head-temp-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.head-temp-row .temp-mini-cell{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:11px;white-space:nowrap;line-height:1.15}
+.head-temp-row .temp-icon svg{width:13px;height:13px}
+.head-temp-row .temp-label{font-size:10px;font-weight:600}
+.head-temp-row .temp-val{font-size:12px;font-weight:800}
+.head-temp-row .temp-unit{font-size:10px}
+@media (max-width:600px){
+  .head .title h1{font-size:clamp(17px,5vw,22px);gap:5px}
+  .head-temp-row{gap:3px}
+  .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
+  .head-temp-row .temp-label{font-size:9px}
+  .head-temp-row .temp-val{font-size:11px}
+  .head-temp-row .temp-unit{font-size:9px}
+}
+
+/* The alert floats over the PSU/control area so opening details never moves the layout. */
+.dash-grid{position:relative}
+.dash-col-left{position:relative}
+.dash-col-left > .alert{position:absolute;top:44%;left:0;right:0;width:auto;z-index:30;max-height:54%;overflow:auto;margin:0;box-shadow:0 12px 32px rgba(15,23,42,.22)}
+@media (max-width:820px){
+  .dash-col-left > .alert{top:105px;left:8px;right:8px;max-height:45%;}
+}
+
+/* Make both gauge symbols larger and lift them above the readouts. */
+.gauges-expanded .gico,.gauges-expanded .gico svg{width:32px;height:32px}
+.gauges-expanded .gico{position:relative;top:-6px;margin-bottom:3px}
+.gauges-expanded .gtxt{padding-top:0}
+
+/* Presets follow the energy and output controls. */
+.quick[data-r="quickPresets"]{margin-top:-2px;min-height:44px}
+.quick[data-r="quickPresets"] .qt{font-size:11px}
+@media (max-width:600px){.quick[data-r="quickPresets"]{gap:4px;padding:5px 7px}.quick[data-r="quickPresets"] .qt{font-size:10px}.quick[data-r="quickPresets"] .pre{font-size:10px;padding:5px 3px}}
 `;

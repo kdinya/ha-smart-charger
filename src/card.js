@@ -108,6 +108,15 @@ class HaSmartChargerCard extends HTMLElement {
   _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
   _raw(k) { return this._ok(k) ? String(this._st(k).state) : null; }
   _n(k) { const r = this._raw(k); if (r === null) return NaN; const n = Number(r); return Number.isFinite(n) ? n : NaN; }
+  _setpointMax(kind) {
+    const key = kind === 'v' ? 'voltage_set' : 'current_set';
+    const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
+    const fallback = kind === 'v' ? 60 : 20;
+    const entityMax = Number(this._attr(key, 'max'));
+    const cfgMax = Number(this._cfg?.[cfgKey]);
+    const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
+    return Math.min(deviceMax, Number.isFinite(cfgMax) && cfgMax > 0 ? cfgMax : deviceMax);
+  }
   _attr(k, a) { return this._st(k)?.attributes?.[a]; }
   _f(n, d = 2) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
   _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
@@ -147,6 +156,12 @@ class HaSmartChargerCard extends HTMLElement {
   /* ---- build ---- */
   _build() {
     const t = k => this._t(k);
+    const presets = this._cfg.presets || DEFAULT_PRESETS;
+    const presetBtns = presets.map((x, n) => {
+      const name = x.name ?? `${x.voltage} ${t('v')}`;
+      const cur = x.current ?? `${x.currentValue} ${t('a')}`;
+      return `<button class="pre" data-preset="${n}" data-action="preset">${esc(name)}<br>${esc(cur)}</button>`;
+    }).join('');
     const nav = [
       ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
       ['gear', 'nav_settings', 'settings']
@@ -164,7 +179,7 @@ class HaSmartChargerCard extends HTMLElement {
   <main class="main">
     <div class="mnav">${mnavHtml}</div>
     <header class="head">
-      <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span></h1><p>${esc(t('sub'))}</p></div>
+      <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
     </header>
     <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
       <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
@@ -173,21 +188,6 @@ class HaSmartChargerCard extends HTMLElement {
   <div class="page act" data-page="home">
     <section class="dash-grid" data-r="dashGrid">
       <div class="dash-col dash-col-left">
-        <div class="psu-temp-row">
-          <div class="glass temp-mini-cell">
-            <span class="temp-icon">${ICON.thermo}</span>
-            <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
-            <span class="temp-val" data-r="psuTempVal">—</span>
-            <span class="temp-unit">°C</span>
-          </div>
-          <div class="glass temp-mini-cell">
-            <span class="temp-icon">${ICON.chip}</span>
-            <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
-            <span class="temp-val" data-r="espTempVal">—</span>
-            <span class="temp-unit">°C</span>
-          </div>
-        </div>
-
         <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
         <div class="alert" data-r="alert">
@@ -279,6 +279,7 @@ class HaSmartChargerCard extends HTMLElement {
             </button>
           </div>
         </div>
+        <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
 
         <div class="glass dash-prot-card" data-r="protCard">
           <div class="prot-card-head">
@@ -516,13 +517,13 @@ class HaSmartChargerCard extends HTMLElement {
       this._toast(msg);
       return false;
     }
-    if (!s.online) { this._toast(this._t('toast_offline')); return false; }
+    if (!s.espOnline) { this._toast(this._t('toast_offline')); return false; }
     return true;
   }
   _step(key, kind, dir) {
     if (!this._guard(kind)) return;
     const step = kind === 'v' ? 0.1 : 0.05;
-    const max = 20;
+    const max = this._setpointMax(kind);
     const cur = Number(this._drag[`val${kind}`] ?? this._n(key));
     if (!Number.isFinite(cur)) return;
     let next;
@@ -545,10 +546,10 @@ class HaSmartChargerCard extends HTMLElement {
     }
     let v = Number(el.value);
     if (kind === 'v') {
-      v = clamp(Math.round(v * 10) / 10, 0, 20);
+      v = clamp(Math.round(v * 10) / 10, 0, this._setpointMax(kind));
       el.value = v.toFixed(1);
     } else {
-      v = clamp(Math.round(v * 20) / 20, 0, 20);
+      v = clamp(Math.round(v * 20) / 20, 0, this._setpointMax(kind));
       el.value = v.toFixed(2);
     }
     this._drag[`val${kind}`] = v;
@@ -561,9 +562,9 @@ class HaSmartChargerCard extends HTMLElement {
     const key = kind === 'v' ? 'voltage_set' : 'current_set';
     let val = Number(el.value);
     if (kind === 'v') {
-      val = clamp(Math.round(val * 10) / 10, 0, 20);
+      val = clamp(Math.round(val * 10) / 10, 0, this._setpointMax(kind));
     } else {
-      val = clamp(Math.round(val * 20) / 20, 0, 20);
+      val = clamp(Math.round(val * 20) / 20, 0, this._setpointMax(kind));
     }
     delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
     if (!this._guard(kind)) { this._update(true); return; }
@@ -602,7 +603,8 @@ class HaSmartChargerCard extends HTMLElement {
   _update(force) {
     if (!this._built || !this._hass) return;
     const r = this._r, t = k => this._t(k), s = this._state();
-    const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
+    const presets = this._cfg.presets || DEFAULT_PRESETS;
+    const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
     const prev = this._prev;
     this._prev = { on: s.on, online: s.online, prot: s.prot, fault: s.fault };
 
@@ -730,7 +732,7 @@ class HaSmartChargerCard extends HTMLElement {
     for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
       ['v', 'voltage_set', maxV, 0.1, 1, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
       ['i', 'current_set', maxI, 0.05, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
-      const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.online;
+      const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.espOnline;
       const val = s[kind === 'v' ? 'vs' : 'is'];
       sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
       if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
@@ -752,6 +754,11 @@ class HaSmartChargerCard extends HTMLElement {
     if (r.onBtn) r.onBtn.disabled = s.on || !s.espOnline || s.fault;
     if (r.offBtn) r.offBtn.disabled = !s.on;
     if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
+    this.shadowRoot.querySelectorAll('.pre').forEach(b => {
+      const x = presets[Number(b.dataset.preset)];
+      b.classList.toggle('act', !!x && Math.abs(s.vs - x.voltage) < 0.005 && Math.abs(s.is - x.currentValue) < 0.005);
+      b.disabled = this._lockedV || this._lockedA || !s.espOnline;
+    });
 
     this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
     this._sampleSeries(now);
@@ -771,7 +778,10 @@ class HaSmartChargerCard extends HTMLElement {
   _updateAlerts(s) {
     const r = this._r; let msg = '', more = '', warn = false, btn = false;
     const otp = this._n('otp');
-    if (!s.online) { msg = this._t('alert_offline_s'); more = this._t('alert_offline_d'); }
+    if (!s.online) {
+      msg = this._t(s.espOnline ? 'alert_modbus_s' : 'alert_offline_s');
+      more = this._t(s.espOnline ? 'alert_modbus_d' : 'alert_offline_d');
+    }
     else if (s.fault) { msg = this._t('alert_fault', { x: s.prot }); more = this._t('alert_fault_d', { x: s.prot }); btn = this._ok('clear_protection'); }
     else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
       msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
@@ -1450,7 +1460,7 @@ class HaSmartChargerCard extends HTMLElement {
     const pm = this._pm, def = this._chemDef(pm.chem);
     const cfg = def.configs.find(c => c.id === pm.cfg), tgt = def.targets.find(c => c.id === pm.target);
     const ah = Number(String(pm.ah).replace(',', '.'));
-    const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
+    const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
     const maxOvp = Number(this._attr('ovp', 'max')) || 62, maxOcp = Number(this._attr('ocp', 'max')) || 21;
     const rnd = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
     const v = rnd(cfg.cells * tgt.cv, 2);

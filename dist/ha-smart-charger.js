@@ -47,7 +47,7 @@
       toast_locked: 'Зміни заблоковано — розблокуй замок біля повзунка',
       toast_locked_v: 'Напругу заблоковано — розблокуй замок біля V',
       toast_locked_a: 'Струм заблоковано — розблокуй замок біля A',
-      toast_offline: 'Немає зв’язку з БЖ', toast_fault: 'Спершу усунь аварію та скинь захист',
+      toast_offline: 'ESP32 недоступний — команду не надіслано', toast_fault: 'Спершу усунь аварію та скинь захист',
       toast_preset: 'Встановлено {v} В / {i} А', toast_nav: 'Розділ у розробці',
       toast_err: 'Не вдалося виконати команду',
       st_vmax: 'Макс. напруга', st_imax: 'Макс. струм', st_pmax: 'Макс. потужність',
@@ -88,8 +88,9 @@
       param_range: 'Діапазон',
       param_step: 'Крок',
       close: 'Закрити',
-      alert_offline_s: 'Немає зв’язку з БЖ', alert_more: 'Докладніше',
-      alert_offline_d: 'ESP32 не отримує відповіді від блока живлення по Modbus. Перевір живлення БЖ, кабель UART (TX/RX/GND) та адресу Modbus. Поки зв’язку немає, картка не може змінювати параметри, а вихід БЖ може залишатися увімкненим — захисти OVP/OCP/OTP працюють у самому БЖ та ESPHome.',
+      alert_offline_s: 'ESP32 офлайн', alert_modbus_s: 'ESP32 онлайн, але БЖ не відповідає по Modbus', alert_more: 'Докладніше',
+      alert_offline_d: 'Картка не може надіслати команди, бо ESP32 недоступний у Home Assistant. Перевір живлення ESP32, Wi-Fi та з’єднання ESPHome.',
+      alert_modbus_d: 'ESP32 доступний у Home Assistant, але це не підтверджує зв’язок UART із БЖ. Відповіді Modbus зараз немає: перевір живлення БЖ, TX/RX/GND та адресу. Якщо уставки керуються через ESPHome, команди можуть бути надіслані, але без відповіді БЖ картка не може підтвердити їх застосування.',
       alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
       alert_hot_s: 'БЖ гріється: {x} °C',
       alert_hot_d: 'Температура БЖ {x} °C наближається до порогу OTP. Зменш струм навантаження або покращ охолодження — при досягненні OTP блок живлення вимкне вихід.',
@@ -188,8 +189,9 @@
       param_range: 'Range',
       param_step: 'Step',
       close: 'Close',
-      alert_offline_s: 'No link to the PSU', alert_more: 'Details',
-      alert_offline_d: 'The ESP32 gets no Modbus response from the power supply. Check PSU power, the UART cable (TX/RX/GND) and the Modbus address. While the link is down the card cannot change settings and the PSU output may stay on — OVP/OCP/OTP protections run in the PSU and ESPHome.',
+      alert_offline_s: 'ESP32 is offline', alert_modbus_s: 'ESP32 online, but no Modbus reply from PSU', alert_more: 'Details',
+      alert_offline_d: 'The card cannot send commands because ESP32 is unavailable in Home Assistant. Check ESP32 power, Wi-Fi and the ESPHome connection.',
+      alert_modbus_d: 'ESP32 being available in Home Assistant does not confirm the UART link to the PSU. There is no Modbus reply right now: check PSU power, TX/RX/GND and the Modbus address. ESPHome setpoint commands may still be sent, but without a PSU reply the card cannot confirm they were applied.',
       alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
       alert_hot_s: 'PSU is hot: {x} °C',
       alert_hot_d: 'PSU temperature {x} °C is close to the OTP limit. Reduce the load current or improve cooling — at OTP the power supply turns the output off.',
@@ -683,13 +685,6 @@
     transition: transform 0.2s ease;
   }
 
-  /* Horizontal Compact Temperature Blocks under PSU */
-  .psu-temp-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-  }
   .temp-mini-cell {
     display: flex;
     align-items: center;
@@ -1245,7 +1240,6 @@
     .head .title {
       max-width: calc(100% - 125px);
     }
-    /* psu-temp-row stays under gauges */
     .temp-mini-cell {
       padding: 2.5px 7px;
       border-radius: 8px;
@@ -1401,7 +1395,6 @@
     .head .title {
       max-width: calc(100% - 125px);
     }
-    /* psu-temp-row stays under gauges */
     .temp-mini-cell {
       padding: 2.5px 7px;
       border-radius: 8px;
@@ -1908,19 +1901,6 @@
   @media (max-width: 820px){.dash-col-left > .alert{order:1}}
   @container (max-width: 760px){.dash-col-left > .alert{order:1}}
 
-  /* Wide layout: compact temperature chips sit above the PSU image without moving it */
-  @media (min-width: 821px){
-    @container (min-width: 761px){
-      .dash-col-left{position:relative}
-      .dash-col-left > .psu-temp-row{position:absolute;top:-30px;right:calc(4px + (100% - 8px) * .12);left:auto;display:flex;gap:8px;width:auto;z-index:3;pointer-events:none}
-      .dash-col-left .temp-mini-cell{padding:2px 9px;border-radius:9px;gap:4px;font-size:11px;white-space:nowrap}
-      .dash-col-left .temp-mini-cell .temp-icon svg{width:13px;height:13px}
-      .dash-col-left .temp-mini-cell .temp-label{font-size:9.5px}
-      .dash-col-left .temp-mini-cell .temp-val{margin-left:4px;font-size:12px}
-      .dash-col-left .temp-mini-cell .temp-unit{font-size:9.5px}
-    }
-  }
-
   /* Profiles page */
   .ppage{display:flex;flex-direction:column;gap:12px}
   .phead{padding:14px 18px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2031,11 +2011,9 @@
      aligns with the protection panel without separating the metrics from voltage. */
   .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
   @media (min-width: 821px){
-    .dash-col-left > .psu-temp-row{right:0}
     .dash-col-left > .ctl-stack{margin-top:auto}
   }
   @container (min-width: 761px){
-    .dash-col-left > .psu-temp-row{right:0}
     .dash-col-left > .ctl-stack{margin-top:auto}
   }
 
@@ -2048,6 +2026,41 @@
     .dash-stats-col .stat.e .sv span{font-size:19px}
     .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
   }
+
+  /* Header temperature chips sit directly beside the ESP32 badge. */
+  .head .title h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .head-temp-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+  .head-temp-row .temp-mini-cell{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:11px;white-space:nowrap;line-height:1.15}
+  .head-temp-row .temp-icon svg{width:13px;height:13px}
+  .head-temp-row .temp-label{font-size:10px;font-weight:600}
+  .head-temp-row .temp-val{font-size:12px;font-weight:800}
+  .head-temp-row .temp-unit{font-size:10px}
+  @media (max-width:600px){
+    .head .title h1{font-size:clamp(17px,5vw,22px);gap:5px}
+    .head-temp-row{gap:3px}
+    .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
+    .head-temp-row .temp-label{font-size:9px}
+    .head-temp-row .temp-val{font-size:11px}
+    .head-temp-row .temp-unit{font-size:9px}
+  }
+
+  /* The alert floats over the PSU/control area so opening details never moves the layout. */
+  .dash-grid{position:relative}
+  .dash-col-left{position:relative}
+  .dash-col-left > .alert{position:absolute;top:44%;left:0;right:0;width:auto;z-index:30;max-height:54%;overflow:auto;margin:0;box-shadow:0 12px 32px rgba(15,23,42,.22)}
+  @media (max-width:820px){
+    .dash-col-left > .alert{top:105px;left:8px;right:8px;max-height:45%;}
+  }
+
+  /* Make both gauge symbols larger and lift them above the readouts. */
+  .gauges-expanded .gico,.gauges-expanded .gico svg{width:32px;height:32px}
+  .gauges-expanded .gico{position:relative;top:-6px;margin-bottom:3px}
+  .gauges-expanded .gtxt{padding-top:0}
+
+  /* Presets follow the energy and output controls. */
+  .quick[data-r="quickPresets"]{margin-top:-2px;min-height:44px}
+  .quick[data-r="quickPresets"] .qt{font-size:11px}
+  @media (max-width:600px){.quick[data-r="quickPresets"]{gap:4px;padding:5px 7px}.quick[data-r="quickPresets"] .qt{font-size:10px}.quick[data-r="quickPresets"] .pre{font-size:10px;padding:5px 3px}}
   `;
 
 
@@ -2352,6 +2365,15 @@
     _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
     _raw(k) { return this._ok(k) ? String(this._st(k).state) : null; }
     _n(k) { const r = this._raw(k); if (r === null) return NaN; const n = Number(r); return Number.isFinite(n) ? n : NaN; }
+    _setpointMax(kind) {
+      const key = kind === 'v' ? 'voltage_set' : 'current_set';
+      const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
+      const fallback = kind === 'v' ? 60 : 20;
+      const entityMax = Number(this._attr(key, 'max'));
+      const cfgMax = Number(this._cfg?.[cfgKey]);
+      const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
+      return Math.min(deviceMax, Number.isFinite(cfgMax) && cfgMax > 0 ? cfgMax : deviceMax);
+    }
     _attr(k, a) { return this._st(k)?.attributes?.[a]; }
     _f(n, d = 2) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
     _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
@@ -2391,6 +2413,12 @@
     /* ---- build ---- */
     _build() {
       const t = k => this._t(k);
+      const presets = this._cfg.presets || DEFAULT_PRESETS;
+      const presetBtns = presets.map((x, n) => {
+        const name = x.name ?? `${x.voltage} ${t('v')}`;
+        const cur = x.current ?? `${x.currentValue} ${t('a')}`;
+        return `<button class="pre" data-preset="${n}" data-action="preset">${esc(name)}<br>${esc(cur)}</button>`;
+      }).join('');
       const nav = [
         ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
         ['gear', 'nav_settings', 'settings']
@@ -2408,7 +2436,7 @@
     <main class="main">
       <div class="mnav">${mnavHtml}</div>
       <header class="head">
-        <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span></h1><p>${esc(t('sub'))}</p></div>
+        <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
       </header>
       <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
         <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
@@ -2417,21 +2445,6 @@
     <div class="page act" data-page="home">
       <section class="dash-grid" data-r="dashGrid">
         <div class="dash-col dash-col-left">
-          <div class="psu-temp-row">
-            <div class="glass temp-mini-cell">
-              <span class="temp-icon">${ICON.thermo}</span>
-              <span class="temp-label">${esc(t('lbl_temp_psu'))}</span>
-              <span class="temp-val" data-r="psuTempVal">—</span>
-              <span class="temp-unit">°C</span>
-            </div>
-            <div class="glass temp-mini-cell">
-              <span class="temp-icon">${ICON.chip}</span>
-              <span class="temp-label">${esc(t('lbl_temp_esp'))}</span>
-              <span class="temp-val" data-r="espTempVal">—</span>
-              <span class="temp-unit">°C</span>
-            </div>
-          </div>
-
           <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
           <div class="alert" data-r="alert">
@@ -2523,6 +2536,7 @@
               </button>
             </div>
           </div>
+          <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
 
           <div class="glass dash-prot-card" data-r="protCard">
             <div class="prot-card-head">
@@ -2760,13 +2774,13 @@
         this._toast(msg);
         return false;
       }
-      if (!s.online) { this._toast(this._t('toast_offline')); return false; }
+      if (!s.espOnline) { this._toast(this._t('toast_offline')); return false; }
       return true;
     }
     _step(key, kind, dir) {
       if (!this._guard(kind)) return;
       const step = kind === 'v' ? 0.1 : 0.05;
-      const max = 20;
+      const max = this._setpointMax(kind);
       const cur = Number(this._drag[`val${kind}`] ?? this._n(key));
       if (!Number.isFinite(cur)) return;
       let next;
@@ -2789,10 +2803,10 @@
       }
       let v = Number(el.value);
       if (kind === 'v') {
-        v = clamp(Math.round(v * 10) / 10, 0, 20);
+        v = clamp(Math.round(v * 10) / 10, 0, this._setpointMax(kind));
         el.value = v.toFixed(1);
       } else {
-        v = clamp(Math.round(v * 20) / 20, 0, 20);
+        v = clamp(Math.round(v * 20) / 20, 0, this._setpointMax(kind));
         el.value = v.toFixed(2);
       }
       this._drag[`val${kind}`] = v;
@@ -2805,9 +2819,9 @@
       const key = kind === 'v' ? 'voltage_set' : 'current_set';
       let val = Number(el.value);
       if (kind === 'v') {
-        val = clamp(Math.round(val * 10) / 10, 0, 20);
+        val = clamp(Math.round(val * 10) / 10, 0, this._setpointMax(kind));
       } else {
-        val = clamp(Math.round(val * 20) / 20, 0, 20);
+        val = clamp(Math.round(val * 20) / 20, 0, this._setpointMax(kind));
       }
       delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
       if (!this._guard(kind)) { this._update(true); return; }
@@ -2846,7 +2860,8 @@
     _update(force) {
       if (!this._built || !this._hass) return;
       const r = this._r, t = k => this._t(k), s = this._state();
-      const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
+      const presets = this._cfg.presets || DEFAULT_PRESETS;
+      const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
       const prev = this._prev;
       this._prev = { on: s.on, online: s.online, prot: s.prot, fault: s.fault };
 
@@ -2974,7 +2989,7 @@
       for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
         ['v', 'voltage_set', maxV, 0.1, 1, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
         ['i', 'current_set', maxI, 0.05, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
-        const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.online;
+        const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.espOnline;
         const val = s[kind === 'v' ? 'vs' : 'is'];
         sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
         if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
@@ -2996,6 +3011,11 @@
       if (r.onBtn) r.onBtn.disabled = s.on || !s.espOnline || s.fault;
       if (r.offBtn) r.offBtn.disabled = !s.on;
       if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
+      this.shadowRoot.querySelectorAll('.pre').forEach(b => {
+        const x = presets[Number(b.dataset.preset)];
+        b.classList.toggle('act', !!x && Math.abs(s.vs - x.voltage) < 0.005 && Math.abs(s.is - x.currentValue) < 0.005);
+        b.disabled = this._lockedV || this._lockedA || !s.espOnline;
+      });
 
       this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
       this._sampleSeries(now);
@@ -3015,7 +3035,10 @@
     _updateAlerts(s) {
       const r = this._r; let msg = '', more = '', warn = false, btn = false;
       const otp = this._n('otp');
-      if (!s.online) { msg = this._t('alert_offline_s'); more = this._t('alert_offline_d'); }
+      if (!s.online) {
+        msg = this._t(s.espOnline ? 'alert_modbus_s' : 'alert_offline_s');
+        more = this._t(s.espOnline ? 'alert_modbus_d' : 'alert_offline_d');
+      }
       else if (s.fault) { msg = this._t('alert_fault', { x: s.prot }); more = this._t('alert_fault_d', { x: s.prot }); btn = this._ok('clear_protection'); }
       else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
         msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
@@ -3694,7 +3717,7 @@
       const pm = this._pm, def = this._chemDef(pm.chem);
       const cfg = def.configs.find(c => c.id === pm.cfg), tgt = def.targets.find(c => c.id === pm.target);
       const ah = Number(String(pm.ah).replace(',', '.'));
-      const maxV = Math.min(Number(this._attr('voltage_set', 'max')) || 20, Number(this._cfg.max_v) || 20), maxI = Math.min(Number(this._attr('current_set', 'max')) || 20, Number(this._cfg.max_i) || 20);
+      const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
       const maxOvp = Number(this._attr('ovp', 'max')) || 62, maxOcp = Number(this._attr('ocp', 'max')) || 21;
       const rnd = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
       const v = rnd(cfg.cells * tgt.cv, 2);

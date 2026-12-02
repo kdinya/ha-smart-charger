@@ -4,7 +4,7 @@
   "description": "3D Photorealistic Smart Power Supply Card for Home Assistant",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --check dist/ha-smart-charger.js"
+    "test": "node --check dist/ha-smart-charger.js && node scripts/test-controls.js"
   },
   "keywords": [
     "home-assistant",
