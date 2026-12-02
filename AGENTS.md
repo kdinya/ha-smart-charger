@@ -77,3 +77,4 @@ For UI changes, verify the complete flow: rendered DOM element, stable `data-act
 - Use concise conventional commits such as `feat:`, `fix:`, `docs:`, `style:` and `chore:`.
 - Do not force-push or rewrite shared history.
 - Before completing a requested implementation, ensure the working tree is clean and the final files are on `main`.
+- Якщо всі зміни та тести пройшли без проблем (валідація успішна, синтаксис перевірено, білд зібрано), вносити зміни в репозиторій (комітити та пушити в `main`) без зайвих запитань.

@@ -271,6 +271,7 @@ class HaSmartChargerCard extends HTMLElement {
   _bind() {
     const root = this.shadowRoot;
     root.addEventListener('click', e => {
+      if (e.target === this._r.modal) { this._closeModal(); return; }
       const el = e.target.closest('[data-action]');
       if (!el || el.disabled) return;
       this._action(el.dataset.action, el, e);
@@ -298,20 +299,28 @@ class HaSmartChargerCard extends HTMLElement {
     }, true);
     root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
     root.addEventListener('pointerup', () => { this._drag = {}; });
-    root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._pm) this._closeModal(); });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal(); });
   }
 
   /* ---- actions ---- */
   _action(a, el) {
-    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin'].includes(a)) return undefined; /* read-only: no service calls */
+    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock'].includes(a)) return undefined; /* read-only: no service calls */
     switch (a) {
       case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
-      case 'lock': return this._toggleLock();
-      case 'lock_v': return this._toggleLockV();
-      case 'lock_a': return this._toggleLockA();
+      case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
+      case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
+      case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
+      case 'confirm-unlock': {
+        const target = el.dataset.target;
+        if (target === 'v') this._toggleLockV(false);
+        else if (target === 'a') this._toggleLockA(false);
+        else this._toggleLock(false);
+        return this._closeModal();
+      }
+      case 'param-info': return this._showParamInfo(el.dataset.code, el.dataset.eid);
       case 'vminus': return this._step('voltage_set', 'v', -1);
       case 'vplus': return this._step('voltage_set', 'v', 1);
       case 'iminus': return this._step('current_set', 'i', -1);
@@ -536,21 +545,22 @@ class HaSmartChargerCard extends HTMLElement {
     updatePsu3D(this.shadowRoot, {
       v: s.v,  // Measured live voltage on PSU terminals
       i: s.i,  // Measured live current on PSU terminals
-      p: s.p   // Measured live power on PSU terminals
+      p: s.p,  // Measured live power on PSU terminals
+      espOnline: s.espOnline
     });
 
     /* Live temperatures under PSU */
     const tempPsu = this._n('temperature');
-    const tempEsp = this._n('temp_esp');
+    const tempEsp = s.espOnline ? this._n('temp_esp') : NaN;
     if (r.psuTempVal) {
       this._txt(r.psuTempVal, Number.isFinite(tempPsu) ? tempPsu.toFixed(1) : '—');
       r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempPsu) && tempPsu >= 55);
       r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempPsu) && tempPsu >= 65);
     }
     if (r.espTempVal) {
-      this._txt(r.espTempVal, Number.isFinite(tempEsp) ? tempEsp.toFixed(1) : '—');
-      r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempEsp) && tempEsp >= 65);
-      r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempEsp) && tempEsp >= 75);
+      this._txt(r.espTempVal, s.espOnline && Number.isFinite(tempEsp) ? tempEsp.toFixed(1) : '—');
+      r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 65);
+      r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 75);
     }
     this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 2));
     this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
@@ -911,10 +921,12 @@ class HaSmartChargerCard extends HTMLElement {
   _domRank(id) { return { number: 0, select: 1, switch: 2, button: 3, sensor: 4, binary_sensor: 5 }[id.split('.')[0]] ?? 6; }
   _setRow(id) {
     const st = this._hass.states[id], dom = id.split('.')[0], a = st.attributes || {}, name = esc(this._entName(id));
+    const fn = String(a.friendly_name || '').toLowerCase();
+    const code = this._code(fn) || id.split('.')[1] || '';
     let ctl;
     if (dom === 'number' || dom === 'input_number') {
       ctl = `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
-        (a.unit_of_measurement ? `<small>${esc(a.unit_of_measurement)}</small>` : '');
+        (a.unit_of_measurement ? `<small class="sunit">${esc(a.unit_of_measurement)}</small>` : '');
     } else if (dom === 'select') {
       ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
     } else if (dom === 'switch') {
@@ -924,7 +936,79 @@ class HaSmartChargerCard extends HTMLElement {
     } else {
       ctl = `<b class="sval" data-eid="${id}">—</b>`;
     }
-    return `<div class="srow"><span class="sname">${name}</span><span class="sctl">${ctl}</span></div>`;
+    const infoBtn = `<button class="sinfo-btn" data-action="param-info" data-code="${esc(code)}" data-eid="${id}" aria-label="Info">i</button>`;
+    return `<div class="srow"><span class="sname">${name}</span><div class="srow-right"><span class="sctl">${ctl}</span>${infoBtn}</div></div>`;
+  }
+
+  _paramDesc(code, id) {
+    const c = String(code || '').toLowerCase();
+    const lang = this._lang || 'uk';
+    const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[lang] || PARAM_DESCRIPTIONS.uk)) || {};
+    if (dict[c]) return dict[c];
+    for (const [k, v] of Object.entries(dict)) {
+      if (c && (c.includes(k) || k.includes(c))) return v;
+    }
+    const a = this._hass?.states?.[id]?.attributes || {};
+    return a.description || this._entName(id);
+  }
+
+  _showParamInfo(code, id) {
+    if (!this._r.modal) return;
+    const st = this._hass?.states?.[id];
+    const name = this._entName(id);
+    const desc = this._paramDesc(code, id);
+    const u = st?.attributes?.unit_of_measurement;
+    const bad = !st || BAD_STATES.includes(String(st.state).toLowerCase());
+    const val = bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`;
+    const a = st?.attributes || {};
+    const range = (a.min !== undefined && a.max !== undefined) ? `${a.min} … ${a.max}${u ? ` ${u}` : ''}` : '';
+    const step = a.step !== undefined ? `${a.step}` : '';
+
+    this._r.modal.innerHTML = `<div class="mcard" role="document">
+      <div class="mhead">
+        <h3>ℹ️ ${esc(name)}</h3>
+        <button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button>
+      </div>
+      <div class="param-info-body">
+        ${code ? `<div class="param-info-code"><span class="badge-code">${esc(code.toUpperCase())}</span></div>` : ''}
+        <p class="param-info-desc">${esc(desc)}</p>
+        <div class="param-info-meta">
+          <div class="prow"><span class="plbl">${esc(this._t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
+          ${range ? `<div class="prow"><span class="plbl">${esc(this._t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
+          ${step ? `<div class="prow"><span class="plbl">${esc(this._t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
+          ${id ? `<div class="prow"><span class="plbl">Entity:</span><span class="pval code-font">${esc(id)}</span></div>` : ''}
+        </div>
+      </div>
+      <div class="mfoot" style="justify-content:flex-end;">
+        <button class="primary" data-action="modal-close">${esc(this._t('close'))}</button>
+      </div>
+    </div>`;
+    this._r.modal.classList.add('show');
+  }
+
+  _showUnlockConfirm(target) {
+    if (!this._r.modal) return;
+    const isV = target === 'v';
+    const isA = target === 'a';
+    const title = isV ? this._t('confirm_unlock_v_title') : isA ? this._t('confirm_unlock_a_title') : this._t('confirm_unlock_title');
+    const msg = isV ? this._t('confirm_unlock_v_msg') : isA ? this._t('confirm_unlock_a_msg') : this._t('confirm_unlock_msg');
+    const btn = this._t('confirm_unlock_btn');
+    const cancel = this._t('cancel');
+
+    this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
+      <div class="mhead">
+        <h3>⚠️ ${esc(title)}</h3>
+        <button class="x" data-action="modal-close" aria-label="${esc(cancel)}">✕</button>
+      </div>
+      <div class="confirm-body">
+        <p class="confirm-msg">${esc(msg)}</p>
+      </div>
+      <div class="mfoot" style="justify-content:flex-end; gap:10px;">
+        <button data-action="modal-close">${esc(cancel)}</button>
+        <button class="primary danger-btn" data-action="confirm-unlock" data-target="${target}">${esc(btn)}</button>
+      </div>
+    </div>`;
+    this._r.modal.classList.add('show');
   }
   _setChange(el) {
     if (this._ro) { this._setSig = ''; this._updateSettings(); return undefined; }

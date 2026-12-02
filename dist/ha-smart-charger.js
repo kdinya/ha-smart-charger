@@ -76,7 +76,18 @@
       p_v: 'Напруга', p_i: 'Струм', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
       p_cut: 'Відсічка', p_cut_val: '{i} А / {s} с', hours: 'год', min: 'хв',
       lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Рідкий електроліт',
-      lead_12: '12 В · 6 комірок', lead_24: '24 В · 12 комірок', cell: 'на комірку'
+      lead_12: '12 В · 6 комірок', lead_24: '24 В · 12 комірок', cell: 'на комірку',
+      confirm_unlock_v_title: 'Розблокування напруги',
+      confirm_unlock_v_msg: 'Розблокувати регулювання вихідної напруги (V)? Переконайся, що встановлене значення є безпечним для підключеного обладнання або акумулятора.',
+      confirm_unlock_a_title: 'Розблокування струму',
+      confirm_unlock_a_msg: 'Розблокувати регулювання вихідного струму (A)? Переконайся, що значення струму є безпечним для підключеного пристрою або акумулятора.',
+      confirm_unlock_title: 'Розблокування V / A',
+      confirm_unlock_msg: 'Розблокувати регулювання напруги та струму? Випадкова зміна параметрів може пошкодити підключене навантаження або акумулятор.',
+      confirm_unlock_btn: 'Розблокувати',
+      param_current_val: 'Поточне значення',
+      param_range: 'Діапазон',
+      param_step: 'Крок',
+      close: 'Закрити'
     },
     en: {
       esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -141,7 +152,103 @@
       p_v: 'Voltage', p_i: 'Current', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
       p_cut: 'Cut-off', p_cut_val: '{i} A / {s} s', hours: 'h', min: 'min',
       lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Flooded',
-      lead_12: '12 V · 6 cells', lead_24: '24 V · 12 cells', cell: 'per cell'
+      lead_12: '12 V · 6 cells', lead_24: '24 V · 12 cells', cell: 'per cell',
+      confirm_unlock_v_title: 'Unlock Voltage',
+      confirm_unlock_v_msg: 'Unlock output voltage (V) adjustment? Ensure the set value is safe for the connected device or battery.',
+      confirm_unlock_a_title: 'Unlock Current',
+      confirm_unlock_a_msg: 'Unlock output current (A) adjustment? Ensure the current limit is safe for the connected device or battery.',
+      confirm_unlock_title: 'Unlock Voltage & Current',
+      confirm_unlock_msg: 'Unlock voltage and current adjustments? Inadvertent changes may damage the load or battery.',
+      confirm_unlock_btn: 'Unlock',
+      param_current_val: 'Current value',
+      param_range: 'Range',
+      param_step: 'Step',
+      close: 'Close'
+    }
+  };
+
+  const PARAM_DESCRIPTIONS = {
+    uk: {
+      'lvp': 'LVP (Low Voltage Protection) — поріг мінімальної вхідної напруги. Якщо напруга живлення блоку падає нижче цього значення, вихід автоматично вимикається для захисту джерела живлення (наприклад, акумулятора від глибокого розряду).',
+      'ovp': 'OVP (Over Voltage Protection) — поріг захисту за максимальною вихідною напругою. При перевищенні вихід миттєво вимикається для захисту навантаження.',
+      'ocp': 'OCP (Over Current Protection) — апаратний захист за максимальним вихідним струмом. При перевищенні струму понад це значення вихід вимикається з сигналом аварії OCP.',
+      'opp': 'OPP (Over Power Protection) — обмеження максимальної вихідної потужності (Вт). Захищає силові ключі, дросель і плату БЖ від тривалого теплового перевантаження.',
+      'ohp h': 'OHP (години) (Over Hour Protection) — ліміт безперервної роботи в годинах. Вихід автоматично вимкнеться після заданого часу (0 — обмеження вимкнено).',
+      'ohp m': 'OHP (хвилини) — додаткові хвилини для ліміту часу роботи OHP.',
+      'oah': 'OAH (Over Ampere-Hour) — ліміт відданої ємності в А·год. Вихід знеструмлюється після передачі вказаної кількості А·год (0 — вимкнено). Корисно при дозованому заряді АКБ.',
+      'owh': 'OWH (Over Watt-Hour) — ліміт переданої енергії у Вт·год. Автоматично знеструмлює навантаження після віддачі заданої кількості Вт·год (0 — вимкнено).',
+      'otp': 'OTP (Over Temperature Protection) — тепловий захист силового блоку БЖ (°C). При перегріві радіатора вище цього значення вихід аварійно вимикається.',
+      'power-on output': 'Power-on output — автоматичне увімкнення виходу при подачі основного живлення на БЖ. У вимкненому стані вихід після подачі живлення завжди залишається безпечно знеструмленим.',
+      'clear protection': 'Clear protection — кнопка скидання активного захисту (тригери OVP, OCP, OPP тощо) в регістрі БЖ.',
+      'clear and on': 'Clear and on — одночасне скидання аварійного прапорця захисту та повторне ввімкнення виходу БЖ.',
+      'auto ovp': 'Auto OVP — автоматичне підняття порогу OVP на безпечну дельту вище поточної уставки напруги V_set для запобігання хибним спрацьовуванням.',
+      'ramp time': 'Ramp time — тривалість плавного старту в секундах. Вихідна напруга плавно зростає від 0 до уставки, згладжуючи пускові струми на ємнісному навантаженні.',
+      'soft start': 'Soft start — кнопка запуску виходу з плавним поступовим наростанням вихідної напруги.',
+      'cutoff': 'Cutoff — функція автоматичного завершення роботи, коли струм заряджання падає нижче порогу протягом заданого часу (ознака повного заряду АКБ).',
+      'cutoff current': 'Cutoff current — поріг струму відсічки (А), нижче якого фіксується завершення заряду акумулятора.',
+      'cutoff delay': 'Cutoff delay — затримка відсічки в хвилинах. Струм повинен утримуватися нижче порогу протягом цього часу перед вимкненням виходу.',
+      'memory slot': 'Memory slot — вибір номера комірки пам’яті (M0–M9) для запису або зчитування профілю налаштувань.',
+      'recall slot': 'Recall slot — завантаження збережених параметрів напруги та струму з вибраної комірки пам’яті.',
+      'save to slot': 'Save to slot — збереження поточних значень уставки напруги та струму у вибрану комірку пам’яті.',
+      'key lock': 'Key lock — апаратне блокування енкодера та кнопок на передній панелі блоку живлення від випадкового натискання.',
+      'buzzer': 'Buzzer — увімкнення/вимкнення звукового зумера при натисканні кнопок і спрацьовуванні захистів БЖ.',
+      'backlight': 'Backlight — яскравість підсвітки екрана блоку живлення (0–5).',
+      'sleep': 'Sleep — час бездіяльності в секундах, після якого екран БЖ приглушується (0 — екран активний постійно).',
+      'temp unit': 'Temp unit — вибір одиниць відображення температури на екрані БЖ (°C або °F).',
+      'reset energy': 'Reset energy — обнулення лічильників відданої ємності (Ah) та енергії (Wh) у пам’яті БЖ.',
+      't in offset': 'T in offset — калібрувальне температурне зміщення внутрішнього силового датчика БЖ.',
+      't ext offset': 'T ext offset — калібрувальне температурне зміщення зовнішнього виносного датчика БЖ.',
+      'restart': 'Restart — програмне перезавантаження мікроконтролера ESP32.',
+      'refresh': 'Refresh — примусове позачергове зчитування всіх Modbus-регістрів з БЖ для швидкої синхронізації.',
+      'uptime': 'Uptime — час безперервної роботи мікроконтролера ESP32 з моменту останнього старту.',
+      'wifi': 'Wi-Fi — рівень сигналу бездротової мережі Wi-Fi (dBm).',
+      'ip': 'IP-адреса — мережева адреса ESP32 в локальній мережі.',
+      'model': 'Модель БЖ — визначена модель підключеного блоку живлення серії XY.',
+      'fw': 'Прошивка БЖ — версія мікропрограми силового контролера XY6020L.',
+      'protection': 'Стан захисту — поточний статус апаратних захистів блоку живлення (Норма / Спрацював).',
+      'cv cc': 'Режим стабілізації — поточний активний режим роботи: CV (стабілізація напруги) або CC (стабілізація струму).',
+      'on time': 'Час роботи виходу — тривалість поточної активної сесії з увімкненим виходом.'
+    },
+    en: {
+      'lvp': 'LVP (Low Voltage Protection) — minimum input voltage threshold. If input drops below this value, output turns off to protect the source.',
+      'ovp': 'OVP (Over Voltage Protection) — maximum output voltage threshold. If exceeded, output is cut off immediately to protect the load.',
+      'ocp': 'OCP (Over Current Protection) — maximum output current threshold. If current exceeds this level, output trips with an OCP fault.',
+      'opp': 'OPP (Over Power Protection) — maximum output power limit (W). Protects power stages from overheating.',
+      'ohp h': 'OHP (hours) — maximum run time in hours. Output turns off after this duration (0 = disabled).',
+      'ohp m': 'OHP (minutes) — extra minutes for the OHP run timer.',
+      'oah': 'OAH (Over Ampere-Hour) — capacity limit in Ah. Turns off output once delivered (0 = disabled).',
+      'owh': 'OWH (Over Watt-Hour) — energy limit in Wh. Automatically turns off output after delivering this amount of Wh (0 = disabled).',
+      'otp': 'OTP (Over Temperature Protection) — PSU power stage overtemperature threshold (°C). Trips when exceeded.',
+      'power-on output': 'Power-on output — state of output immediately after PSU power-up. Off ensures safety after power cycle.',
+      'clear protection': 'Clear protection — resets active protection trip flags in the PSU.',
+      'clear and on': 'Clear and on — simultaneously clears active fault and enables the output.',
+      'auto ovp': 'Auto OVP — automatically adjusts OVP threshold slightly above V_set to avoid false trips.',
+      'ramp time': 'Ramp time — duration of soft start in seconds. Smoothly increases voltage to target.',
+      'soft start': 'Soft start — button to turn on output with gradual voltage ramp.',
+      'cutoff': 'Cutoff — automatically stops output when charge current drops below threshold for a set delay.',
+      'cutoff current': 'Cutoff current — current threshold (A) below which charge completion timer is triggered.',
+      'cutoff delay': 'Cutoff delay — delay in minutes before cutoff triggers after current drops below threshold.',
+      'memory slot': 'Memory slot — active memory preset slot (M0–M9).',
+      'recall slot': 'Recall slot — recall saved settings from the selected memory slot.',
+      'save to slot': 'Save to slot — save current setpoints into the selected memory slot.',
+      'key lock': 'Key lock — locks physical buttons and encoder on the PSU front panel.',
+      'buzzer': 'Buzzer — enables or disables audio beeper on button presses and alarms.',
+      'backlight': 'Backlight — PSU LCD backlight brightness level (0–5).',
+      'sleep': 'Sleep — screen auto-sleep timeout in seconds (0 = always on).',
+      'temp unit': 'Temp unit — temperature unit displayed on the PSU LCD (°C or °F).',
+      'reset energy': 'Reset energy — resets cumulative Ah and Wh counters in the PSU.',
+      't in offset': 'T in offset — calibration offset for the internal PSU temperature sensor.',
+      't ext offset': 'T ext offset — calibration offset for the external probe temperature sensor.',
+      'restart': 'Restart — reboots the ESP32 microcontroller.',
+      'refresh': 'Refresh — force poll all Modbus registers from the PSU.',
+      'uptime': 'Uptime — continuous operating time of the ESP32 since boot.',
+      'wifi': 'Wi-Fi — wireless signal strength level in dBm.',
+      'ip': 'IP address — network address of the ESP32.',
+      'model': 'PSU Model — identified model of the XY-series power supply.',
+      'fw': 'PSU Firmware — firmware version of the XY6020L controller.',
+      'protection': 'Protection state — current hardware protection status.',
+      'cv cc': 'Regulation mode — active state: CV (voltage) or CC (current).',
+      'on time': 'On time — duration of the current active output session.'
     }
   };
 
@@ -565,9 +672,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    padding: 8px 8px 10px;
+    padding: 4px 8px 6px;
     align-items: center;
-    flex: 1;
+    flex: 0 0 auto;
   }
   .gauges-expanded .gauge {
     display: flex;
@@ -578,35 +685,77 @@
   }
   .gauges-expanded .gauge .gbox {
     width: 100%;
-    max-width: none;
+    max-width: 200px;
+    max-height: 175px;
     margin: 0 auto;
     position: relative;
   }
   .gauges-expanded .gauge .gsvg {
     width: 100%;
     height: auto;
+    max-height: 175px;
     display: block;
   }
   .gauges-expanded .gtxt {
-    padding-top: 16%;
+    padding-top: 10%;
   }
   .gauges-expanded .gico, .gauges-expanded .gico svg {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
   .gauges-expanded .gauge .gnum {
-    font-size: clamp(34px, 4.6vw, 60px);
+    font-size: clamp(28px, 3.8vw, 48px);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
   .gauges-expanded .gunit {
-    font-size: clamp(16px, 1.6vw, 22px);
+    font-size: clamp(15px, 1.5vw, 20px);
   }
   .gauges-expanded .gauge .gset {
     margin-top: -4px;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #475569;
+    padding: 2px 8px;
+  }
+
+  /* Wide screen: lift the gauges block to the very top edge of the card */
+  @media (min-width: 821px) {
+    .head {
+      max-width: calc(46% - 10px);
+      margin-bottom: 0;
+    }
+    .page[data-page="home"].act .dash-col-right {
+      margin-top: -64px;
+    }
+  }
+  @container (min-width: 821px) {
+    .head {
+      max-width: calc(46% - 10px);
+      margin-bottom: 0;
+    }
+    .page[data-page="home"].act .dash-col-right {
+      margin-top: -64px;
+    }
+  }
+
+  /* PSU LCD Offline: dim all dashes, labels, units to grey */
+  .lcd-live-layer.offline text {
+    fill: #64748b !important;
+    fill-opacity: 0.65 !important;
+    filter: none !important;
+  }
+  .lcd-live-layer.offline text[fill-opacity="0.04"] {
+    fill: #334155 !important;
+    fill-opacity: 0.02 !important;
+  }
+  .lcd-live-layer.offline rect {
+    stroke: #475569 !important;
+    stroke-opacity: 0.3 !important;
+  }
+  .lcd-live-layer.offline line {
+    stroke: #334155 !important;
+    opacity: 0.35 !important;
   }
 
   /* Sub-row under Gauges: Power & Energy on Left, Round Power Button in Square Block on Right */
@@ -1420,24 +1569,164 @@
   .bigchart{width:100%;height:340px;display:block;touch-action:none}
   .cnote{font-size:12px;color:#64748b}
 
-  /* Settings page */
-  .spage{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
-  .sgrp{padding:12px 16px;border-radius:20px;display:flex;flex-direction:column}
-  .sgrp h3{margin:0 0 6px;font-size:14px;font-weight:800;color:#1e3a8a}
-  .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(180,205,235,.45);font-size:13px}
-  .srow:first-of-type{border-top:0}
-  .sname{color:#334155;font-weight:600;min-width:0}
-  .sctl{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
-  .sctl input[type=number],.sctl select{width:110px;padding:6px 8px;border-radius:10px;border:1px solid #cbdcef;background:#f5f9ff;font:inherit;font-size:13px;color:#0f172a}
-  .sctl small{color:#64748b;font-weight:600}
-  .sval{font-weight:800;color:#0f172a;text-align:right;max-width:170px;overflow-wrap:anywhere}
-  .sbtn{padding:6px 12px;border-radius:10px;background:linear-gradient(135deg,#0084ff,#005cd2);color:#fff;font-size:12.5px;font-weight:700}
-  .sbtn:disabled,.tgl:disabled{opacity:.45;cursor:not-allowed}
-  .tgl{width:44px;height:24px;border-radius:12px;background:#cbd5e1;position:relative;transition:.2s}
-  .tgl i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
-  .tgl.on{background:#0a7cff}
-  .tgl.on i{left:23px}
-  .sempty{margin:0;color:#64748b;font-size:13px}
+  /* Settings page scroll container */
+  .page[data-page="settings"] {
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 6px;
+  }
+  .page[data-page="settings"]::-webkit-scrollbar {
+    width: 6px;
+  }
+  .page[data-page="settings"]::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 6px;
+  }
+  .page[data-page="settings"]::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.4);
+    border-radius: 6px;
+  }
+  .page[data-page="settings"]::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.65);
+  }
+
+  .spage { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+  .sgrp { padding: 12px 16px; border-radius: 20px; display: flex; flex-direction: column; }
+  .sgrp h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #1e3a8a; }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(180, 205, 235, 0.45); font-size: 13px; }
+  .srow:first-of-type { border-top: 0; }
+  .sname { color: #334155; font-weight: 600; min-width: 0; flex: 1; }
+  .srow-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .sctl { display: inline-flex; align-items: center; gap: 6px; width: 140px; justify-content: flex-end; }
+  .sctl input[type=number], .sctl select {
+    width: 110px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border-radius: 10px;
+    border: 1px solid #cbdcef;
+    background: #f5f9ff;
+    font: inherit;
+    font-size: 13px;
+    color: #0f172a;
+    text-align: right;
+  }
+  .sctl select { text-align: left; }
+  .sctl small, .sctl .sunit { color: #64748b; font-weight: 700; font-size: 12px; min-width: 20px; }
+  .sctl .sbtn {
+    width: 110px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0084ff, #005cd2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .sctl .sbtn:disabled, .tgl:disabled { opacity: .45; cursor: not-allowed; }
+  .sctl .tgl {
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: #cbd5e1;
+    position: relative;
+    transition: .2s;
+    margin-right: 66px;
+  }
+  .sctl .tgl i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    transition: .2s;
+  }
+  .sctl .tgl.on { background: #0a7cff; }
+  .sctl .tgl.on i { left: 23px; }
+  .sval { font-weight: 800; color: #0f172a; text-align: right; width: 110px; overflow-wrap: anywhere; }
+
+  .sinfo-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #94a3b8;
+    background: rgba(255, 255, 255, 0.8);
+    color: #2563eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .sinfo-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.45);
+    transform: scale(1.08);
+  }
+  .sempty { margin: 0; color: #64748b; font-size: 13px; }
+
+  /* Modals: Param Info & Unlock Confirm */
+  .param-info-body { padding: 4px 0 12px; }
+  .param-info-code { margin-bottom: 10px; }
+  .badge-code {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-family: monospace;
+  }
+  .param-info-desc {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #1e293b;
+    margin: 0 0 16px;
+  }
+  .param-info-meta {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(180, 205, 235, 0.5);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .param-info-meta .prow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .param-info-meta .plbl { color: #64748b; font-weight: 600; }
+  .param-info-meta .pval { color: #0f172a; font-weight: 700; }
+  .param-info-meta .code-font { font-family: monospace; font-size: 12px; }
+
+  .confirm-card { max-width: 440px; }
+  .confirm-body { padding: 6px 0 14px; }
+  .confirm-msg { font-size: 15px; line-height: 1.55; color: #1e293b; margin: 0; }
+  .danger-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4) !important;
+  }
+
   @media (max-width: 600px){
     .bigchart{height:260px}
     .spage{grid-template-columns:1fr}
@@ -1463,6 +1752,7 @@
     const padY = 16;
     const availH = S.h - padY * 2;
     const rowH = availH / 3;
+    const isOnline = data.espOnline !== false;
 
     const rows = [
       { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
@@ -1472,7 +1762,7 @@
       const rowY = S.y + padY + rowH * n;
       const textY = (rowY + rowH * 0.76).toFixed(1);
       const badgeY = (rowY + rowH * 0.34).toFixed(1);
-      const val = psuFmt(item.k, data[item.k]);
+      const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
       return `
         <g class="psu-row-${item.k}">
           <!-- Row label badge -->
@@ -1533,7 +1823,7 @@
             </filter>
           </defs>
           <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
-          <g class="lcd-live-layer">
+          <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
             <!-- Screen Outer Bezel & Inset Shadow -->
             <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
             <rect x="${S.x + 2}" y="${S.y + 2}" width="${S.w - 4}" height="${S.h - 4}" rx="10" fill="url(#psu-lcd-bg)"/>
@@ -1550,10 +1840,15 @@
   /* Always shows measured values (Vout/Iout/Pout sensors); placeholders when unavailable */
   function updatePsu3D(root, s) {
     if (!root || !s) return;
+    const isOnline = s.espOnline !== false;
     for (const k of ['v', 'i', 'p']) {
       const el = root.getElementById ? root.getElementById(`psu-${k}`) : root.querySelector(`#psu-${k}`);
-      const txt = psuFmt(k, s[k]);
+      const txt = psuFmt(k, isOnline ? s[k] : NaN);
       if (el && el.textContent !== txt) el.textContent = txt;
+    }
+    const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
+    if (layer) {
+      layer.classList.toggle('offline', !isOnline);
     }
   }
 
@@ -1875,6 +2170,7 @@
     _bind() {
       const root = this.shadowRoot;
       root.addEventListener('click', e => {
+        if (e.target === this._r.modal) { this._closeModal(); return; }
         const el = e.target.closest('[data-action]');
         if (!el || el.disabled) return;
         this._action(el.dataset.action, el, e);
@@ -1902,20 +2198,28 @@
       }, true);
       root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
       root.addEventListener('pointerup', () => { this._drag = {}; });
-      root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._pm) this._closeModal(); });
+      root.addEventListener('keydown', e => { if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal(); });
     }
 
     /* ---- actions ---- */
     _action(a, el) {
-      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin'].includes(a)) return undefined; /* read-only: no service calls */
+      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock'].includes(a)) return undefined; /* read-only: no service calls */
       switch (a) {
         case 'toggle-power': return this._togglePower();
         case 'on': return this._turnOn();
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
-        case 'lock': return this._toggleLock();
-        case 'lock_v': return this._toggleLockV();
-        case 'lock_a': return this._toggleLockA();
+        case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
+        case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
+        case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
+        case 'confirm-unlock': {
+          const target = el.dataset.target;
+          if (target === 'v') this._toggleLockV(false);
+          else if (target === 'a') this._toggleLockA(false);
+          else this._toggleLock(false);
+          return this._closeModal();
+        }
+        case 'param-info': return this._showParamInfo(el.dataset.code, el.dataset.eid);
         case 'vminus': return this._step('voltage_set', 'v', -1);
         case 'vplus': return this._step('voltage_set', 'v', 1);
         case 'iminus': return this._step('current_set', 'i', -1);
@@ -2140,21 +2444,22 @@
       updatePsu3D(this.shadowRoot, {
         v: s.v,  // Measured live voltage on PSU terminals
         i: s.i,  // Measured live current on PSU terminals
-        p: s.p   // Measured live power on PSU terminals
+        p: s.p,  // Measured live power on PSU terminals
+        espOnline: s.espOnline
       });
 
       /* Live temperatures under PSU */
       const tempPsu = this._n('temperature');
-      const tempEsp = this._n('temp_esp');
+      const tempEsp = s.espOnline ? this._n('temp_esp') : NaN;
       if (r.psuTempVal) {
         this._txt(r.psuTempVal, Number.isFinite(tempPsu) ? tempPsu.toFixed(1) : '—');
         r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempPsu) && tempPsu >= 55);
         r.psuTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempPsu) && tempPsu >= 65);
       }
       if (r.espTempVal) {
-        this._txt(r.espTempVal, Number.isFinite(tempEsp) ? tempEsp.toFixed(1) : '—');
-        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', Number.isFinite(tempEsp) && tempEsp >= 65);
-        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', Number.isFinite(tempEsp) && tempEsp >= 75);
+        this._txt(r.espTempVal, s.espOnline && Number.isFinite(tempEsp) ? tempEsp.toFixed(1) : '—');
+        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('warn', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 65);
+        r.espTempVal.closest('.temp-mini-cell')?.classList.toggle('hot', s.espOnline && Number.isFinite(tempEsp) && tempEsp >= 75);
       }
       this._txt(r.gvNum, this._f(s.v, 2)); this._txt(r.gaNum, this._f(s.i, 2));
       this._txt(r.gvSet, `${t('set')}: ${this._f(s.vs, 2)} ${t('v')}`);
@@ -2515,10 +2820,12 @@
     _domRank(id) { return { number: 0, select: 1, switch: 2, button: 3, sensor: 4, binary_sensor: 5 }[id.split('.')[0]] ?? 6; }
     _setRow(id) {
       const st = this._hass.states[id], dom = id.split('.')[0], a = st.attributes || {}, name = esc(this._entName(id));
+      const fn = String(a.friendly_name || '').toLowerCase();
+      const code = this._code(fn) || id.split('.')[1] || '';
       let ctl;
       if (dom === 'number' || dom === 'input_number') {
         ctl = `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
-          (a.unit_of_measurement ? `<small>${esc(a.unit_of_measurement)}</small>` : '');
+          (a.unit_of_measurement ? `<small class="sunit">${esc(a.unit_of_measurement)}</small>` : '');
       } else if (dom === 'select') {
         ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
       } else if (dom === 'switch') {
@@ -2528,7 +2835,79 @@
       } else {
         ctl = `<b class="sval" data-eid="${id}">—</b>`;
       }
-      return `<div class="srow"><span class="sname">${name}</span><span class="sctl">${ctl}</span></div>`;
+      const infoBtn = `<button class="sinfo-btn" data-action="param-info" data-code="${esc(code)}" data-eid="${id}" aria-label="Info">i</button>`;
+      return `<div class="srow"><span class="sname">${name}</span><div class="srow-right"><span class="sctl">${ctl}</span>${infoBtn}</div></div>`;
+    }
+
+    _paramDesc(code, id) {
+      const c = String(code || '').toLowerCase();
+      const lang = this._lang || 'uk';
+      const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[lang] || PARAM_DESCRIPTIONS.uk)) || {};
+      if (dict[c]) return dict[c];
+      for (const [k, v] of Object.entries(dict)) {
+        if (c && (c.includes(k) || k.includes(c))) return v;
+      }
+      const a = this._hass?.states?.[id]?.attributes || {};
+      return a.description || this._entName(id);
+    }
+
+    _showParamInfo(code, id) {
+      if (!this._r.modal) return;
+      const st = this._hass?.states?.[id];
+      const name = this._entName(id);
+      const desc = this._paramDesc(code, id);
+      const u = st?.attributes?.unit_of_measurement;
+      const bad = !st || BAD_STATES.includes(String(st.state).toLowerCase());
+      const val = bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`;
+      const a = st?.attributes || {};
+      const range = (a.min !== undefined && a.max !== undefined) ? `${a.min} … ${a.max}${u ? ` ${u}` : ''}` : '';
+      const step = a.step !== undefined ? `${a.step}` : '';
+
+      this._r.modal.innerHTML = `<div class="mcard" role="document">
+        <div class="mhead">
+          <h3>ℹ️ ${esc(name)}</h3>
+          <button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button>
+        </div>
+        <div class="param-info-body">
+          ${code ? `<div class="param-info-code"><span class="badge-code">${esc(code.toUpperCase())}</span></div>` : ''}
+          <p class="param-info-desc">${esc(desc)}</p>
+          <div class="param-info-meta">
+            <div class="prow"><span class="plbl">${esc(this._t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
+            ${range ? `<div class="prow"><span class="plbl">${esc(this._t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
+            ${step ? `<div class="prow"><span class="plbl">${esc(this._t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
+            ${id ? `<div class="prow"><span class="plbl">Entity:</span><span class="pval code-font">${esc(id)}</span></div>` : ''}
+          </div>
+        </div>
+        <div class="mfoot" style="justify-content:flex-end;">
+          <button class="primary" data-action="modal-close">${esc(this._t('close'))}</button>
+        </div>
+      </div>`;
+      this._r.modal.classList.add('show');
+    }
+
+    _showUnlockConfirm(target) {
+      if (!this._r.modal) return;
+      const isV = target === 'v';
+      const isA = target === 'a';
+      const title = isV ? this._t('confirm_unlock_v_title') : isA ? this._t('confirm_unlock_a_title') : this._t('confirm_unlock_title');
+      const msg = isV ? this._t('confirm_unlock_v_msg') : isA ? this._t('confirm_unlock_a_msg') : this._t('confirm_unlock_msg');
+      const btn = this._t('confirm_unlock_btn');
+      const cancel = this._t('cancel');
+
+      this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
+        <div class="mhead">
+          <h3>⚠️ ${esc(title)}</h3>
+          <button class="x" data-action="modal-close" aria-label="${esc(cancel)}">✕</button>
+        </div>
+        <div class="confirm-body">
+          <p class="confirm-msg">${esc(msg)}</p>
+        </div>
+        <div class="mfoot" style="justify-content:flex-end; gap:10px;">
+          <button data-action="modal-close">${esc(cancel)}</button>
+          <button class="primary danger-btn" data-action="confirm-unlock" data-target="${target}">${esc(btn)}</button>
+        </div>
+      </div>`;
+      this._r.modal.classList.add('show');
     }
     _setChange(el) {
       if (this._ro) { this._setSig = ''; this._updateSettings(); return undefined; }

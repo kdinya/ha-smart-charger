@@ -15,6 +15,7 @@ function renderPsu3D(data = {}) {
   const padY = 16;
   const availH = S.h - padY * 2;
   const rowH = availH / 3;
+  const isOnline = data.espOnline !== false;
 
   const rows = [
     { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
@@ -24,7 +25,7 @@ function renderPsu3D(data = {}) {
     const rowY = S.y + padY + rowH * n;
     const textY = (rowY + rowH * 0.76).toFixed(1);
     const badgeY = (rowY + rowH * 0.34).toFixed(1);
-    const val = psuFmt(item.k, data[item.k]);
+    const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
     return `
       <g class="psu-row-${item.k}">
         <!-- Row label badge -->
@@ -85,7 +86,7 @@ function renderPsu3D(data = {}) {
           </filter>
         </defs>
         <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
-        <g class="lcd-live-layer">
+        <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
           <!-- Screen Outer Bezel & Inset Shadow -->
           <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
           <rect x="${S.x + 2}" y="${S.y + 2}" width="${S.w - 4}" height="${S.h - 4}" rx="10" fill="url(#psu-lcd-bg)"/>
@@ -102,9 +103,14 @@ function renderPsu3D(data = {}) {
 /* Always shows measured values (Vout/Iout/Pout sensors); placeholders when unavailable */
 function updatePsu3D(root, s) {
   if (!root || !s) return;
+  const isOnline = s.espOnline !== false;
   for (const k of ['v', 'i', 'p']) {
     const el = root.getElementById ? root.getElementById(`psu-${k}`) : root.querySelector(`#psu-${k}`);
-    const txt = psuFmt(k, s[k]);
+    const txt = psuFmt(k, isOnline ? s[k] : NaN);
     if (el && el.textContent !== txt) el.textContent = txt;
+  }
+  const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
+  if (layer) {
+    layer.classList.toggle('offline', !isOnline);
   }
 }
