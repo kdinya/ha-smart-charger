@@ -256,7 +256,7 @@ class HaSmartChargerCard extends HTMLElement {
       ['gear', 'nav_settings', 'settings']
     ];
     const navHtml = nav.map(([ic, lb, go]) =>
-      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span>${esc(t(lb))}</button>`).join('');
+      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl">${esc(t(lb))}</span></button>`).join('');
     const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
       `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
     const name = this._cfg.name || 'XY6020L';
@@ -275,15 +275,19 @@ class HaSmartChargerCard extends HTMLElement {
           <div class="title">
             <div class="title-top">
               <h1>${esc(name)}</h1>
-              <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
-              <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
             </div>
             <p>${esc(t('sub'))}</p>
           </div>
-          <span class="head-temp-row">
-            <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
-            <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
-          </span>
+          <div class="head-right">
+            <div class="head-net-badges">
+              <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
+              <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
+            </div>
+            <div class="head-temp-row">
+              <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+              <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+            </div>
+          </div>
         </header>
 
         <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
@@ -518,6 +522,14 @@ class HaSmartChargerCard extends HTMLElement {
     root.addEventListener('keydown', e => {
       if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal();
       if ((e.key === 'Enter' || e.key === ' ') && e.target === this._r.alertHead) { e.preventDefault(); this._setAlertOpen(!this._alertOpen); }
+    });
+    root.addEventListener('focusin', e => {
+      const t = e.target;
+      if (t && t.matches && t.matches('.mcard input, .mcard select, .mcard textarea')) {
+        setTimeout(() => {
+          t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
     });
   }
 
@@ -1245,12 +1257,27 @@ class HaSmartChargerCard extends HTMLElement {
     }
     const active = this.shadowRoot.activeElement;
     body.querySelectorAll('[data-eid]').forEach(el => {
-      const st = this._hass.states[el.dataset.eid]; if (!st || el === active) return;
+      const st = this._hass.states[el.dataset.eid]; if (!st) return;
       const bad = BAD_STATES.includes(String(st.state).toLowerCase());
-      if (el.matches('input[type="number"]')) { if (this._setPend?.[el.dataset.eid]) return; if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
-      else if (el.matches('select')) { if (!bad && el.value !== st.state) el.value = st.state; el.disabled = bad; }
-      else if (el.classList.contains('tgl')) { el.classList.toggle('on', st.state === 'on'); el.disabled = bad; el.setAttribute('aria-pressed', String(st.state === 'on')); }
-      else if (el.classList.contains('sbtn')) el.disabled = String(st.state).toLowerCase() === 'unavailable'; /* buttons are 'unknown' until pressed */
+      if (el.matches('input[type="number"]')) {
+        if (el === active) return; // Do not overwrite while typing
+        if (this._setPend?.[el.dataset.eid]) return;
+        if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state));
+        el.disabled = bad;
+      }
+      else if (el.matches('select')) {
+        if (el === active) return;
+        if (!bad && el.value !== st.state) el.value = st.state;
+        el.disabled = bad;
+      }
+      else if (el.classList.contains('tgl')) {
+        el.classList.toggle('on', st.state === 'on');
+        el.disabled = bad;
+        el.setAttribute('aria-pressed', String(st.state === 'on'));
+      }
+      else if (el.classList.contains('sbtn')) {
+        el.disabled = String(st.state).toLowerCase() === 'unavailable';
+      }
       else if (el.classList.contains('sval')) {
         const u = st.attributes?.unit_of_measurement;
         this._txt(el, bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`);
@@ -1393,12 +1420,29 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _setToggle(id) {
     const st = this._hass?.states?.[id]; if (!st) return;
-    this._call('switch', st.state === 'on' ? 'turn_off' : 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+    const btn = this.shadowRoot.querySelector(`button.tgl[data-eid="${id}"]`);
+    const nextOn = st.state !== 'on';
+    if (btn) {
+      btn.classList.toggle('on', nextOn);
+      btn.setAttribute('aria-pressed', String(nextOn));
+    }
+    this._call('switch', nextOn ? 'turn_on' : 'turn_off', { entity_id: id }).catch(() => {
+      if (btn) {
+        btn.classList.toggle('on', !nextOn);
+        btn.setAttribute('aria-pressed', String(!nextOn));
+      }
+      this._toast(this._t('toast_err'));
+    });
   }
   _setPress(id) {
     const name = this._entName(id), code = this._code(this._hass?.states?.[id]?.attributes?.friendly_name);
-    if (code !== 'refresh' && !window.confirm(this._t('set_confirm', { x: name }))) return;
-    this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+    if (code === 'refresh') {
+      this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+      return;
+    }
+    this._confirmAsk(this._t('set_confirm', { x: name }), this._t('set_press'), () => {
+      this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+    }, false);
   }
   _drawStats() {
     const el = this._r.stats; if (!el) return;
@@ -1510,20 +1554,38 @@ class HaSmartChargerCard extends HTMLElement {
       this._profSig = ''; this._renderProfiles();
     });
   }
-  /* loads an already written program from the module memory, nothing is overwritten */
+  /* loads an already written program from the module memory */
   async _loadProfile(id) {
     const pr = this._profiles().find(x => x.id === id), s = this._state();
-    if (!pr || !this._memOk() || !this._avail('mem_recall')) return;
+    if (!pr || !this._memOk()) return;
     if (!s.online) return this._toast(this._t('pm_c_link'));
     if (s.on) return this._toast(this._t('pf_load_off'));
     try {
       await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: pr.slot });
-      await sleep(400);
-      await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
+      await sleep(350);
+      if (pr.slot !== 'M0' && this._avail('mem_recall')) {
+        await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
+      } else {
+        this._pm = { ...pr, ov: { ...(pr.ov || {}) } };
+        const p = this._calc();
+        if (p) {
+          if (this._ok('voltage_set')) await this._setNumber('voltage_set', p.v);
+          if (this._ok('current_set')) await this._setNumber('current_set', p.i);
+          if (this._ok('ovp')) await this._setNumber('ovp', p.ovp);
+          if (this._ok('ocp')) await this._setNumber('ocp', p.ocp);
+          if (this._ok('otp')) await this._setNumber('otp', p.otp);
+          if (this._ok('oah')) await this._setNumber('oah', p.oah);
+          if (this._ok('ohp_h')) await this._setNumber('ohp_h', p.ohpH);
+          if (this._ok('ohp_m')) await this._setNumber('ohp_m', p.ohpM);
+          if (this._ok('cutoff_current')) await this._setNumber('cutoff_current', p.cutI);
+          if (this._ok('cutoff_delay')) await this._setNumber('cutoff_delay', p.cutS);
+        }
+        if (this._avail('refresh')) await this._call('button', 'press', { entity_id: this._ent('refresh') });
+      }
       this._profile = { label: pr.name, started: null }; this._save('profile', this._profile);
       this._log(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
       this._toggleLock(true);
-      this._toast(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
+      this._toast(this._t('pf_load_device', { x: pr.slot }));
     } catch (_) { this._toast(this._t('failed')); }
     return undefined;
   }
@@ -1605,7 +1667,13 @@ class HaSmartChargerCard extends HTMLElement {
     m.classList.add('show');
     this._fitModal();
     if (!this._fitBound) {
-      this._fitBound = () => this._fitModal();
+      this._fitBound = () => {
+        this._fitModal();
+        const act = this.shadowRoot?.activeElement;
+        if (act && act.matches && act.matches('.mcard input, .mcard select')) {
+          act.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
       window.addEventListener('resize', this._fitBound);
       window.addEventListener('scroll', this._fitBound, true);
       window.visualViewport?.addEventListener('resize', this._fitBound);
@@ -1615,10 +1683,18 @@ class HaSmartChargerCard extends HTMLElement {
     const m = this._r.modal; if (!m || !m.classList.contains('show')) return;
     m.style.top = m.style.left = m.style.width = m.style.height = ''; m.style.inset = '';
     const r = m.getBoundingClientRect(), vv = window.visualViewport;
-    const vw = vv?.width || window.innerWidth, vh = vv?.height || window.innerHeight;
-    if (Math.abs(r.left) > 1 || Math.abs(r.top) > 1 || Math.abs(r.width - vw) > 1 || Math.abs(r.height - vh) > 1) {
-      m.style.inset = 'auto'; m.style.left = `${-r.left}px`; m.style.top = `${-r.top}px`;
-      m.style.width = `${vw}px`; m.style.height = `${vh}px`;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const top = vv ? vv.offsetTop : 0;
+    const left = vv ? vv.offsetLeft : 0;
+    m.style.position = 'fixed';
+    m.style.top = `${top}px`;
+    m.style.left = `${left}px`;
+    m.style.width = `${vw}px`;
+    m.style.height = `${vh}px`;
+    const card = m.querySelector('.mcard');
+    if (card) {
+      card.style.maxHeight = `${Math.floor(vh - 12)}px`;
     }
   }
   _closeModal() {
@@ -1653,9 +1729,9 @@ class HaSmartChargerCard extends HTMLElement {
     if (!id) return reset();
     if (id === '__new') { reset(); return this._openProfile({}); }
     const pr = this._profiles().find(x => x.id === id); if (!pr) return reset();
-    const s = this._state(), canLoad = pr.written && this._memOk() && this._avail('mem_recall');
+    const s = this._state(), canLoad = pr.written && this._memOk();
     reset();
-    if (!canLoad) return this._openProfile(pr); /* not in module memory yet: the editor asks for confirmation before writing */
+    if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
     if (s.on) return this._toast(this._t('pf_load_off'));
     return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
   }
@@ -1696,9 +1772,57 @@ class HaSmartChargerCard extends HTMLElement {
     this._profSig = ''; this._renderProfiles();
   }
   _slotWritten(slot) { return this._profiles().some(x => x.slot === slot && x.written); }
-  _pmSave() {
-    if (!this._pm || this._pm.busy) return;
-    if (this._pmStore()) { this._toast(this._t('pf_saved')); this._closeModal(); }
+  async _pmSave() {
+    const pm = this._pm; if (!pm || pm.busy) return;
+    const p = this._calc();
+    const s = this._state();
+    const rec = this._pmStore(); if (!rec) return;
+
+    if (pm.writeSlot && this._memOk() && s.espOnline) {
+      if (s.on) {
+        this._toast(this._t('pf_save_off_first'));
+        return;
+      }
+      pm.busy = true;
+      if (this._r.pmSave) this._r.pmSave.disabled = true;
+      if (this._r.pmStatus) {
+        this._r.pmStatus.className = 'mstatus';
+        this._txt(this._r.pmStatus, this._t('applying'));
+      }
+      const plan = [];
+      const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+      const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
+      if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);
+      add('voltage_set', p.v); add('ovp', p.ovp);
+      if (!(oldOcp >= p.ocp)) add('ocp', p.ocp);
+      add('current_set', p.i); add('ocp', p.ocp);
+      add('otp', p.otp); add('oah', p.oah); add('ohp_h', p.ohpH); add('ohp_m', p.ohpM);
+      add('cutoff_current', p.cutI); add('cutoff_delay', p.cutS);
+
+      try {
+        for (const [key, value] of plan) { await this._setNumber(key, value); await sleep(150); }
+        const cut = this._ent('cutoff_enable');
+        if (cut && this._ok('cutoff_enable')) await this._call('switch', 'turn_on', { entity_id: cut });
+
+        await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: rec.slot });
+        await sleep(350);
+        await this._call('button', 'press', { entity_id: this._ent('mem_save') });
+        await sleep(400);
+
+        this._markWritten(rec.id);
+        this._log(this._t('ev_slot_saved', { x: rec.slot }));
+        this._toast(this._t('pf_saved_mem', { x: rec.slot }));
+        this._closeModal();
+      } catch (_) {
+        this._toast(this._t('failed'));
+        pm.busy = false;
+        if (this._r.pmSave) this._r.pmSave.disabled = false;
+        this._pmRefresh();
+      }
+    } else {
+      this._toast(this._t('pf_saved'));
+      this._closeModal();
+    }
   }
   _calc() {
     const pm = this._pm, def = this._chemDef(pm.chem);

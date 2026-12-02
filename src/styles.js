@@ -12,14 +12,14 @@ svg{display:inline-block;vertical-align:middle}
 .shell{display:flex;flex-direction:row;align-items:stretch;width:100%;min-height:100%}
 
 /* ---- Sidebar ---- */
-.side{width:72px;background:linear-gradient(180deg,#101726 0%,#0d131f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0;flex-shrink:0}
-.nav{display:flex;flex-direction:column;gap:14px;width:100%;align-items:center}
-.nav button{width:46px;height:46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#64748b;background:transparent;border:0;cursor:pointer;transition:.2s;font-size:10px;font-weight:600;padding:2px}
+.side{width:76px;background:linear-gradient(180deg,#101726 0%,#0d131f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;flex-shrink:0}
+.nav{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;padding:0 8px;box-sizing:border-box}
+.nav button{width:100%;height:54px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8da2c0;background:transparent;border:0;cursor:pointer;transition:all .2s cubic-bezier(0.16,1,0.3,1);padding:4px 2px;box-sizing:border-box}
 .nav button .ni{display:flex;align-items:center;justify-content:center}
-.nav button .ni svg{width:22px;height:22px}
-.nav button:hover{color:#cbd5e1;background:rgba(255,255,255,.05)}
-.nav button.active{background:linear-gradient(135deg,#0084ff,#0050c8);color:#fff;box-shadow:0 0 16px rgba(0,132,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
-.nav button span:not(.ni){display:none}
+.nav button .ni svg{width:20px;height:20px}
+.nav button .nl{font-size:9.5px;font-weight:700;line-height:1.1;text-align:center;white-space:nowrap;letter-spacing:-.01em;display:block}
+.nav button:hover{color:#ffffff;background:rgba(255,255,255,.08)}
+.nav button.active{background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);color:#fff;box-shadow:0 4px 14px rgba(0,132,255,.4),inset 0 1px 0 rgba(255,255,255,.4)}
 
 .sfoot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#64748b;text-align:center}
 .sfoot .bolt{width:36px;height:36px;border-radius:12px;background:rgba(0,132,255,.15);display:flex;align-items:center;justify-content:center;color:#0084ff;box-shadow:0 0 14px rgba(0,132,255,.35)}
@@ -528,7 +528,11 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   max-width: 520px;
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
-  overflow-y: auto;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 65px;
+  scroll-padding-bottom: 75px;
+  overscroll-behavior: contain;
   background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 28px;
@@ -538,6 +542,33 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   position: relative;
   box-sizing: border-box;
   margin: auto;
+}
+
+/* Universal glossy dropdown selects matching card glassmorphism style */
+select, .fields select, .sctl select, .quick select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23007aff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  background-size: 12px 12px;
+  border: 1.5px solid #cbdcef;
+  border-radius: 12px;
+  padding: 6px 30px 6px 12px;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(50, 70, 110, 0.04);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+select:focus, .fields select:focus, .sctl select:focus {
+  border-color: #007aff;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+}
+select:disabled, .fields select:disabled, .sctl select:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .toast {
   position: fixed;
@@ -773,35 +804,51 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .side {
     width: 100%;
     flex-direction: row;
-    padding: 8px 14px;
+    padding: 8px 10px;
     background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
-    border-radius: 32px 32px 0 0;
+    border-radius: 28px 28px 0 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    justify-content: space-between;
+    justify-content: stretch;
     align-items: center;
+    box-sizing: border-box;
   }
   .nav {
-    flex-direction: row;
-    width: auto;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    gap: 6px;
     align-items: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    padding: 0;
+    overflow: visible;
   }
   .nav::-webkit-scrollbar {
     display: none;
   }
   .nav button {
-    width: 42px;
+    width: 100%;
     height: 42px;
-    border-radius: 12px;
-    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    box-sizing: border-box;
   }
   .nav button .ni svg {
-    width: 20px;
-    height: 20px;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .nav button .nl {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
   }
   .sfoot {
     flex-direction: row;
@@ -959,35 +1006,51 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .side {
     width: 100%;
     flex-direction: row;
-    padding: 8px 14px;
+    padding: 8px 10px;
     background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
-    border-radius: 32px 32px 0 0;
+    border-radius: 28px 28px 0 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    justify-content: space-between;
+    justify-content: stretch;
     align-items: center;
+    box-sizing: border-box;
   }
   .nav {
-    flex-direction: row;
-    width: auto;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    gap: 6px;
     align-items: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    padding: 0;
+    overflow: visible;
   }
   .nav::-webkit-scrollbar {
     display: none;
   }
   .nav button {
-    width: 42px;
+    width: 100%;
     height: 42px;
-    border-radius: 12px;
-    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    box-sizing: border-box;
   }
   .nav button .ni svg {
-    width: 20px;
-    height: 20px;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .nav button .nl {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
   }
   .sfoot {
     flex-direction: row;
@@ -1140,20 +1203,25 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 
 @media (max-width: 480px) {
   .side {
-    padding: 6px 10px;
-    justify-content: center;
+    padding: 6px 8px;
   }
   .sfoot {
     display: none;
   }
   .nav {
-    width: 100%;
-    justify-content: space-around;
     gap: 4px;
   }
   .nav button {
-    width: 38px;
     height: 38px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .nav button .ni svg {
+    width: 15px;
+    height: 15px;
+  }
+  .nav button .nl {
+    font-size: 11px;
   }
   .head .title {
     max-width: calc(100% - 110px);
@@ -1702,7 +1770,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
 }
 
-/* Header layout & temperature chips: stacked vertically on wide screen, right-aligned with V/A controls */
+/* Header layout & temperature chips: right-aligned with network badge above temperatures */
 .head {
   display: flex;
   align-items: center;
@@ -1736,13 +1804,26 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   color: #64748b;
   margin: 0;
 }
-.head-temp-row {
+.head-right {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   align-items: flex-end;
   margin-left: auto;
   flex-shrink: 0;
+}
+.head-net-badges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.head-temp-row {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
 }
 .head-temp-row .temp-mini-cell {
   display: inline-flex;
@@ -1772,13 +1853,50 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   font-size: 10px;
   color: #64748b;
 }
-@media (max-width:600px){
-  .head .title-top h1{font-size:clamp(17px,5vw,22px);gap:5px}
-  .head-temp-row{gap:3px}
-  .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
-  .head-temp-row .temp-label{font-size:9px}
-  .head-temp-row .temp-val{font-size:11px}
-  .head-temp-row .temp-unit{font-size:9px}
+@media (min-width: 601px) {
+  .head-right {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .head {
+    align-items: flex-start;
+  }
+  .head-right {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .head-net-badges {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+  }
+  .head-temp-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+  }
+  .head .title-top h1 {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+  .head-temp-row .temp-mini-cell {
+    padding: 2px 5px;
+    gap: 3px;
+  }
+  .head-temp-row .temp-label {
+    font-size: 9px;
+  }
+  .head-temp-row .temp-val {
+    font-size: 11px;
+  }
+  .head-temp-row .temp-unit {
+    font-size: 9px;
+  }
 }
 
 /* The alert is completely opaque, single line header, expands on click over lower blocks */

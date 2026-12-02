@@ -29,11 +29,6 @@ function renderPsu3D(data = {}) {
     const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
     return `
       <g class="psu-row-${item.k}">
-        ${item.mode ? `<!-- Regulation mode: shown only while the PSU regulates this quantity -->
-        <text class="psu-mode" id="psu-mode-${item.mode}" x="${S.x + 30}" y="${textY}" font-size="50" font-weight="900" fill="${item.color}"
-          filter="url(#psu-glow-${item.k})" letter-spacing="1" visibility="${data.mode === item.mode ? 'visible' : 'hidden'}"
-          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.mode.toUpperCase()}</text>` : ''}
-
         <!-- Digital 7-seg faint background ghost -->
         <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
           font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>

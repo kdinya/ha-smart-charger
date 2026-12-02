@@ -99,7 +99,7 @@
       pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
       pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
       pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
-      pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено',
+      pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_load_device: 'Завантажено з пам’яті {x} модуля',
       pf_write_slot: 'Після запису зберегти налаштування в програму {x} модуля',
       pf_no_mem: 'Сутності пам’яті модуля не знайдено — профіль збережеться лише в картці.',
       pf_new_title: 'Новий профіль', pf_edit_title: 'Профіль заряджання', ev_slot_saved: 'Налаштування записано в програму {x}',
@@ -202,7 +202,7 @@
       pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
       pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
       pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
-      pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved',
+      pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_load_device: 'Loaded from module memory {x}',
       pf_write_slot: 'After writing, store the settings in module program {x}',
       pf_no_mem: 'Module memory entities not found — the profile is stored in the card only.',
       pf_new_title: 'New profile', pf_edit_title: 'Charging profile', ev_slot_saved: 'Settings stored in program {x}',
@@ -471,14 +471,14 @@
   .shell{display:flex;flex-direction:row;align-items:stretch;width:100%;min-height:100%}
 
   /* ---- Sidebar ---- */
-  .side{width:72px;background:linear-gradient(180deg,#101726 0%,#0d131f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0;flex-shrink:0}
-  .nav{display:flex;flex-direction:column;gap:14px;width:100%;align-items:center}
-  .nav button{width:46px;height:46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#64748b;background:transparent;border:0;cursor:pointer;transition:.2s;font-size:10px;font-weight:600;padding:2px}
+  .side{width:76px;background:linear-gradient(180deg,#101726 0%,#0d131f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;flex-shrink:0}
+  .nav{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;padding:0 8px;box-sizing:border-box}
+  .nav button{width:100%;height:54px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8da2c0;background:transparent;border:0;cursor:pointer;transition:all .2s cubic-bezier(0.16,1,0.3,1);padding:4px 2px;box-sizing:border-box}
   .nav button .ni{display:flex;align-items:center;justify-content:center}
-  .nav button .ni svg{width:22px;height:22px}
-  .nav button:hover{color:#cbd5e1;background:rgba(255,255,255,.05)}
-  .nav button.active{background:linear-gradient(135deg,#0084ff,#0050c8);color:#fff;box-shadow:0 0 16px rgba(0,132,255,.55),inset 0 1px 0 rgba(255,255,255,.4)}
-  .nav button span:not(.ni){display:none}
+  .nav button .ni svg{width:20px;height:20px}
+  .nav button .nl{font-size:9.5px;font-weight:700;line-height:1.1;text-align:center;white-space:nowrap;letter-spacing:-.01em;display:block}
+  .nav button:hover{color:#ffffff;background:rgba(255,255,255,.08)}
+  .nav button.active{background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);color:#fff;box-shadow:0 4px 14px rgba(0,132,255,.4),inset 0 1px 0 rgba(255,255,255,.4)}
 
   .sfoot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#64748b;text-align:center}
   .sfoot .bolt{width:36px;height:36px;border-radius:12px;background:rgba(0,132,255,.15);display:flex;align-items:center;justify-content:center;color:#0084ff;box-shadow:0 0 14px rgba(0,132,255,.35)}
@@ -987,7 +987,11 @@
     max-width: 520px;
     max-height: calc(100vh - 32px);
     max-height: calc(100dvh - 32px);
-    overflow-y: auto;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-top: 65px;
+    scroll-padding-bottom: 75px;
+    overscroll-behavior: contain;
     background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
     border: 1px solid rgba(255, 255, 255, 0.95);
     border-radius: 28px;
@@ -997,6 +1001,33 @@
     position: relative;
     box-sizing: border-box;
     margin: auto;
+  }
+
+  /* Universal glossy dropdown selects matching card glassmorphism style */
+  select, .fields select, .sctl select, .quick select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23007aff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+    background-size: 12px 12px;
+    border: 1.5px solid #cbdcef;
+    border-radius: 12px;
+    padding: 6px 30px 6px 12px;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(50, 70, 110, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select:focus, .fields select:focus, .sctl select:focus {
+    border-color: #007aff;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+  }
+  select:disabled, .fields select:disabled, .sctl select:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
   .toast {
     position: fixed;
@@ -1232,35 +1263,51 @@
     .side {
       width: 100%;
       flex-direction: row;
-      padding: 8px 14px;
+      padding: 8px 10px;
       background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
-      border-radius: 32px 32px 0 0;
+      border-radius: 28px 28px 0 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-      justify-content: space-between;
+      justify-content: stretch;
       align-items: center;
+      box-sizing: border-box;
     }
     .nav {
-      flex-direction: row;
-      width: auto;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+      gap: 6px;
       align-items: center;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      padding: 0;
+      overflow: visible;
     }
     .nav::-webkit-scrollbar {
       display: none;
     }
     .nav button {
-      width: 42px;
+      width: 100%;
       height: 42px;
-      border-radius: 12px;
-      flex-shrink: 0;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 8px;
+      box-sizing: border-box;
     }
     .nav button .ni svg {
-      width: 20px;
-      height: 20px;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+    .nav button .nl {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
     }
     .sfoot {
       flex-direction: row;
@@ -1418,35 +1465,51 @@
     .side {
       width: 100%;
       flex-direction: row;
-      padding: 8px 14px;
+      padding: 8px 10px;
       background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
-      border-radius: 32px 32px 0 0;
+      border-radius: 28px 28px 0 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-      justify-content: space-between;
+      justify-content: stretch;
       align-items: center;
+      box-sizing: border-box;
     }
     .nav {
-      flex-direction: row;
-      width: auto;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+      gap: 6px;
       align-items: center;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      padding: 0;
+      overflow: visible;
     }
     .nav::-webkit-scrollbar {
       display: none;
     }
     .nav button {
-      width: 42px;
+      width: 100%;
       height: 42px;
-      border-radius: 12px;
-      flex-shrink: 0;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 8px;
+      box-sizing: border-box;
     }
     .nav button .ni svg {
-      width: 20px;
-      height: 20px;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+    .nav button .nl {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
     }
     .sfoot {
       flex-direction: row;
@@ -1599,20 +1662,25 @@
 
   @media (max-width: 480px) {
     .side {
-      padding: 6px 10px;
-      justify-content: center;
+      padding: 6px 8px;
     }
     .sfoot {
       display: none;
     }
     .nav {
-      width: 100%;
-      justify-content: space-around;
       gap: 4px;
     }
     .nav button {
-      width: 38px;
       height: 38px;
+      padding: 0 4px;
+      gap: 4px;
+    }
+    .nav button .ni svg {
+      width: 15px;
+      height: 15px;
+    }
+    .nav button .nl {
+      font-size: 11px;
     }
     .head .title {
       max-width: calc(100% - 110px);
@@ -2161,7 +2229,7 @@
     .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
   }
 
-  /* Header layout & temperature chips: stacked vertically on wide screen, right-aligned with V/A controls */
+  /* Header layout & temperature chips: right-aligned with network badge above temperatures */
   .head {
     display: flex;
     align-items: center;
@@ -2195,13 +2263,26 @@
     color: #64748b;
     margin: 0;
   }
-  .head-temp-row {
+  .head-right {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     align-items: flex-end;
     margin-left: auto;
     flex-shrink: 0;
+  }
+  .head-net-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .head-temp-row {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
   }
   .head-temp-row .temp-mini-cell {
     display: inline-flex;
@@ -2231,13 +2312,50 @@
     font-size: 10px;
     color: #64748b;
   }
-  @media (max-width:600px){
-    .head .title-top h1{font-size:clamp(17px,5vw,22px);gap:5px}
-    .head-temp-row{gap:3px}
-    .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
-    .head-temp-row .temp-label{font-size:9px}
-    .head-temp-row .temp-val{font-size:11px}
-    .head-temp-row .temp-unit{font-size:9px}
+  @media (min-width: 601px) {
+    .head-right {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+  @media (max-width: 600px) {
+    .head {
+      align-items: flex-start;
+    }
+    .head-right {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .head-net-badges {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+    }
+    .head-temp-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+    }
+    .head .title-top h1 {
+      font-size: clamp(17px, 5vw, 22px);
+    }
+    .head-temp-row .temp-mini-cell {
+      padding: 2px 5px;
+      gap: 3px;
+    }
+    .head-temp-row .temp-label {
+      font-size: 9px;
+    }
+    .head-temp-row .temp-val {
+      font-size: 11px;
+    }
+    .head-temp-row .temp-unit {
+      font-size: 9px;
+    }
   }
 
   /* The alert is completely opaque, single line header, expands on click over lower blocks */
@@ -2420,11 +2538,6 @@
       const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
       return `
         <g class="psu-row-${item.k}">
-          ${item.mode ? `<!-- Regulation mode: shown only while the PSU regulates this quantity -->
-          <text class="psu-mode" id="psu-mode-${item.mode}" x="${S.x + 30}" y="${textY}" font-size="50" font-weight="900" fill="${item.color}"
-            filter="url(#psu-glow-${item.k})" letter-spacing="1" visibility="${data.mode === item.mode ? 'visible' : 'hidden'}"
-            font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.mode.toUpperCase()}</text>` : ''}
-
           <!-- Digital 7-seg faint background ghost -->
           <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
             font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>
@@ -2837,7 +2950,7 @@
         ['gear', 'nav_settings', 'settings']
       ];
       const navHtml = nav.map(([ic, lb, go]) =>
-        `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span>${esc(t(lb))}</button>`).join('');
+        `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl">${esc(t(lb))}</span></button>`).join('');
       const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
         `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
       const name = this._cfg.name || 'XY6020L';
@@ -2856,15 +2969,19 @@
             <div class="title">
               <div class="title-top">
                 <h1>${esc(name)}</h1>
-                <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
-                <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
               </div>
               <p>${esc(t('sub'))}</p>
             </div>
-            <span class="head-temp-row">
-              <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
-              <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
-            </span>
+            <div class="head-right">
+              <div class="head-net-badges">
+                <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
+                <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
+              </div>
+              <div class="head-temp-row">
+                <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+                <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+              </div>
+            </div>
           </header>
 
           <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
@@ -3099,6 +3216,14 @@
       root.addEventListener('keydown', e => {
         if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal();
         if ((e.key === 'Enter' || e.key === ' ') && e.target === this._r.alertHead) { e.preventDefault(); this._setAlertOpen(!this._alertOpen); }
+      });
+      root.addEventListener('focusin', e => {
+        const t = e.target;
+        if (t && t.matches && t.matches('.mcard input, .mcard select, .mcard textarea')) {
+          setTimeout(() => {
+            t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 120);
+        }
       });
     }
 
@@ -3826,12 +3951,27 @@
       }
       const active = this.shadowRoot.activeElement;
       body.querySelectorAll('[data-eid]').forEach(el => {
-        const st = this._hass.states[el.dataset.eid]; if (!st || el === active) return;
+        const st = this._hass.states[el.dataset.eid]; if (!st) return;
         const bad = BAD_STATES.includes(String(st.state).toLowerCase());
-        if (el.matches('input[type="number"]')) { if (this._setPend?.[el.dataset.eid]) return; if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
-        else if (el.matches('select')) { if (!bad && el.value !== st.state) el.value = st.state; el.disabled = bad; }
-        else if (el.classList.contains('tgl')) { el.classList.toggle('on', st.state === 'on'); el.disabled = bad; el.setAttribute('aria-pressed', String(st.state === 'on')); }
-        else if (el.classList.contains('sbtn')) el.disabled = String(st.state).toLowerCase() === 'unavailable'; /* buttons are 'unknown' until pressed */
+        if (el.matches('input[type="number"]')) {
+          if (el === active) return; // Do not overwrite while typing
+          if (this._setPend?.[el.dataset.eid]) return;
+          if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state));
+          el.disabled = bad;
+        }
+        else if (el.matches('select')) {
+          if (el === active) return;
+          if (!bad && el.value !== st.state) el.value = st.state;
+          el.disabled = bad;
+        }
+        else if (el.classList.contains('tgl')) {
+          el.classList.toggle('on', st.state === 'on');
+          el.disabled = bad;
+          el.setAttribute('aria-pressed', String(st.state === 'on'));
+        }
+        else if (el.classList.contains('sbtn')) {
+          el.disabled = String(st.state).toLowerCase() === 'unavailable';
+        }
         else if (el.classList.contains('sval')) {
           const u = st.attributes?.unit_of_measurement;
           this._txt(el, bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`);
@@ -3974,12 +4114,29 @@
     }
     _setToggle(id) {
       const st = this._hass?.states?.[id]; if (!st) return;
-      this._call('switch', st.state === 'on' ? 'turn_off' : 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+      const btn = this.shadowRoot.querySelector(`button.tgl[data-eid="${id}"]`);
+      const nextOn = st.state !== 'on';
+      if (btn) {
+        btn.classList.toggle('on', nextOn);
+        btn.setAttribute('aria-pressed', String(nextOn));
+      }
+      this._call('switch', nextOn ? 'turn_on' : 'turn_off', { entity_id: id }).catch(() => {
+        if (btn) {
+          btn.classList.toggle('on', !nextOn);
+          btn.setAttribute('aria-pressed', String(!nextOn));
+        }
+        this._toast(this._t('toast_err'));
+      });
     }
     _setPress(id) {
       const name = this._entName(id), code = this._code(this._hass?.states?.[id]?.attributes?.friendly_name);
-      if (code !== 'refresh' && !window.confirm(this._t('set_confirm', { x: name }))) return;
-      this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+      if (code === 'refresh') {
+        this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+        return;
+      }
+      this._confirmAsk(this._t('set_confirm', { x: name }), this._t('set_press'), () => {
+        this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
+      }, false);
     }
     _drawStats() {
       const el = this._r.stats; if (!el) return;
@@ -4091,20 +4248,38 @@
         this._profSig = ''; this._renderProfiles();
       });
     }
-    /* loads an already written program from the module memory, nothing is overwritten */
+    /* loads an already written program from the module memory */
     async _loadProfile(id) {
       const pr = this._profiles().find(x => x.id === id), s = this._state();
-      if (!pr || !this._memOk() || !this._avail('mem_recall')) return;
+      if (!pr || !this._memOk()) return;
       if (!s.online) return this._toast(this._t('pm_c_link'));
       if (s.on) return this._toast(this._t('pf_load_off'));
       try {
         await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: pr.slot });
-        await sleep(400);
-        await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
+        await sleep(350);
+        if (pr.slot !== 'M0' && this._avail('mem_recall')) {
+          await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
+        } else {
+          this._pm = { ...pr, ov: { ...(pr.ov || {}) } };
+          const p = this._calc();
+          if (p) {
+            if (this._ok('voltage_set')) await this._setNumber('voltage_set', p.v);
+            if (this._ok('current_set')) await this._setNumber('current_set', p.i);
+            if (this._ok('ovp')) await this._setNumber('ovp', p.ovp);
+            if (this._ok('ocp')) await this._setNumber('ocp', p.ocp);
+            if (this._ok('otp')) await this._setNumber('otp', p.otp);
+            if (this._ok('oah')) await this._setNumber('oah', p.oah);
+            if (this._ok('ohp_h')) await this._setNumber('ohp_h', p.ohpH);
+            if (this._ok('ohp_m')) await this._setNumber('ohp_m', p.ohpM);
+            if (this._ok('cutoff_current')) await this._setNumber('cutoff_current', p.cutI);
+            if (this._ok('cutoff_delay')) await this._setNumber('cutoff_delay', p.cutS);
+          }
+          if (this._avail('refresh')) await this._call('button', 'press', { entity_id: this._ent('refresh') });
+        }
         this._profile = { label: pr.name, started: null }; this._save('profile', this._profile);
         this._log(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
         this._toggleLock(true);
-        this._toast(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
+        this._toast(this._t('pf_load_device', { x: pr.slot }));
       } catch (_) { this._toast(this._t('failed')); }
       return undefined;
     }
@@ -4186,7 +4361,13 @@
       m.classList.add('show');
       this._fitModal();
       if (!this._fitBound) {
-        this._fitBound = () => this._fitModal();
+        this._fitBound = () => {
+          this._fitModal();
+          const act = this.shadowRoot?.activeElement;
+          if (act && act.matches && act.matches('.mcard input, .mcard select')) {
+            act.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        };
         window.addEventListener('resize', this._fitBound);
         window.addEventListener('scroll', this._fitBound, true);
         window.visualViewport?.addEventListener('resize', this._fitBound);
@@ -4196,10 +4377,18 @@
       const m = this._r.modal; if (!m || !m.classList.contains('show')) return;
       m.style.top = m.style.left = m.style.width = m.style.height = ''; m.style.inset = '';
       const r = m.getBoundingClientRect(), vv = window.visualViewport;
-      const vw = vv?.width || window.innerWidth, vh = vv?.height || window.innerHeight;
-      if (Math.abs(r.left) > 1 || Math.abs(r.top) > 1 || Math.abs(r.width - vw) > 1 || Math.abs(r.height - vh) > 1) {
-        m.style.inset = 'auto'; m.style.left = `${-r.left}px`; m.style.top = `${-r.top}px`;
-        m.style.width = `${vw}px`; m.style.height = `${vh}px`;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const top = vv ? vv.offsetTop : 0;
+      const left = vv ? vv.offsetLeft : 0;
+      m.style.position = 'fixed';
+      m.style.top = `${top}px`;
+      m.style.left = `${left}px`;
+      m.style.width = `${vw}px`;
+      m.style.height = `${vh}px`;
+      const card = m.querySelector('.mcard');
+      if (card) {
+        card.style.maxHeight = `${Math.floor(vh - 12)}px`;
       }
     }
     _closeModal() {
@@ -4234,9 +4423,9 @@
       if (!id) return reset();
       if (id === '__new') { reset(); return this._openProfile({}); }
       const pr = this._profiles().find(x => x.id === id); if (!pr) return reset();
-      const s = this._state(), canLoad = pr.written && this._memOk() && this._avail('mem_recall');
+      const s = this._state(), canLoad = pr.written && this._memOk();
       reset();
-      if (!canLoad) return this._openProfile(pr); /* not in module memory yet: the editor asks for confirmation before writing */
+      if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
       if (s.on) return this._toast(this._t('pf_load_off'));
       return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
     }
@@ -4277,9 +4466,57 @@
       this._profSig = ''; this._renderProfiles();
     }
     _slotWritten(slot) { return this._profiles().some(x => x.slot === slot && x.written); }
-    _pmSave() {
-      if (!this._pm || this._pm.busy) return;
-      if (this._pmStore()) { this._toast(this._t('pf_saved')); this._closeModal(); }
+    async _pmSave() {
+      const pm = this._pm; if (!pm || pm.busy) return;
+      const p = this._calc();
+      const s = this._state();
+      const rec = this._pmStore(); if (!rec) return;
+
+      if (pm.writeSlot && this._memOk() && s.espOnline) {
+        if (s.on) {
+          this._toast(this._t('pf_save_off_first'));
+          return;
+        }
+        pm.busy = true;
+        if (this._r.pmSave) this._r.pmSave.disabled = true;
+        if (this._r.pmStatus) {
+          this._r.pmStatus.className = 'mstatus';
+          this._txt(this._r.pmStatus, this._t('applying'));
+        }
+        const plan = [];
+        const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+        const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
+        if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);
+        add('voltage_set', p.v); add('ovp', p.ovp);
+        if (!(oldOcp >= p.ocp)) add('ocp', p.ocp);
+        add('current_set', p.i); add('ocp', p.ocp);
+        add('otp', p.otp); add('oah', p.oah); add('ohp_h', p.ohpH); add('ohp_m', p.ohpM);
+        add('cutoff_current', p.cutI); add('cutoff_delay', p.cutS);
+
+        try {
+          for (const [key, value] of plan) { await this._setNumber(key, value); await sleep(150); }
+          const cut = this._ent('cutoff_enable');
+          if (cut && this._ok('cutoff_enable')) await this._call('switch', 'turn_on', { entity_id: cut });
+
+          await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: rec.slot });
+          await sleep(350);
+          await this._call('button', 'press', { entity_id: this._ent('mem_save') });
+          await sleep(400);
+
+          this._markWritten(rec.id);
+          this._log(this._t('ev_slot_saved', { x: rec.slot }));
+          this._toast(this._t('pf_saved_mem', { x: rec.slot }));
+          this._closeModal();
+        } catch (_) {
+          this._toast(this._t('failed'));
+          pm.busy = false;
+          if (this._r.pmSave) this._r.pmSave.disabled = false;
+          this._pmRefresh();
+        }
+      } else {
+        this._toast(this._t('pf_saved'));
+        this._closeModal();
+      }
     }
     _calc() {
       const pm = this._pm, def = this._chemDef(pm.chem);
