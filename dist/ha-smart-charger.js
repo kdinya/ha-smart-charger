@@ -3165,34 +3165,40 @@
       if (this._page === 'home') { this._drawChart(true); requestAnimationFrame(() => this._alignTop()); }
     }
 
+    /* transitions: events, auto-lock, charging session.
+       While the ESP is offline the output state is unknown, not "off": the last known
+       output/protection state is kept, so a link drop neither ends a charging session
+       nor drops the active profile; it is re-evaluated once the ESP is back. */
+    _trackTransitions(s) {
+      const t = k => this._t(k), prev = this._prev;
+      this._prev = {
+        on: s.espOnline ? s.on : (prev ? prev.on : false), online: s.online,
+        prot: s.espOnline ? s.prot : (prev ? prev.prot : null), fault: s.espOnline ? s.fault : !!prev?.fault
+      };
+      if (!prev) return;
+      if (s.espOnline && prev.on !== s.on) {
+        this._log(t(s.on ? 'ev_on' : 'ev_off'));
+        if (s.on) {
+          if (this._cfg.auto_lock !== false && (!this._lockedV || !this._lockedA)) this._toggleLock(true);
+          if (this._profile && !this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
+        } else if (this._profile?.started) {
+          this._log(t('ev_charge_end')); this._profile = null; this._save('profile', null);
+        }
+      }
+      if (prev.online !== s.online) this._log(t(s.online ? 'ev_link_ok' : 'ev_link_lost'), s.online ? '' : 'bad');
+      if (s.espOnline && prev.prot !== s.prot && s.protKnown) {
+        if (s.fault) this._log(t('ev_fault', { x: s.prot }), 'bad');
+        else if (prev.fault) this._log(t('ev_clear'));
+      }
+    }
+
     /* ---- main update ---- */
     _update(force) {
       if (!this._built || !this._hass) return;
       const r = this._r, t = k => this._t(k), s = this._state();
       const presets = this._cfg.presets || DEFAULT_PRESETS;
       const maxV = this._setpointMax('v'), maxI = this._setpointMax('i');
-      const prev = this._prev;
-      this._prev = { on: s.on, online: s.online, prot: s.prot, fault: s.fault };
-
-      /* transitions: events, auto-lock, charging session */
-      if (prev) {
-        if (prev.on !== s.on) {
-          this._log(t(s.on ? 'ev_on' : 'ev_off'));
-          if (s.on) {
-            if (this._cfg.auto_lock !== false && (!this._lockedV || !this._lockedA)) this._toggleLock(true);
-            if (this._profile && !this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
-          } else if (this._profile?.started) {
-            this._log(t('ev_charge_end')); this._profile = null; this._save('profile', null);
-          }
-        }
-        if (prev.online !== s.online) this._log(t(s.online ? 'ev_link_ok' : 'ev_link_lost'), s.online ? '' : 'bad');
-        if (prev.prot !== s.prot && s.protKnown) {
-          if (s.fault) this._log(t('ev_fault', { x: s.prot }), 'bad');
-          else if (prev.fault) this._log(t('ev_clear'));
-        }
-      }
-
-
+      this._trackTransitions(s);
 
           /* sampling */
       const now = Date.now();
@@ -3851,9 +3857,9 @@
     }
     async _loadHistory() {
       if (this._histLoaded || !this._hass?.callApi) return;
-      this._histLoaded = true;
       const keys = ['voltage', 'current', 'power'], ids = keys.map(k => this._ent(k)).filter(Boolean);
       if (ids.length < 3) return;
+      this._histLoaded = true;
       const end = Date.now(), start = end - this._minutes * 60000;
       try {
         const res = await this._hass.callApi('GET', `history/period/${new Date(start).toISOString()}?filter_entity_id=${ids.join(',')}&end_time=${encodeURIComponent(new Date(end).toISOString())}&minimal_response&no_attributes`);

@@ -282,4 +282,25 @@ timer.fn();
 assert.equal(card._lockedV, true, 'Voltage must auto-lock after 15s');
 assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
 
+// 9. A short ESP link drop must not end the charging session or drop the active profile
+{
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._events = [];
+  c._lockedV = true; c._lockedA = true; c._save = () => {}; c._drawEvents = () => {};
+  c._profile = { label: 'LiFePO4', started: Date.now() - 600000 };
+  const live = { espOnline: true, online: true, on: true, prot: 'Норма', protKnown: true, fault: false };
+  const down = { espOnline: false, online: false, on: false, prot: null, protKnown: false, fault: false };
+  c._prev = null;
+  c._trackTransitions(live);
+  c._trackTransitions(down);
+  c._trackTransitions(down);
+  assert.ok(c._profile && c._profile.started, 'Profile/session must survive an ESP link drop');
+  assert.ok(!c._events.some(e => e.text === Card.prototype._t.call(c, 'ev_off')), 'ESP link drop must not log output-off');
+  c._trackTransitions(live);
+  assert.ok(c._profile && c._profile.started, 'Profile/session must survive ESP reconnect');
+  // a real switch-off after reconnect still ends the session
+  c._trackTransitions({ ...live, on: false });
+  assert.equal(c._profile, null, 'Real output-off must end the session');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

@@ -39,6 +39,8 @@
 
 ### Fixed
 
+- A short ESP link drop no longer ends the charging session, drops the active profile or logs a false output-off event; the state is re-evaluated after reconnect.
+- History preload is retried until the voltage/current/power entities are resolved.
 - The fallback sparkline path is now valid SVG when no samples are available.
 - Missing icon for unconfigured protections (`undefined` was shown).
 
