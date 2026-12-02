@@ -1,6 +1,6 @@
 {
   "name": "ha-smart-charger",
-  "version": "2026.12.2-beta",
+  "version": "2026.12.1-beta",
   "description": "3D Photorealistic Smart Power Supply Card for Home Assistant",
   "scripts": {
     "build": "node scripts/build.js",
