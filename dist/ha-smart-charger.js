@@ -253,7 +253,7 @@
 
   // === Module: styles.js ===
   // === Module: src/styles.js ===
-  const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;
+  const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;container-type:inline-size;
     background:#d4e0f0;
     box-shadow:0 16px 40px rgba(40,60,100,.22);
     font-family:system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;
@@ -932,27 +932,253 @@
     cursor: not-allowed;
   }
 
-  /* Responsive Breakpoints */
-  @media (max-width: 900px) {
+  /* Responsive Breakpoints & Mobile Layout (Top Navigation Panel) */
+  @media (max-width: 820px), (max-width: 600px) {
+    .shell {
+      flex-direction: column;
+    }
+    .side {
+      width: 100%;
+      flex-direction: row;
+      padding: 8px 14px;
+      background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
+      border-radius: 32px 32px 0 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav {
+      flex-direction: row;
+      width: auto;
+      gap: 8px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+    .nav button {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .nav button .ni svg {
+      width: 20px;
+      height: 20px;
+    }
+    .sfoot {
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+    }
+    .sfoot .bolt {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+    .sfoot .bolt svg {
+      width: 16px;
+      height: 16px;
+    }
+    .sfoot b {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .sfoot span:not(.bolt):not(b) {
+      display: none;
+    }
+    .main {
+      padding: 12px 14px;
+      gap: 12px;
+    }
     .dash-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: 100%;
+      gap: 12px;
+    }
+    .dash-col {
+      min-width: 0;
+      width: 100%;
     }
     .dash-sub-row {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
     }
     .pwr-cell {
-      grid-column: span 2;
+      width: 130px;
+      height: 130px;
+      padding: 8px;
+    }
+    .real-pwr-btn, .real-pwr-btn .btn-bezel {
+      width: 104px;
+      height: 104px;
+    }
+    .psu-cell-large .psusvg {
+      max-height: 205px;
+    }
+    .quick {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+    }
+    .quick::-webkit-scrollbar {
+      display: none;
     }
   }
-  @media (max-width: 600px) {
+
+  @container (max-width: 760px) {
+    .shell {
+      flex-direction: column;
+    }
+    .side {
+      width: 100%;
+      flex-direction: row;
+      padding: 8px 14px;
+      background: linear-gradient(90deg, #101726 0%, #0d131f 100%);
+      border-radius: 32px 32px 0 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav {
+      flex-direction: row;
+      width: auto;
+      gap: 8px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+    .nav button {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .nav button .ni svg {
+      width: 20px;
+      height: 20px;
+    }
+    .sfoot {
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+    }
+    .sfoot .bolt {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+    .sfoot .bolt svg {
+      width: 16px;
+      height: 16px;
+    }
+    .sfoot b {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .sfoot span:not(.bolt):not(b) {
+      display: none;
+    }
+    .main {
+      padding: 12px 14px;
+      gap: 12px;
+    }
+    .dash-grid {
+      grid-template-columns: 100%;
+      gap: 12px;
+    }
+    .dash-col {
+      min-width: 0;
+      width: 100%;
+    }
     .dash-sub-row {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
     }
     .pwr-cell {
-      grid-column: span 1;
+      width: 130px;
+      height: 130px;
+      padding: 8px;
+    }
+    .real-pwr-btn, .real-pwr-btn .btn-bezel {
+      width: 104px;
+      height: 104px;
+    }
+    .psu-cell-large .psusvg {
+      max-height: 205px;
+    }
+    .quick {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+    }
+    .quick::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .side {
+      padding: 6px 10px;
+      justify-content: center;
+    }
+    .sfoot {
+      display: none;
+    }
+    .nav {
+      width: 100%;
+      justify-content: space-around;
+      gap: 4px;
+    }
+    .nav button {
+      width: 38px;
+      height: 38px;
+    }
+    .head .title h1 {
+      font-size: 19px;
+    }
+    .chips {
+      gap: 6px;
+    }
+    .chip {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+    .dash-sub-row {
+      grid-template-columns: 1fr 116px;
+      gap: 8px;
+    }
+    .pwr-cell {
+      width: 116px;
+      height: 116px;
+      padding: 6px;
+    }
+    .real-pwr-btn, .real-pwr-btn .btn-bezel {
+      width: 92px;
+      height: 92px;
+    }
+    .dash-stats-col .stat {
+      padding: 6px 10px;
+    }
+    .dash-stats-col .stat .sv span {
+      font-size: 20px;
     }
     .gauges-expanded {
-      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .gauges-expanded .gauge .gval {
+      font-size: 18px;
     }
   }
 
@@ -1038,7 +1264,6 @@
   @media (max-width: 600px){
     .bigchart{height:260px}
     .spage{grid-template-columns:1fr}
-    .dash-sub-row{grid-template-columns:1fr}.pwr-cell{width:100%;height:auto;min-height:120px}.real-pwr-btn,.real-pwr-btn .btn-bezel{width:100px;height:100px}
   }
   `;
 
