@@ -88,10 +88,17 @@ const I18N = {
     pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
     pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
     pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
-    pf_del_q: 'Видалити профіль «{x}»? Налаштування в пам’яті модуля не зміняться.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено',
+    pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено',
     pf_write_slot: 'Після запису зберегти налаштування в програму {x} модуля',
     pf_no_mem: 'Сутності пам’яті модуля не знайдено — профіль збережеться лише в картці.',
     pf_new_title: 'Новий профіль', pf_edit_title: 'Профіль заряджання', ev_slot_saved: 'Налаштування записано в програму {x}',
+    pb_now: 'Поточне значення', pf_manual: 'Є ручні правки', pf_written: 'Записано в {x}', pf_not_written: 'Ще не записано в {x}',
+    pf_load: 'Завантажити з модуля', pf_edit: 'Редагувати', pf_load_off: 'Спочатку вимкни вихід',
+    ev_slot_loaded: 'Завантажено програму {x}', pm_reset_all: 'Усе за розрахунком', pm_reset: 'Повернути розраховане значення',
+    pm_manual_hint: 'Значення розраховані автоматично. Можна вручну підправити будь-яке поле; порожнє поле — знову розрахунок.',
+    pm_manual: 'вручну', pm_auto: 'авто', pm_c_lim: 'OVP не нижче напруги, OCP не нижче струму',
+    pf_overwrite: 'Перезаписати', pf_overwrite_q: 'У програмі {x} модуля вже є записані налаштування цього профілю. Перезаписати їх новими значеннями?',
+    p_ohp_h: 'OHP, години', p_ohp_m: 'OHP, хвилини', p_cut_i: 'Відсічка, струм', p_cut_s: 'Відсічка, затримка', deg: '°C', sec: 'с',
     ah_unit: 'Ач'
   },
   en: {
@@ -181,6 +188,13 @@ const I18N = {
     pf_write_slot: 'After writing, store the settings in module program {x}',
     pf_no_mem: 'Module memory entities not found — the profile is stored in the card only.',
     pf_new_title: 'New profile', pf_edit_title: 'Charging profile', ev_slot_saved: 'Settings stored in program {x}',
+    pb_now: 'Current value', pf_manual: 'Manual edits', pf_written: 'Stored in {x}', pf_not_written: 'Not stored in {x} yet',
+    pf_load: 'Load from module', pf_edit: 'Edit', pf_load_off: 'Turn the output off first',
+    ev_slot_loaded: 'Program {x} loaded', pm_reset_all: 'All calculated', pm_reset: 'Restore the calculated value',
+    pm_manual_hint: 'Values are calculated automatically. You can correct any field by hand; clear a field to use the calculation again.',
+    pm_manual: 'manual', pm_auto: 'auto', pm_c_lim: 'OVP not below voltage, OCP not below current',
+    pf_overwrite: 'Overwrite', pf_overwrite_q: 'Module program {x} already holds settings of this profile. Overwrite them with the new values?',
+    p_ohp_h: 'OHP, hours', p_ohp_m: 'OHP, minutes', p_cut_i: 'Cut-off current', p_cut_s: 'Cut-off delay', deg: '°C', sec: 's',
     ah_unit: 'Ah'
   }
 };
@@ -305,7 +319,8 @@ const ENTITY_CODES = {
   cutoff_enable: ['switch', ['cutoff'], ['cutoff']], cutoff_current: ['number', ['cutoff current'], ['cutoff_current']],
   cutoff_delay: ['number', ['cutoff delay'], ['cutoff_delay']], ramp_time: ['number', ['ramp time'], ['ramp_time']],
   soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']],
-  mem_slot: ['select', ['memory slot'], ['memory_slot', 'mem_slot']], mem_save: ['button', ['save to slot'], ['save_to_slot']]
+  mem_slot: ['select', ['memory slot'], ['memory_slot', 'mem_slot']], mem_save: ['button', ['save to slot'], ['save_to_slot']],
+  mem_recall: ['button', ['recall slot'], ['recall_slot']]
 };
 
 /* Settings page groups by "(Code)" of the entity name */
