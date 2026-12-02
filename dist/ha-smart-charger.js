@@ -30,6 +30,10 @@
       lock_on: 'Заблоковано', lock_off: 'Розблоковано',
       lock_title_on: 'Зміна напруги та струму заблокована. Натисни, щоб розблокувати.',
       lock_title_off: 'Зміна напруги та струму дозволена. Натисни, щоб заблокувати.',
+      lock_v_title_on: 'Зміна напруги заблокована. Натисни, щоб розблокувати.',
+      lock_v_title_off: 'Зміна напруги дозволена. Натисни, щоб заблокувати.',
+      lock_a_title_on: 'Зміна струму заблокована. Натисни, щоб розблокувати.',
+      lock_a_title_off: 'Зміна струму дозволена. Натисни, щоб заблокувати.',
       nav_home: 'Головна', nav_charts: 'Графіки', nav_profiles: 'Профілі', nav_settings: 'Налаштування',
       nav_log: 'Журнал', nav_about: 'Про пристрій', nav_soon: 'Розділ у розробці',
       voltage: 'Напруга', current: 'Струм', power: 'Потужність', energy: 'Енергія', set: 'Встановлено',
@@ -40,7 +44,9 @@
       protections: 'Захисти', more_prot: 'Ще захисти', fan: 'Вентилятор',
       prot_ok: 'Усі захисти в нормі', prot_unknown: 'Стан захисту невідомий', reset_prot: 'Скинути захист',
       off_label: 'вимк.', not_set: 'не налаштовано',
-      toast_locked: 'Зміни заблоковано — розблокуй замок у шапці',
+      toast_locked: 'Зміни заблоковано — розблокуй замок біля повзунка',
+      toast_locked_v: 'Напругу заблоковано — розблокуй замок біля V',
+      toast_locked_a: 'Струм заблоковано — розблокуй замок біля A',
       toast_offline: 'Немає зв’язку з БЖ', toast_fault: 'Спершу усунь аварію та скинь захист',
       toast_preset: 'Встановлено {v} В / {i} А', toast_nav: 'Розділ у розробці',
       toast_err: 'Не вдалося виконати команду',
@@ -51,6 +57,8 @@
       ev_link_lost: 'Втрачено зв’язок з БЖ', ev_link_ok: 'Зв’язок з БЖ відновлено',
       ev_profile: 'Профіль записано: {x}', ev_charge_end: 'Заряджання завершено або зупинено',
       ev_lock_on: 'Зміни V/A заблоковано', ev_lock_off: 'Зміни V/A розблоковано',
+      ev_lock_v_on: 'Зміну напруги (V) заблоковано', ev_lock_v_off: 'Зміну напруги (V) розблоковано',
+      ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
       alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
       alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
       chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', elapsed: 'Час', capacity: 'Ємність',
@@ -87,6 +95,10 @@
       lock_on: 'Locked', lock_off: 'Unlocked',
       lock_title_on: 'Voltage and current changes are locked. Tap to unlock.',
       lock_title_off: 'Voltage and current changes are allowed. Tap to lock.',
+      lock_v_title_on: 'Voltage changes are locked. Tap to unlock.',
+      lock_v_title_off: 'Voltage changes are allowed. Tap to lock.',
+      lock_a_title_on: 'Current changes are locked. Tap to unlock.',
+      lock_a_title_off: 'Current changes are allowed. Tap to lock.',
       nav_home: 'Home', nav_charts: 'Charts', nav_profiles: 'Profiles', nav_settings: 'Settings',
       nav_log: 'Log', nav_about: 'About', nav_soon: 'Section in progress',
       voltage: 'Voltage', current: 'Current', power: 'Power', energy: 'Energy', set: 'Set',
@@ -97,7 +109,9 @@
       protections: 'Protections', more_prot: 'More protections', fan: 'Fan',
       prot_ok: 'All protections normal', prot_unknown: 'Protection state unknown', reset_prot: 'Reset protection',
       off_label: 'off', not_set: 'not configured',
-      toast_locked: 'Changes are locked — unlock with the padlock in the header',
+      toast_locked: 'Changes are locked — unlock with the padlock near the slider',
+      toast_locked_v: 'Voltage is locked — unlock with the padlock near V',
+      toast_locked_a: 'Current is locked — unlock with the padlock near A',
       toast_offline: 'No link to the power supply', toast_fault: 'Clear the fault and reset protection first',
       toast_preset: 'Set {v} V / {i} A', toast_nav: 'Section in progress',
       toast_err: 'Command failed',
@@ -108,6 +122,8 @@
       ev_link_lost: 'Lost link to the power supply', ev_link_ok: 'Link restored',
       ev_profile: 'Profile written: {x}', ev_charge_end: 'Charging finished or stopped',
       ev_lock_on: 'V/A changes locked', ev_lock_off: 'V/A changes unlocked',
+      ev_lock_v_on: 'Voltage (V) changes locked', ev_lock_v_off: 'Voltage (V) changes unlocked',
+      ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
       alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
       alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
       chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', elapsed: 'Time', capacity: 'Capacity',
@@ -283,7 +299,7 @@
   .mnav{display:none}
 
   /* ---- Main Shell ---- */
-  .main{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;
+  .main{flex:1;position:relative;padding:18px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;
     background:radial-gradient(circle at 50% 10%,rgba(255,255,255,.35) 0%,transparent 70%)}
 
   /* ---- Glassmorphism card base ---- */
@@ -992,18 +1008,72 @@
       display: none;
     }
     .main {
+      position: relative;
       padding: 12px 14px;
       gap: 12px;
     }
+    .head {
+      position: relative;
+      min-height: 44px;
+    }
+    .head .title {
+      max-width: calc(100% - 125px);
+    }
+    .psu-temp-row {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 10;
+    }
+    .temp-mini-cell {
+      padding: 2.5px 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
+    }
+    .temp-mini-cell .temp-icon svg {
+      width: 13px;
+      height: 13px;
+    }
+    .temp-mini-cell .temp-label {
+      font-size: 9.5px;
+    }
+    .temp-mini-cell .temp-val {
+      font-size: 12px;
+    }
+    .temp-mini-cell .temp-unit {
+      font-size: 9.5px;
+    }
     .dash-grid {
-      grid-template-columns: 100%;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
-    .dash-col {
-      min-width: 0;
-      width: 100%;
+    .dash-col-left, .dash-col-right {
+      display: contents;
+    }
+    .psu-cell {
+      order: 1;
+    }
+    .gauges {
+      order: 2;
+    }
+    .ctlV {
+      order: 3;
+    }
+    .ctlA {
+      order: 4;
     }
     .dash-sub-row {
+      order: 5;
       grid-template-columns: 1fr 130px;
       gap: 10px;
     }
@@ -1018,6 +1088,20 @@
     }
     .psu-cell-large .psusvg {
       max-height: 205px;
+    }
+    .lockb {
+      padding: 2.5px 6px;
+      gap: 3px;
+      border-radius: 7px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    .lockb svg {
+      width: 12px;
+      height: 12px;
+    }
+    .lockb .lockb-txt {
+      display: none;
     }
     .quick {
       overflow-x: auto;
@@ -1089,18 +1173,72 @@
       display: none;
     }
     .main {
+      position: relative;
       padding: 12px 14px;
       gap: 12px;
     }
+    .head {
+      position: relative;
+      min-height: 44px;
+    }
+    .head .title {
+      max-width: calc(100% - 125px);
+    }
+    .psu-temp-row {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 10;
+    }
+    .temp-mini-cell {
+      padding: 2.5px 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
+    }
+    .temp-mini-cell .temp-icon svg {
+      width: 13px;
+      height: 13px;
+    }
+    .temp-mini-cell .temp-label {
+      font-size: 9.5px;
+    }
+    .temp-mini-cell .temp-val {
+      font-size: 12px;
+    }
+    .temp-mini-cell .temp-unit {
+      font-size: 9.5px;
+    }
     .dash-grid {
-      grid-template-columns: 100%;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
-    .dash-col {
-      min-width: 0;
-      width: 100%;
+    .dash-col-left, .dash-col-right {
+      display: contents;
+    }
+    .psu-cell {
+      order: 1;
+    }
+    .gauges {
+      order: 2;
+    }
+    .ctlV {
+      order: 3;
+    }
+    .ctlA {
+      order: 4;
     }
     .dash-sub-row {
+      order: 5;
       grid-template-columns: 1fr 130px;
       gap: 10px;
     }
@@ -1115,6 +1253,20 @@
     }
     .psu-cell-large .psusvg {
       max-height: 205px;
+    }
+    .lockb {
+      padding: 2.5px 6px;
+      gap: 3px;
+      border-radius: 7px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    .lockb svg {
+      width: 12px;
+      height: 12px;
+    }
+    .lockb .lockb-txt {
+      display: none;
     }
     .quick {
       overflow-x: auto;
@@ -1144,8 +1296,31 @@
       width: 38px;
       height: 38px;
     }
+    .head .title {
+      max-width: calc(100% - 110px);
+    }
     .head .title h1 {
-      font-size: 19px;
+      font-size: 18px;
+    }
+    .psu-temp-row {
+      top: 8px;
+      right: 10px;
+      gap: 3px;
+    }
+    .temp-mini-cell {
+      padding: 2px 5px;
+      border-radius: 7px;
+      font-size: 10px;
+      gap: 3px;
+    }
+    .temp-mini-cell .temp-label {
+      font-size: 9px;
+    }
+    .temp-mini-cell .temp-val {
+      font-size: 11px;
+    }
+    .temp-mini-cell .temp-unit {
+      font-size: 9px;
     }
     .chips {
       gap: 6px;
@@ -1193,8 +1368,10 @@
 
   /* V/A lock */
   .lockb{display:inline-flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;padding:3px 9px;border-radius:10px;font-size:11.5px;font-weight:700;
-    color:#b45309;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35)}
-  .lockb svg{width:14px;height:14px}
+    color:#dc2626;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);cursor:pointer;transition:all .15s ease}
+  .lockb svg{width:13px;height:13px}
+  .lockb .lockb-lbl{display:inline-flex;align-items:center}
+  .lockb .lockb-unit{font-weight:800}
   .lockb.unlocked{color:#15803d;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35)}
 
   /* Optional read-only mode */
@@ -1434,7 +1611,7 @@
       super();
       this.attachShadow({ mode: 'open' });
       this._cfg = null; this._hass = null; this._built = false; this._r = {};
-      this._samples = []; this._events = []; this._tab = 'chart'; this._locked = true;
+      this._samples = []; this._events = []; this._tab = 'chart'; this._lockedV = true; this._lockedA = true;
       this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
       this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._resolvedEntities = {};
       this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
@@ -1449,7 +1626,8 @@
       this._ro = this._cfg.read_only === true; /* optional display-only mode */
       this._key = `ha-smart-charger:${this._cfg.name || 'XY6020L'}`;
       this._minutes = clamp(Number(this._cfg.chart_minutes) || 40, 10, 240);
-      this._locked = this._load('lock', true);
+      this._lockedV = this._load('lock_v', this._load('lock', true));
+      this._lockedA = this._load('lock_a', this._load('lock', true));
       this._soft = this._load('soft', false);
       this._profile = this._load('profile', null);
       this._events = this._load('events', []);
@@ -1601,7 +1779,7 @@
 
           <div class="glass ctl ctlV" data-r="ctlV">
             <div class="ch"><span class="i ib">${ICON.bolt}</span>${esc(t('voltage'))}
-              <button class="lockb" data-action="lock" data-r="lockBtn"></button>
+              <button class="lockb lockb-v" data-action="lock_v" data-r="lockVBtn"></button>
               <span class="val" data-r="vVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
@@ -1611,7 +1789,9 @@
           </div>
 
           <div class="glass ctl ctlA" data-r="ctlA">
-            <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}<span class="val" data-r="aVal">—</span></div>
+            <div class="ch"><span class="i ig">${ICON.pulse}</span>${esc(t('current'))}
+              <button class="lockb lockb-a" data-action="lock_a" data-r="lockABtn"></button>
+              <span class="val" data-r="aVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
               <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
@@ -1734,6 +1914,8 @@
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
         case 'lock': return this._toggleLock();
+        case 'lock_v': return this._toggleLockV();
+        case 'lock_a': return this._toggleLockA();
         case 'vminus': return this._step('voltage_set', 'v', -1);
         case 'vplus': return this._step('voltage_set', 'v', 1);
         case 'iminus': return this._step('current_set', 'i', -1);
@@ -1777,21 +1959,38 @@
       const id = this._ent('output'); if (!id) return;
       return this._call('switch', 'turn_off', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
     }
-    _toggleLock(force) {
-      if (typeof force === 'boolean' && force === this._locked) return;
-      this._locked = typeof force === 'boolean' ? force : !this._locked;
-      this._save('lock', this._locked);
-      this._log(this._t(this._locked ? 'ev_lock_on' : 'ev_lock_off'));
+    _toggleLockV(force) {
+      if (typeof force === 'boolean' && force === this._lockedV) return;
+      this._lockedV = typeof force === 'boolean' ? force : !this._lockedV;
+      this._save('lock_v', this._lockedV);
+      this._log(this._t(this._lockedV ? 'ev_lock_v_on' : 'ev_lock_v_off'));
       this._update();
     }
-    _guard() {
+    _toggleLockA(force) {
+      if (typeof force === 'boolean' && force === this._lockedA) return;
+      this._lockedA = typeof force === 'boolean' ? force : !this._lockedA;
+      this._save('lock_a', this._lockedA);
+      this._log(this._t(this._lockedA ? 'ev_lock_a_on' : 'ev_lock_a_off'));
+      this._update();
+    }
+    _toggleLock(force) {
+      const target = typeof force === 'boolean' ? force : (!this._lockedV || !this._lockedA);
+      this._toggleLockV(target);
+      this._toggleLockA(target);
+    }
+    _guard(kind) {
       const s = this._state();
-      if (this._locked) { this._toast(this._t('toast_locked')); return false; }
+      const isLocked = (kind === 'i' || kind === 'a') ? this._lockedA : kind === 'v' ? this._lockedV : (this._lockedV || this._lockedA);
+      if (isLocked) {
+        const msg = (kind === 'i' || kind === 'a') ? this._t('toast_locked_a') : kind === 'v' ? this._t('toast_locked_v') : this._t('toast_locked');
+        this._toast(msg);
+        return false;
+      }
       if (!s.online) { this._toast(this._t('toast_offline')); return false; }
       return true;
     }
     _step(key, kind, dir) {
-      if (!this._guard()) return;
+      if (!this._guard(kind)) return;
       const step = kind === 'v' ? 0.1 : 0.05;
       const max = 20;
       const cur = Number(this._drag[`val${kind}`] ?? this._n(key));
@@ -1808,6 +2007,12 @@
     }
     _sliderInput(el) {
       const kind = el.dataset.slider;
+      if (kind === 'v' ? this._lockedV : this._lockedA) {
+        const cur = Number(this._drag[`val${kind}`] ?? this._n(kind === 'v' ? 'voltage_set' : 'current_set'));
+        if (Number.isFinite(cur)) el.value = cur.toFixed(kind === 'v' ? 1 : 2);
+        this._guard(kind);
+        return;
+      }
       let v = Number(el.value);
       if (kind === 'v') {
         v = clamp(Math.round(v * 10) / 10, 0, 20);
@@ -1831,11 +2036,11 @@
         val = clamp(Math.round(val * 20) / 20, 0, 20);
       }
       delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
-      if (!this._guard()) { this._update(true); return; }
+      if (!this._guard(kind)) { this._update(true); return; }
       this._setNumber(key, val).catch(() => this._toast(this._t('toast_err')));
     }
     async _preset(n) {
-      if (!this._guard()) return;
+      if (!this._guard('v') || !this._guard('i')) return;
       const x = (this._cfg.presets || DEFAULT_PRESETS)[n]; if (!x) return;
       try {
         await this._setNumber('voltage_set', x.voltage);
@@ -1881,7 +2086,7 @@
         if (prev.on !== s.on) {
           this._log(t(s.on ? 'ev_on' : 'ev_off'));
           if (s.on) {
-            if (this._cfg.auto_lock !== false && !this._locked) this._toggleLock(true);
+            if (this._cfg.auto_lock !== false && (!this._lockedV || !this._lockedA)) this._toggleLock(true);
             if (this._profile && !this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
           } else if (this._profile?.started) {
             this._log(t('ev_charge_end')); this._profile = null; this._save('profile', null);
@@ -1908,18 +2113,25 @@
       /* classes */
       r.shell.classList.toggle('is-on', s.on);
       this.shadowRoot.querySelector('.wrap').classList.toggle('is-on', s.on);
-      r.ctlV.classList.toggle('locked', this._locked); r.ctlA.classList.toggle('locked', this._locked);
+      if (r.ctlV) r.ctlV.classList.toggle('locked', this._lockedV);
+      if (r.ctlA) r.ctlA.classList.toggle('locked', this._lockedA);
 
       /* header: ESP32 badge with network icon */
       r.espBadge.classList.toggle('off', !s.espOnline);
       r.espBadge.title = t(s.espOnline ? 'esp_on' : 'esp_off');
       const fanState = this._raw('fan');
       this._txt(r.fanLbl, fanState ? fanState : t('auto'));
-      if (r.lockBtn) {
-        r.lockBtn.classList.toggle('unlocked', !this._locked);
-        const lockHtml = `${this._locked ? ICON.lock : ICON.unlock}<span>${esc(t(this._locked ? 'lock_short_on' : 'lock_short_off'))}</span>`;
-        if (r.lockBtn.innerHTML !== lockHtml) r.lockBtn.innerHTML = lockHtml;
-        r.lockBtn.title = t(this._locked ? 'lock_title_on' : 'lock_title_off');
+      if (r.lockVBtn) {
+        r.lockVBtn.classList.toggle('unlocked', !this._lockedV);
+        const lockVHtml = `${this._lockedV ? ICON.lock : ICON.unlock}<span class="lockb-lbl"><span class="lockb-unit">V</span><span class="lockb-txt"> ${esc(t(this._lockedV ? 'lock_on' : 'lock_off'))}</span></span>`;
+        if (r.lockVBtn.innerHTML !== lockVHtml) r.lockVBtn.innerHTML = lockVHtml;
+        r.lockVBtn.title = t(this._lockedV ? 'lock_v_title_on' : 'lock_v_title_off');
+      }
+      if (r.lockABtn) {
+        r.lockABtn.classList.toggle('unlocked', !this._lockedA);
+        const lockAHtml = `${this._lockedA ? ICON.lock : ICON.unlock}<span class="lockb-lbl"><span class="lockb-unit">A</span><span class="lockb-txt"> ${esc(t(this._lockedA ? 'lock_on' : 'lock_off'))}</span></span>`;
+        if (r.lockABtn.innerHTML !== lockAHtml) r.lockABtn.innerHTML = lockAHtml;
+        r.lockABtn.title = t(this._lockedA ? 'lock_a_title_on' : 'lock_a_title_off');
       }
       const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
       if (r.fanRot) r.fanRot.style.setProperty('--fs', `${spd}s`);
@@ -1974,10 +2186,10 @@
       this._drawSpark();
 
       /* controls */
-      const dis = this._locked || !s.online;
       for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
         ['v', 'voltage_set', maxV, 0.1, 1, r.vVal, r.vSlider, r.vm, r.vp, t('v')],
         ['i', 'current_set', maxI, 0.05, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
+        const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.online;
         const val = s[kind === 'v' ? 'vs' : 'is'];
         sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
         if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
