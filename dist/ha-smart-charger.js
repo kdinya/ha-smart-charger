@@ -94,6 +94,8 @@
       alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
       alert_hot_s: 'БЖ гріється: {x} °C',
       alert_hot_d: 'Температура БЖ {x} °C наближається до порогу OTP. Зменш струм навантаження або покращ охолодження — при досягненні OTP блок живлення вимкне вихід.',
+      qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
+      qp_load_q: 'Завантажити профіль «{x}» з пам\'яті модуля? Напруга, струм і захисти БЖ зміняться на збережені в ньому.',
       pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
       pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
       pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
@@ -195,6 +197,8 @@
       alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
       alert_hot_s: 'PSU is hot: {x} °C',
       alert_hot_d: 'PSU temperature {x} °C is close to the OTP limit. Reduce the load current or improve cooling — at OTP the power supply turns the output off.',
+      qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
+      qp_load_q: 'Load profile “{x}” from the module memory? The PSU voltage, current and protections will change to the stored values.',
       pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
       pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
       pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
@@ -2311,6 +2315,76 @@
   /* ESP link lost: the last values stay visible but dimmed for a short grace period */
   .shell.stale .psu-cell,.shell.stale .gauges,.shell.stale .dash-stats-col,.shell.stale .info-row,.shell.stale .ctl .val{opacity:.5;transition:opacity .3s}
   .shell.stale .ctl,.shell.stale .pwr-cell,.shell.stale .quick,.shell.stale .sctl,.shell.stale .banner button{pointer-events:none}
+  /* Narrow screens: gauges scaled to the arc so values and icons stay inside it */
+  @media (max-width:600px){
+    .gauges-expanded{gap:8px;padding:10px 10px 10px}
+    .gauges-expanded .gauge .gbox{max-width:170px}
+    .gauges-expanded .gtxt{padding-top:16%;justify-content:center;gap:2px}
+    .gauges-expanded .gico,.gauges-expanded .gico svg{width:18px;height:18px}
+    .gauges-expanded .gico{position:static;top:auto;margin:0 0 2px}
+    .gauges-expanded .gline{position:static;top:auto;gap:3px}
+    .gauges-expanded .gauge .gnum{font-size:clamp(21px,6.6vw,28px);letter-spacing:-.01em}
+    .gauges-expanded .gline .gunit,.gauges-expanded .gunit{font-size:clamp(12px,3.4vw,15px);margin:0}
+    .gauges-expanded .gauge .gset{margin-top:4px;font-size:clamp(10px,2.9vw,12px);padding:3px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+    .gauges-expanded .gmode{font-size:12.5px;padding:5px 12px;margin-top:2px}
+  }
+  @container (max-width:560px){
+    .gauges-expanded{gap:8px;padding:10px 10px 10px}
+    .gauges-expanded .gauge .gbox{max-width:170px}
+    .gauges-expanded .gtxt{padding-top:16%;justify-content:center;gap:2px}
+    .gauges-expanded .gico,.gauges-expanded .gico svg{width:18px;height:18px}
+    .gauges-expanded .gico{position:static;top:auto;margin:0 0 2px}
+    .gauges-expanded .gline{position:static;top:auto;gap:3px}
+    .gauges-expanded .gauge .gnum{font-size:clamp(21px,6.6cqi,28px);letter-spacing:-.01em}
+    .gauges-expanded .gline .gunit,.gauges-expanded .gunit{font-size:clamp(12px,3.4cqi,15px);margin:0}
+    .gauges-expanded .gauge .gset{margin-top:4px;font-size:clamp(10px,2.9cqi,12px);padding:3px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+    .gauges-expanded .gmode{font-size:12.5px;padding:5px 12px;margin-top:2px}
+  }
+
+  /* Quick settings: profile picker on the first row, presets below */
+  .quick[data-r="quickPresets"]{flex-wrap:wrap;row-gap:6px;padding:8px 12px}
+  .quick[data-r="quickPresets"] .qhead{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0}
+  .quick[data-r="quickPresets"] .qpres{display:flex;gap:6px;flex:1 1 100%;min-width:0}
+  .quick[data-r="quickPresets"] .qpres .pre{flex:1 1 0}
+  .qprof{flex:1 1 auto;min-width:0;max-width:100%;height:30px;padding:0 28px 0 10px;border-radius:11px;border:1px solid #cbdcef;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230066cc' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+    -webkit-appearance:none;appearance:none;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 2px 5px rgba(50,70,110,.06)}
+  .qprof.act{border-color:#2b84ff;color:#0056d6;box-shadow:0 0 0 2px rgba(43,132,255,.18)}
+  .qprof:disabled{opacity:.6;cursor:default}
+  @media (max-width:820px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
+  @container (max-width:760px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
+  @media (max-width:600px){.quick[data-r="quickPresets"]{padding:7px 9px}.quick[data-r="quickPresets"] .qt{font-size:11px}.qprof{font-size:16px;height:32px}.quick[data-r="quickPresets"] .pre{font-size:11px;padding:5px 3px}}
+
+  /* Profile editor and dialogs on phones: bottom sheet with sticky header and actions */
+  .mcard{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .modal{overscroll-behavior:contain}
+  @media (max-width:600px){
+    .modal{padding:12px 0 0;align-items:flex-end}
+    .modal .mcard,.mcard{max-width:none;width:100%;margin:0;max-height:calc(100dvh - 12px);border-radius:24px 24px 0 0;padding:0 16px;
+      background:linear-gradient(180deg,#ffffff 0%,#f3f8fd 100%)}
+    .mcard > .mhead{position:sticky;top:0;z-index:3;margin:0 -16px 12px;padding:14px 16px 10px;background:rgba(255,255,255,.97);gap:10px}
+    .mhead h3{font-size:17px;line-height:1.25;min-width:0}
+    .mhead .x{flex:none;width:32px;height:32px}
+    .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+    .mhead + .fields{grid-template-columns:minmax(0,1fr) 108px}
+    .fields label{min-width:0;font-size:11.5px;justify-content:flex-end;gap:5px}
+    .fields select,.fields input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:9px 10px;text-overflow:ellipsis}
+    .seg{margin-bottom:14px}
+    .seg button{padding:9px 6px;font-size:13.5px}
+    .mcard h4{margin:14px 0 6px}
+    .ptable{grid-template-columns:1fr;padding:4px 12px;gap:0}
+    .ptable.pedit > div.prow{grid-template-columns:minmax(0,1fr) auto 26px;padding:6px 0}
+    .prow .pin input{width:84px;font-size:16px;padding:5px 7px}
+    .prow .preset{width:26px;height:26px}
+    .checks li{align-items:flex-start;font-size:12.5px;line-height:1.35}
+    .confirm{font-size:12.5px;line-height:1.4}
+    .confirm input{flex:none;width:18px;height:18px;margin:1px 0 0}
+    .mcard > .mfoot{position:sticky;bottom:0;z-index:3;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+      background:rgba(255,255,255,.97);display:flex;flex-wrap:wrap;gap:8px;justify-content:stretch!important}
+    .mcard > .mfoot button{flex:1 1 0;min-width:0;padding:11px 6px;font-size:13.5px;line-height:1.2;white-space:normal}
+    .mcard > .mfoot button.primary:nth-child(n+4){flex:1 1 100%}
+    .confirm-card .confirm-body,.param-info-body{padding-bottom:4px}
+  }
   `;
 
 
@@ -2846,7 +2920,9 @@
             </div>
           </div>
           </div>
-          <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
+          <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
+            <select class="qprof" data-r="qProf" data-qprof="1" aria-label="${esc(t('qp_label'))}"></select></div>
+            <div class="qpres">${presetBtns}</div></div>
         </div>
 
         <div class="dash-col dash-col-right">
@@ -3008,6 +3084,7 @@
         if (t.dataset?.action === 'soft') { this._soft = t.checked; this._save('soft', this._soft); }
         if (t.dataset?.cser) this._toggleSeries(t.dataset.cser, t.checked);
         if (t.dataset?.set) this._setChange(t);
+        if (t.dataset?.qprof) this._quickProfile(t);
       });
       root.addEventListener('pointermove', e => {
         const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
@@ -3441,6 +3518,7 @@
         b.disabled = this._lockedV || this._lockedA || !s.espOnline;
       });
 
+      this._updateQuickProfiles(s);
       this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
       this._sampleSeries(now);
       if (this._page === 'home') { this._drawChart(); if (this._tab === 'stats') this._drawStats(); }
@@ -3834,7 +3912,7 @@
           <button class="primary" data-action="modal-close">${esc(t('close'))}</button>
         </div>
       </div>`;
-      this._r.modal.classList.add('show');
+      this._showModal();
     }
 
     _showUnlockConfirm(target) {
@@ -3859,7 +3937,7 @@
           <button class="primary danger-btn" data-action="confirm-unlock" data-target="${target}">${esc(btn)}</button>
         </div>
       </div>`;
-      this._r.modal.classList.add('show');
+      this._showModal();
     }
     _setChange(el) {
       if (this._ro) { this._setSig = ''; this._updateSettings(); return undefined; }
@@ -4030,15 +4108,15 @@
       } catch (_) { this._toast(this._t('failed')); }
       return undefined;
     }
-    _confirmAsk(msg, btn, cb) {
+    _confirmAsk(msg, btn, cb, danger = true) {
       this._confirmCb = cb;
       this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
         <div class="mhead"><h3>${esc(this._t('pf_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
         <div class="confirm-body"><p class="confirm-msg">${esc(msg)}</p></div>
         <div class="mfoot" style="justify-content:flex-end; gap:10px;">
           <button data-action="modal-close">${esc(this._t('cancel'))}</button>
-          <button class="primary danger-btn" data-action="confirm-ok">${esc(btn)}</button></div></div>`;
-      this._r.modal.classList.add('show');
+          <button class="primary${danger ? ' danger-btn' : ''}" data-action="confirm-ok">${esc(btn)}</button></div></div>`;
+      this._showModal();
     }
 
     _openProfile(o = {}) {
@@ -4097,11 +4175,71 @@
           <button data-action="pm-apply" data-r="pmApply">${esc(t('apply'))}</button>
           <button class="primary" data-action="pm-apply-on" data-r="pmApplyOn">${esc(t('apply_on'))}</button></div></div>`;
       ['pmTable', 'pmChecks', 'pmStatus', 'pmApply', 'pmApplyOn', 'pmSave', 'pmWsLbl', 'pmAsk', 'pmAskTxt', 'pmResetAll'].forEach(k => { this._r[k] = this._r.modal.querySelector(`[data-r="${k}"]`); });
-      this._r.modal.classList.add('show');
+      this._showModal();
       this._pmRefresh();
       return undefined;
     }
-    _closeModal() { this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = ''; }
+    /* opens the modal over the visible viewport even when a Home Assistant ancestor
+       (transform, containment) would otherwise anchor the fixed overlay to the card */
+    _showModal() {
+      const m = this._r.modal; if (!m) return;
+      m.classList.add('show');
+      this._fitModal();
+      if (!this._fitBound) {
+        this._fitBound = () => this._fitModal();
+        window.addEventListener('resize', this._fitBound);
+        window.addEventListener('scroll', this._fitBound, true);
+        window.visualViewport?.addEventListener('resize', this._fitBound);
+      }
+    }
+    _fitModal() {
+      const m = this._r.modal; if (!m || !m.classList.contains('show')) return;
+      m.style.top = m.style.left = m.style.width = m.style.height = ''; m.style.inset = '';
+      const r = m.getBoundingClientRect(), vv = window.visualViewport;
+      const vw = vv?.width || window.innerWidth, vh = vv?.height || window.innerHeight;
+      if (Math.abs(r.left) > 1 || Math.abs(r.top) > 1 || Math.abs(r.width - vw) > 1 || Math.abs(r.height - vh) > 1) {
+        m.style.inset = 'auto'; m.style.left = `${-r.left}px`; m.style.top = `${-r.top}px`;
+        m.style.width = `${vw}px`; m.style.height = `${vh}px`;
+      }
+    }
+    _closeModal() {
+      this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = '';
+      if (this._fitBound) {
+        window.removeEventListener('resize', this._fitBound);
+        window.removeEventListener('scroll', this._fitBound, true);
+        window.visualViewport?.removeEventListener('resize', this._fitBound);
+        this._fitBound = null;
+      }
+    }
+    /* quick settings: pick one of the profiles created on the Profiles page */
+    _updateQuickProfiles(s) {
+      const sel = this._r.qProf; if (!sel) return;
+      const t = (k, p) => this._t(k, p), slots = this._slots();
+      const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+      const cur = list.find(x => this._profile && x.name === this._profile.label);
+      const sig = JSON.stringify([list.map(x => [x.id, x.slot, x.name, !!x.written]), cur?.id || '', this._ro, this._lang]);
+      if (sig !== this._qpSig) {
+        this._qpSig = sig;
+        const opts = [`<option value="">${esc(list.length ? t('qp_choose') : t('qp_none'))}</option>`]
+          .concat(list.map(x => `<option value="${esc(x.id)}">${esc(`${x.slot} · ${x.name}`)}</option>`));
+        if (!this._ro && list.length < slots.length) opts.push(`<option value="__new">${esc(t('qp_new'))}</option>`);
+        sel.innerHTML = opts.join('');
+      }
+      if (document.activeElement !== this && sel.value !== (cur?.id || '')) sel.value = cur?.id || '';
+      sel.classList.toggle('act', !!cur);
+      sel.disabled = this._ro || !s.espOnline;
+    }
+    _quickProfile(sel) {
+      const id = sel.value, reset = () => { this._qpSig = ''; this._updateQuickProfiles(this._state()); };
+      if (!id) return reset();
+      if (id === '__new') { reset(); return this._openProfile({}); }
+      const pr = this._profiles().find(x => x.id === id); if (!pr) return reset();
+      const s = this._state(), canLoad = pr.written && this._memOk() && this._avail('mem_recall');
+      reset();
+      if (!canLoad) return this._openProfile(pr); /* not in module memory yet: the editor asks for confirmation before writing */
+      if (s.on) return this._toast(this._t('pf_load_off'));
+      return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
+    }
     _pmInput(el) {
       const pm = this._pm; if (!pm) return;
       const k = el.dataset.pm;

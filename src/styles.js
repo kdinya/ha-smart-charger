@@ -1856,4 +1856,74 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 /* ESP link lost: the last values stay visible but dimmed for a short grace period */
 .shell.stale .psu-cell,.shell.stale .gauges,.shell.stale .dash-stats-col,.shell.stale .info-row,.shell.stale .ctl .val{opacity:.5;transition:opacity .3s}
 .shell.stale .ctl,.shell.stale .pwr-cell,.shell.stale .quick,.shell.stale .sctl,.shell.stale .banner button{pointer-events:none}
+/* Narrow screens: gauges scaled to the arc so values and icons stay inside it */
+@media (max-width:600px){
+  .gauges-expanded{gap:8px;padding:10px 10px 10px}
+  .gauges-expanded .gauge .gbox{max-width:170px}
+  .gauges-expanded .gtxt{padding-top:16%;justify-content:center;gap:2px}
+  .gauges-expanded .gico,.gauges-expanded .gico svg{width:18px;height:18px}
+  .gauges-expanded .gico{position:static;top:auto;margin:0 0 2px}
+  .gauges-expanded .gline{position:static;top:auto;gap:3px}
+  .gauges-expanded .gauge .gnum{font-size:clamp(21px,6.6vw,28px);letter-spacing:-.01em}
+  .gauges-expanded .gline .gunit,.gauges-expanded .gunit{font-size:clamp(12px,3.4vw,15px);margin:0}
+  .gauges-expanded .gauge .gset{margin-top:4px;font-size:clamp(10px,2.9vw,12px);padding:3px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+  .gauges-expanded .gmode{font-size:12.5px;padding:5px 12px;margin-top:2px}
+}
+@container (max-width:560px){
+  .gauges-expanded{gap:8px;padding:10px 10px 10px}
+  .gauges-expanded .gauge .gbox{max-width:170px}
+  .gauges-expanded .gtxt{padding-top:16%;justify-content:center;gap:2px}
+  .gauges-expanded .gico,.gauges-expanded .gico svg{width:18px;height:18px}
+  .gauges-expanded .gico{position:static;top:auto;margin:0 0 2px}
+  .gauges-expanded .gline{position:static;top:auto;gap:3px}
+  .gauges-expanded .gauge .gnum{font-size:clamp(21px,6.6cqi,28px);letter-spacing:-.01em}
+  .gauges-expanded .gline .gunit,.gauges-expanded .gunit{font-size:clamp(12px,3.4cqi,15px);margin:0}
+  .gauges-expanded .gauge .gset{margin-top:4px;font-size:clamp(10px,2.9cqi,12px);padding:3px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+  .gauges-expanded .gmode{font-size:12.5px;padding:5px 12px;margin-top:2px}
+}
+
+/* Quick settings: profile picker on the first row, presets below */
+.quick[data-r="quickPresets"]{flex-wrap:wrap;row-gap:6px;padding:8px 12px}
+.quick[data-r="quickPresets"] .qhead{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0}
+.quick[data-r="quickPresets"] .qpres{display:flex;gap:6px;flex:1 1 100%;min-width:0}
+.quick[data-r="quickPresets"] .qpres .pre{flex:1 1 0}
+.qprof{flex:1 1 auto;min-width:0;max-width:100%;height:30px;padding:0 28px 0 10px;border-radius:11px;border:1px solid #cbdcef;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230066cc' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  -webkit-appearance:none;appearance:none;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 2px 5px rgba(50,70,110,.06)}
+.qprof.act{border-color:#2b84ff;color:#0056d6;box-shadow:0 0 0 2px rgba(43,132,255,.18)}
+.qprof:disabled{opacity:.6;cursor:default}
+@media (max-width:820px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
+@container (max-width:760px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
+@media (max-width:600px){.quick[data-r="quickPresets"]{padding:7px 9px}.quick[data-r="quickPresets"] .qt{font-size:11px}.qprof{font-size:16px;height:32px}.quick[data-r="quickPresets"] .pre{font-size:11px;padding:5px 3px}}
+
+/* Profile editor and dialogs on phones: bottom sheet with sticky header and actions */
+.mcard{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.modal{overscroll-behavior:contain}
+@media (max-width:600px){
+  .modal{padding:12px 0 0;align-items:flex-end}
+  .modal .mcard,.mcard{max-width:none;width:100%;margin:0;max-height:calc(100dvh - 12px);border-radius:24px 24px 0 0;padding:0 16px;
+    background:linear-gradient(180deg,#ffffff 0%,#f3f8fd 100%)}
+  .mcard > .mhead{position:sticky;top:0;z-index:3;margin:0 -16px 12px;padding:14px 16px 10px;background:rgba(255,255,255,.97);gap:10px}
+  .mhead h3{font-size:17px;line-height:1.25;min-width:0}
+  .mhead .x{flex:none;width:32px;height:32px}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+  .mhead + .fields{grid-template-columns:minmax(0,1fr) 108px}
+  .fields label{min-width:0;font-size:11.5px;justify-content:flex-end;gap:5px}
+  .fields select,.fields input{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:9px 10px;text-overflow:ellipsis}
+  .seg{margin-bottom:14px}
+  .seg button{padding:9px 6px;font-size:13.5px}
+  .mcard h4{margin:14px 0 6px}
+  .ptable{grid-template-columns:1fr;padding:4px 12px;gap:0}
+  .ptable.pedit > div.prow{grid-template-columns:minmax(0,1fr) auto 26px;padding:6px 0}
+  .prow .pin input{width:84px;font-size:16px;padding:5px 7px}
+  .prow .preset{width:26px;height:26px}
+  .checks li{align-items:flex-start;font-size:12.5px;line-height:1.35}
+  .confirm{font-size:12.5px;line-height:1.4}
+  .confirm input{flex:none;width:18px;height:18px;margin:1px 0 0}
+  .mcard > .mfoot{position:sticky;bottom:0;z-index:3;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(255,255,255,.97);display:flex;flex-wrap:wrap;gap:8px;justify-content:stretch!important}
+  .mcard > .mfoot button{flex:1 1 0;min-width:0;padding:11px 6px;font-size:13.5px;line-height:1.2;white-space:normal}
+  .mcard > .mfoot button.primary:nth-child(n+4){flex:1 1 100%}
+  .confirm-card .confirm-body,.param-info-body{padding-bottom:4px}
+}
 `;

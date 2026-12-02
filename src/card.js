@@ -339,7 +339,9 @@ class HaSmartChargerCard extends HTMLElement {
           </div>
         </div>
         </div>
-        <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
+        <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
+          <select class="qprof" data-r="qProf" data-qprof="1" aria-label="${esc(t('qp_label'))}"></select></div>
+          <div class="qpres">${presetBtns}</div></div>
       </div>
 
       <div class="dash-col dash-col-right">
@@ -501,6 +503,7 @@ class HaSmartChargerCard extends HTMLElement {
       if (t.dataset?.action === 'soft') { this._soft = t.checked; this._save('soft', this._soft); }
       if (t.dataset?.cser) this._toggleSeries(t.dataset.cser, t.checked);
       if (t.dataset?.set) this._setChange(t);
+      if (t.dataset?.qprof) this._quickProfile(t);
     });
     root.addEventListener('pointermove', e => {
       const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
@@ -934,6 +937,7 @@ class HaSmartChargerCard extends HTMLElement {
       b.disabled = this._lockedV || this._lockedA || !s.espOnline;
     });
 
+    this._updateQuickProfiles(s);
     this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
     this._sampleSeries(now);
     if (this._page === 'home') { this._drawChart(); if (this._tab === 'stats') this._drawStats(); }
@@ -1327,7 +1331,7 @@ class HaSmartChargerCard extends HTMLElement {
         <button class="primary" data-action="modal-close">${esc(t('close'))}</button>
       </div>
     </div>`;
-    this._r.modal.classList.add('show');
+    this._showModal();
   }
 
   _showUnlockConfirm(target) {
@@ -1352,7 +1356,7 @@ class HaSmartChargerCard extends HTMLElement {
         <button class="primary danger-btn" data-action="confirm-unlock" data-target="${target}">${esc(btn)}</button>
       </div>
     </div>`;
-    this._r.modal.classList.add('show');
+    this._showModal();
   }
   _setChange(el) {
     if (this._ro) { this._setSig = ''; this._updateSettings(); return undefined; }
@@ -1523,15 +1527,15 @@ class HaSmartChargerCard extends HTMLElement {
     } catch (_) { this._toast(this._t('failed')); }
     return undefined;
   }
-  _confirmAsk(msg, btn, cb) {
+  _confirmAsk(msg, btn, cb, danger = true) {
     this._confirmCb = cb;
     this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
       <div class="mhead"><h3>${esc(this._t('pf_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
       <div class="confirm-body"><p class="confirm-msg">${esc(msg)}</p></div>
       <div class="mfoot" style="justify-content:flex-end; gap:10px;">
         <button data-action="modal-close">${esc(this._t('cancel'))}</button>
-        <button class="primary danger-btn" data-action="confirm-ok">${esc(btn)}</button></div></div>`;
-    this._r.modal.classList.add('show');
+        <button class="primary${danger ? ' danger-btn' : ''}" data-action="confirm-ok">${esc(btn)}</button></div></div>`;
+    this._showModal();
   }
 
   _openProfile(o = {}) {
@@ -1590,11 +1594,71 @@ class HaSmartChargerCard extends HTMLElement {
         <button data-action="pm-apply" data-r="pmApply">${esc(t('apply'))}</button>
         <button class="primary" data-action="pm-apply-on" data-r="pmApplyOn">${esc(t('apply_on'))}</button></div></div>`;
     ['pmTable', 'pmChecks', 'pmStatus', 'pmApply', 'pmApplyOn', 'pmSave', 'pmWsLbl', 'pmAsk', 'pmAskTxt', 'pmResetAll'].forEach(k => { this._r[k] = this._r.modal.querySelector(`[data-r="${k}"]`); });
-    this._r.modal.classList.add('show');
+    this._showModal();
     this._pmRefresh();
     return undefined;
   }
-  _closeModal() { this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = ''; }
+  /* opens the modal over the visible viewport even when a Home Assistant ancestor
+     (transform, containment) would otherwise anchor the fixed overlay to the card */
+  _showModal() {
+    const m = this._r.modal; if (!m) return;
+    m.classList.add('show');
+    this._fitModal();
+    if (!this._fitBound) {
+      this._fitBound = () => this._fitModal();
+      window.addEventListener('resize', this._fitBound);
+      window.addEventListener('scroll', this._fitBound, true);
+      window.visualViewport?.addEventListener('resize', this._fitBound);
+    }
+  }
+  _fitModal() {
+    const m = this._r.modal; if (!m || !m.classList.contains('show')) return;
+    m.style.top = m.style.left = m.style.width = m.style.height = ''; m.style.inset = '';
+    const r = m.getBoundingClientRect(), vv = window.visualViewport;
+    const vw = vv?.width || window.innerWidth, vh = vv?.height || window.innerHeight;
+    if (Math.abs(r.left) > 1 || Math.abs(r.top) > 1 || Math.abs(r.width - vw) > 1 || Math.abs(r.height - vh) > 1) {
+      m.style.inset = 'auto'; m.style.left = `${-r.left}px`; m.style.top = `${-r.top}px`;
+      m.style.width = `${vw}px`; m.style.height = `${vh}px`;
+    }
+  }
+  _closeModal() {
+    this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = '';
+    if (this._fitBound) {
+      window.removeEventListener('resize', this._fitBound);
+      window.removeEventListener('scroll', this._fitBound, true);
+      window.visualViewport?.removeEventListener('resize', this._fitBound);
+      this._fitBound = null;
+    }
+  }
+  /* quick settings: pick one of the profiles created on the Profiles page */
+  _updateQuickProfiles(s) {
+    const sel = this._r.qProf; if (!sel) return;
+    const t = (k, p) => this._t(k, p), slots = this._slots();
+    const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+    const cur = list.find(x => this._profile && x.name === this._profile.label);
+    const sig = JSON.stringify([list.map(x => [x.id, x.slot, x.name, !!x.written]), cur?.id || '', this._ro, this._lang]);
+    if (sig !== this._qpSig) {
+      this._qpSig = sig;
+      const opts = [`<option value="">${esc(list.length ? t('qp_choose') : t('qp_none'))}</option>`]
+        .concat(list.map(x => `<option value="${esc(x.id)}">${esc(`${x.slot} · ${x.name}`)}</option>`));
+      if (!this._ro && list.length < slots.length) opts.push(`<option value="__new">${esc(t('qp_new'))}</option>`);
+      sel.innerHTML = opts.join('');
+    }
+    if (document.activeElement !== this && sel.value !== (cur?.id || '')) sel.value = cur?.id || '';
+    sel.classList.toggle('act', !!cur);
+    sel.disabled = this._ro || !s.espOnline;
+  }
+  _quickProfile(sel) {
+    const id = sel.value, reset = () => { this._qpSig = ''; this._updateQuickProfiles(this._state()); };
+    if (!id) return reset();
+    if (id === '__new') { reset(); return this._openProfile({}); }
+    const pr = this._profiles().find(x => x.id === id); if (!pr) return reset();
+    const s = this._state(), canLoad = pr.written && this._memOk() && this._avail('mem_recall');
+    reset();
+    if (!canLoad) return this._openProfile(pr); /* not in module memory yet: the editor asks for confirmation before writing */
+    if (s.on) return this._toast(this._t('pf_load_off'));
+    return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
+  }
   _pmInput(el) {
     const pm = this._pm; if (!pm) return;
     const k = el.dataset.pm;
