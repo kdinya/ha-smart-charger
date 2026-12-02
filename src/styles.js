@@ -339,23 +339,17 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   padding: 2px 8px;
 }
 
-/* Wide screen: lift the gauges block to the very top edge of the card */
+/* Wide screen: head spans full width of left column, right column starts flush at top */
 @media (min-width: 821px) {
   .head {
-    max-width: calc(46% - 10px);
-    margin-bottom: 0;
-  }
-  .page[data-page="home"].act .dash-col-right {
-    margin-top: -62px;
+    width: 100%;
+    margin-bottom: 2px;
   }
 }
 @container (min-width: 821px) {
   .head {
-    max-width: calc(46% - 10px);
-    margin-bottom: 0;
-  }
-  .page[data-page="home"].act .dash-col-right {
-    margin-top: -62px;
+    width: 100%;
+    margin-bottom: 2px;
   }
 }
 
@@ -512,19 +506,19 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   50% { transform: scale(1.08); opacity: 0.92; }
 }
 
-/* Modal Styling - Light Glossy Neumorphic */
+/* Modal Styling - Centered in viewport screen, never overflow outside */
 .modal {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(15, 28, 52, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(15, 28, 52, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: none;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 10000;
   padding: 16px;
-  border-radius: 32px;
+  box-sizing: border-box;
 }
 .modal.show {
   display: flex;
@@ -532,16 +526,49 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .mcard {
   width: 100%;
   max-width: 520px;
-  max-height: 88vh;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 28px;
   box-shadow: 0 24px 60px rgba(15, 35, 75, 0.35), 0 4px 16px rgba(0, 0, 0, 0.08);
-  padding: 24px;
+  padding: 22px;
   color: #1e293b;
   position: relative;
+  box-sizing: border-box;
+  margin: auto;
 }
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10001;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+.srcb.both{color:#6d28d9;background:rgba(245,243,255,.9);border-color:rgba(167,139,250,.65)}
+.srcb.both .src-ico{color:#7c3aed}
+.pwr-status-text{display:none !important;}
 .mhead {
   display: flex;
   align-items: center;
@@ -837,25 +864,56 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     flex-direction: column;
     gap: 12px;
   }
-  .dash-col-left, .dash-col-right {
+  .dash-col-left, .dash-col-right, .ctl-stack {
     display: contents;
   }
-  .psu-cell {
+  .head {
     order: 1;
+    width: 100%;
   }
-  .gauges {
+  .banner {
+    order: 1;
+    width: 100%;
+  }
+  .psu-cell {
     order: 2;
   }
-  .ctlV {
-    order: 3;
+  .dash-col-left > .alert {
+    order: 2;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin: 4px 0;
   }
-  .ctlA {
+  .info-row {
+    order: 3;
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .gauges {
     order: 4;
   }
-  .dash-sub-row {
+  .ctlV {
     order: 5;
+  }
+  .ctlA {
+    order: 6;
+  }
+  .dash-sub-row {
+    order: 7;
+    display: grid;
     grid-template-columns: 1fr 130px;
     gap: 10px;
+    width: 100%;
+  }
+  .quick {
+    order: 8;
+  }
+  .dash-prot-card {
+    order: 9;
   }
   .pwr-cell {
     width: 130px;
@@ -992,25 +1050,56 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     flex-direction: column;
     gap: 12px;
   }
-  .dash-col-left, .dash-col-right {
+  .dash-col-left, .dash-col-right, .ctl-stack {
     display: contents;
   }
-  .psu-cell {
+  .head {
     order: 1;
+    width: 100%;
   }
-  .gauges {
+  .banner {
+    order: 1;
+    width: 100%;
+  }
+  .psu-cell {
     order: 2;
   }
-  .ctlV {
-    order: 3;
+  .dash-col-left > .alert {
+    order: 2;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin: 4px 0;
   }
-  .ctlA {
+  .info-row {
+    order: 3;
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .gauges {
     order: 4;
   }
-  .dash-sub-row {
+  .ctlV {
     order: 5;
+  }
+  .ctlA {
+    order: 6;
+  }
+  .dash-sub-row {
+    order: 7;
+    display: grid;
     grid-template-columns: 1fr 130px;
     gap: 10px;
+    width: 100%;
+  }
+  .quick {
+    order: 8;
+  }
+  .dash-prot-card {
+    order: 9;
   }
   .pwr-cell {
     width: 130px;
@@ -1479,8 +1568,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .alert.open .al-info svg{color:#fff}
 .al-more{display:none;padding:0 14px 12px 40px;font-size:12.5px;font-weight:500;line-height:1.5;color:inherit;opacity:.9}
 .alert.open .al-more{display:block}
-@media (max-width: 820px){.dash-col-left > .alert{order:1}}
-@container (max-width: 760px){.dash-col-left > .alert{order:1}}
+@media (max-width: 820px){.dash-col-left > .alert{order:2}}
+@container (max-width: 760px){.dash-col-left > .alert{order:2}}
 
 /* Profiles page */
 .ppage{display:flex;flex-direction:column;gap:12px}
@@ -1590,12 +1679,17 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 
 /* The input metrics and V/A controls move as one group so the control bottom
    aligns with the protection panel without separating the metrics from voltage. */
-.ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (min-width: 821px){
-  .dash-col-left > .ctl-stack{margin-top:auto}
+  .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:auto}
 }
 @container (min-width: 761px){
-  .dash-col-left > .ctl-stack{margin-top:auto}
+  .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:auto}
+}
+@media (max-width: 820px){
+  .ctl-stack{display:contents !important}
+}
+@container (max-width: 760px){
+  .ctl-stack{display:contents !important}
 }
 
 @media (max-width: 600px){
@@ -1608,16 +1702,78 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
 }
 
-/* Header temperature chips sit directly beside the ESP32 badge. */
-.head .title h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.head-temp-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
-.head-temp-row .temp-mini-cell{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:11px;white-space:nowrap;line-height:1.15}
-.head-temp-row .temp-icon svg{width:13px;height:13px}
-.head-temp-row .temp-label{font-size:10px;font-weight:600}
-.head-temp-row .temp-val{font-size:12px;font-weight:800}
-.head-temp-row .temp-unit{font-size:10px}
+/* Header layout & temperature chips: stacked vertically on wide screen, right-aligned with V/A controls */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.head .title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.head .title-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.head .title h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.head .title p {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  margin: 0;
+}
+.head-temp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.head-temp-row .temp-mini-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  font-size: 11px;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.head-temp-row .temp-icon svg {
+  width: 13px;
+  height: 13px;
+}
+.head-temp-row .temp-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+}
+.head-temp-row .temp-val {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+}
+.head-temp-row .temp-unit {
+  font-size: 10px;
+  color: #64748b;
+}
 @media (max-width:600px){
-  .head .title h1{font-size:clamp(17px,5vw,22px);gap:5px}
+  .head .title-top h1{font-size:clamp(17px,5vw,22px);gap:5px}
   .head-temp-row{gap:3px}
   .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
   .head-temp-row .temp-label{font-size:9px}

@@ -52,8 +52,15 @@ const ctx = {
   },
   setInterval() { return 1; },
   clearInterval() {},
-  setTimeout() { return 1; },
-  clearTimeout() {},
+  setTimeout(fn, ms) {
+    const id = ctx._timers.length + 1;
+    ctx._timers.push({ id, fn, ms });
+    return id;
+  },
+  clearTimeout(id) {
+    ctx._timers = ctx._timers.filter(t => t.id !== id);
+  },
+  _timers: [],
   window: {},
   console
 };
@@ -141,6 +148,14 @@ assert.equal(ahNum.toFixed(1), '15.5', 'Ah data must be formatted with 1 decimal
 mockStates['sensor.test_vin'].state = '12.8';
 state = card._state();
 assert.equal(state.source, 'battery', 'Source at 12.8V should detect battery');
+
+// 2d. Test combined source: Mains + Battery (VIN=24V, output OFF, VOUT=13.2V)
+mockStates['sensor.test_vin'].state = '24.0';
+mockStates['sensor.test_vout'].state = '13.2';
+mockStates['switch.test_output'].state = 'off';
+state = card._state();
+assert.equal(state.source, 'both', 'Vin>=20V with battery present on output terminals should detect both');
+mockStates['switch.test_output'].state = 'on';
 
 // 3. Test that setpoints execute service calls when unlocked
 const services = [];
@@ -252,5 +267,19 @@ for (const el of requiredLayoutElements) {
     `Layout regression: required main tab layout element or class "${el}" is missing from the card!`
   );
 }
+
+
+// 8. Test 15-second auto-lock after setting V or A
+card._lockedV = false;
+card._lockedA = false;
+card._scheduleAutoLock();
+assert.ok(ctx._timers.some(t => t.ms === 15000), 'Auto-lock timer must be scheduled for 15000ms');
+
+// Simulate 15 seconds passing with no changes
+const timer = ctx._timers.find(t => t.ms === 15000);
+assert.ok(timer, 'Timer must exist');
+timer.fn();
+assert.equal(card._lockedV, true, 'Voltage must auto-lock after 15s');
+assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
 
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

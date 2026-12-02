@@ -18,7 +18,7 @@ class HaSmartChargerCard extends HTMLElement {
     this._cfg = null; this._hass = null; this._built = false; this._r = {};
     this._samples = []; this._events = []; this._tab = 'chart'; this._lockedV = true; this._lockedA = true;
     this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
-    this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._resolvedEntities = {};
+    this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._autoLockTimer = null; this._resolvedEntities = {};
     this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
   }
 
@@ -133,6 +133,15 @@ class HaSmartChargerCard extends HTMLElement {
     if (!id || !this._ok(key)) return Promise.resolve(false);
     return this._call('number', 'set_value', { entity_id: id, value: Number(value) }).then(() => true);
   }
+
+  _scheduleAutoLock() {
+    if (this._autoLockTimer) clearTimeout(this._autoLockTimer);
+    this._autoLockTimer = setTimeout(() => {
+      if (!this._lockedV || !this._lockedA) {
+        this._toggleLock(true);
+      }
+    }, 15000);
+  }
   _toast(msg) {
     const el = this._r.toast; if (!el) return;
     el.textContent = msg; el.classList.add('show');
@@ -159,13 +168,31 @@ class HaSmartChargerCard extends HTMLElement {
       const srcRaw = this._raw('source') || this._raw('power_source');
       if (srcRaw) {
         const sLow = srcRaw.toLowerCase();
-        if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) source = 'battery';
-        else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) source = 'mains';
-        else source = srcRaw;
+        if ((sLow.includes('мереж') || sLow.includes('grid') || sLow.includes('mains')) && (sLow.includes('акб') || sLow.includes('batt'))) {
+          source = 'both';
+        } else if (sLow.includes('both') || sLow.includes('обидва') || sLow.includes('разом') || sLow.includes('+')) {
+          source = 'both';
+        } else if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) {
+          source = 'battery';
+        } else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) {
+          source = 'mains';
+        } else {
+          source = srcRaw;
+        }
       } else {
         const vin = this._n('vin');
-        if (Number.isFinite(vin) && vin > 0) {
-          source = vin >= 21.0 ? 'mains' : 'battery';
+        const vout = this._n('voltage');
+        const hasVin = Number.isFinite(vin) && vin > 0;
+        const hasVout = Number.isFinite(vout) && vout >= 8.0;
+        const isBattConnected = hasVout && (!on || !!this._profile);
+        if (hasVin && vin >= 20.0 && isBattConnected) {
+          source = 'both';
+        } else if (hasVin && vin >= 20.0) {
+          source = 'mains';
+        } else if (hasVin && vin < 20.0) {
+          source = 'battery';
+        } else if (hasVout) {
+          source = 'battery';
         } else {
           source = 'mains';
         }
@@ -213,16 +240,30 @@ class HaSmartChargerCard extends HTMLElement {
   <aside class="side"><nav class="nav">${navHtml}</nav></aside>
   <main class="main">
     <div class="mnav">${mnavHtml}</div>
-    <header class="head">
-      <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
-    </header>
-    <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
-      <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
-      <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
 
   <div class="page act" data-page="home">
     <section class="dash-grid" data-r="dashGrid">
       <div class="dash-col dash-col-left">
+        <header class="head" data-r="head">
+          <div class="title">
+            <div class="title-top">
+              <h1>${esc(name)}</h1>
+              <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
+              <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
+            </div>
+            <p>${esc(t('sub'))}</p>
+          </div>
+          <span class="head-temp-row">
+            <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+            <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+          </span>
+        </header>
+
+        <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
+          <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
+          <button class="chip" data-action="off">${esc(t('off_btn'))}</button>
+        </div>
+
         <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
         <div class="alert" data-r="alert">
@@ -312,7 +353,7 @@ class HaSmartChargerCard extends HTMLElement {
             <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
               <div class="btn-bezel"><div class="btn-face"><span class="btn-icon">${ICON.power}</span></div></div>
             </button>
-            <span class="pwr-status-text" data-r="pwrStatusText">—</span>
+            <span class="pwr-status-text" data-r="pwrStatusText" style="display:none"></span>
           </div>
         </div>
         <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
@@ -466,6 +507,7 @@ class HaSmartChargerCard extends HTMLElement {
         if (target === 'v') this._toggleLockV(false);
         else if (target === 'a') this._toggleLockA(false);
         else this._toggleLock(false);
+        this._scheduleAutoLock();
         return this._closeModal();
       }
       case 'param-info': return this._showParamInfo(el.dataset.code, el.dataset.eid);
@@ -531,6 +573,8 @@ class HaSmartChargerCard extends HTMLElement {
     this._lockedV = typeof force === 'boolean' ? force : !this._lockedV;
     this._save('lock_v', this._lockedV);
     this._log(this._t(this._lockedV ? 'ev_lock_v_on' : 'ev_lock_v_off'));
+    if (!this._lockedV) this._scheduleAutoLock();
+    else if (this._lockedA && this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
     this._update();
   }
   _toggleLockA(force) {
@@ -538,12 +582,16 @@ class HaSmartChargerCard extends HTMLElement {
     this._lockedA = typeof force === 'boolean' ? force : !this._lockedA;
     this._save('lock_a', this._lockedA);
     this._log(this._t(this._lockedA ? 'ev_lock_a_on' : 'ev_lock_a_off'));
+    if (!this._lockedA) this._scheduleAutoLock();
+    else if (this._lockedV && this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
     this._update();
   }
   _toggleLock(force) {
     const target = typeof force === 'boolean' ? force : (!this._lockedV || !this._lockedA);
     this._toggleLockV(target);
     this._toggleLockA(target);
+    if (!target) this._scheduleAutoLock();
+    else if (this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
   }
   _guard(kind) {
     const s = this._state();
@@ -570,6 +618,7 @@ class HaSmartChargerCard extends HTMLElement {
       next = clamp(Math.round((cur + dir * step) * 20) / 20, 0, max);
       next = Number(next.toFixed(2));
     }
+    this._scheduleAutoLock();
     this._setNumber(key, next).catch(() => this._toast(this._t('toast_err')));
   }
   _sliderInput(el) {
@@ -591,6 +640,7 @@ class HaSmartChargerCard extends HTMLElement {
     this._drag[`val${kind}`] = v;
     const max = Number(el.max) || (kind === 'v' ? 24 : 20);
     el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
+    this._scheduleAutoLock();
     this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 1 : 2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
   }
   _sliderCommit(el) {
@@ -602,12 +652,14 @@ class HaSmartChargerCard extends HTMLElement {
     } else {
       val = clamp(Math.round(val * 20) / 20, 0, this._setpointMax(kind));
     }
+    this._scheduleAutoLock();
     delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
     if (!this._guard(kind)) { this._update(true); return; }
     this._setNumber(key, val).catch(() => this._toast(this._t('toast_err')));
   }
   async _preset(n) {
     if (!this._guard('v') || !this._guard('i')) return;
+    this._scheduleAutoLock();
     const x = (this._cfg.presets || DEFAULT_PRESETS)[n]; if (!x) return;
     try {
       await this._setNumber('voltage_set', x.voltage);
@@ -690,11 +742,13 @@ class HaSmartChargerCard extends HTMLElement {
         r.srcBadge.className = 'srcb off';
         r.srcBadge.title = t('src_offline');
       } else {
+        const isBoth = s.source === 'both';
         const isBat = s.source === 'battery';
-        if (r.srcLbl) this._txt(r.srcLbl, t(isBat ? 'src_battery' : 'src_mains'));
-        if (r.srcIco) r.srcIco.innerHTML = isBat ? ICON.battery : ICON.plug;
-        r.srcBadge.className = `srcb ${isBat ? 'battery' : 'mains'}`;
-        r.srcBadge.title = `${t('src_title')}: ${t(isBat ? 'src_battery' : 'src_mains')}`;
+        const srcKey = isBoth ? 'src_both' : (isBat ? 'src_battery' : 'src_mains');
+        if (r.srcLbl) this._txt(r.srcLbl, t(srcKey));
+        if (r.srcIco) r.srcIco.innerHTML = isBoth ? ICON.plug : (isBat ? ICON.battery : ICON.plug);
+        r.srcBadge.className = `srcb ${isBoth ? 'both' : (isBat ? 'battery' : 'mains')}`;
+        r.srcBadge.title = `${t('src_title')}: ${t(srcKey)}`;
       }
     }
     const fanState = this._raw('fan');

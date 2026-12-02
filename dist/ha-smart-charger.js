@@ -61,7 +61,7 @@
       ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
       alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
       alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
-      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
+      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_both: 'Мережа + АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
       pm_title: 'Профіль заряджання', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Свинцева АКБ',
       pm_cfg: 'Конфігурація', pm_target: 'Напруга заряду', pm_ah: 'Ємність АКБ, Ач', pm_rate: 'Струм заряду',
       pm_params: 'Параметри, що будуть записані', pm_checks: 'Перевірки перед запуском',
@@ -162,7 +162,7 @@
       ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
       alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
       alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
-      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
+      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_both: 'Mains + Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
       pm_title: 'Charging profile', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Lead-acid',
       pm_cfg: 'Configuration', pm_target: 'Charge voltage', pm_ah: 'Battery capacity, Ah', pm_rate: 'Charge current',
       pm_params: 'Parameters to be written', pm_checks: 'Pre-start checks',
@@ -791,23 +791,17 @@
     padding: 2px 8px;
   }
 
-  /* Wide screen: lift the gauges block to the very top edge of the card */
+  /* Wide screen: head spans full width of left column, right column starts flush at top */
   @media (min-width: 821px) {
     .head {
-      max-width: calc(46% - 10px);
-      margin-bottom: 0;
-    }
-    .page[data-page="home"].act .dash-col-right {
-      margin-top: -62px;
+      width: 100%;
+      margin-bottom: 2px;
     }
   }
   @container (min-width: 821px) {
     .head {
-      max-width: calc(46% - 10px);
-      margin-bottom: 0;
-    }
-    .page[data-page="home"].act .dash-col-right {
-      margin-top: -62px;
+      width: 100%;
+      margin-bottom: 2px;
     }
   }
 
@@ -964,19 +958,19 @@
     50% { transform: scale(1.08); opacity: 0.92; }
   }
 
-  /* Modal Styling - Light Glossy Neumorphic */
+  /* Modal Styling - Centered in viewport screen, never overflow outside */
   .modal {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    background: rgba(15, 28, 52, 0.45);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 28, 52, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 10000;
     padding: 16px;
-    border-radius: 32px;
+    box-sizing: border-box;
   }
   .modal.show {
     display: flex;
@@ -984,16 +978,49 @@
   .mcard {
     width: 100%;
     max-width: 520px;
-    max-height: 88vh;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     overflow-y: auto;
     background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
     border: 1px solid rgba(255, 255, 255, 0.95);
     border-radius: 28px;
     box-shadow: 0 24px 60px rgba(15, 35, 75, 0.35), 0 4px 16px rgba(0, 0, 0, 0.08);
-    padding: 24px;
+    padding: 22px;
     color: #1e293b;
     position: relative;
+    box-sizing: border-box;
+    margin: auto;
   }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10001;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+  .srcb.both{color:#6d28d9;background:rgba(245,243,255,.9);border-color:rgba(167,139,250,.65)}
+  .srcb.both .src-ico{color:#7c3aed}
+  .pwr-status-text{display:none !important;}
   .mhead {
     display: flex;
     align-items: center;
@@ -1289,25 +1316,56 @@
       flex-direction: column;
       gap: 12px;
     }
-    .dash-col-left, .dash-col-right {
+    .dash-col-left, .dash-col-right, .ctl-stack {
       display: contents;
     }
-    .psu-cell {
+    .head {
       order: 1;
+      width: 100%;
     }
-    .gauges {
+    .banner {
+      order: 1;
+      width: 100%;
+    }
+    .psu-cell {
       order: 2;
     }
-    .ctlV {
-      order: 3;
+    .dash-col-left > .alert {
+      order: 2;
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+      width: 100%;
+      margin: 4px 0;
     }
-    .ctlA {
+    .info-row {
+      order: 3;
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .gauges {
       order: 4;
     }
-    .dash-sub-row {
+    .ctlV {
       order: 5;
+    }
+    .ctlA {
+      order: 6;
+    }
+    .dash-sub-row {
+      order: 7;
+      display: grid;
       grid-template-columns: 1fr 130px;
       gap: 10px;
+      width: 100%;
+    }
+    .quick {
+      order: 8;
+    }
+    .dash-prot-card {
+      order: 9;
     }
     .pwr-cell {
       width: 130px;
@@ -1444,25 +1502,56 @@
       flex-direction: column;
       gap: 12px;
     }
-    .dash-col-left, .dash-col-right {
+    .dash-col-left, .dash-col-right, .ctl-stack {
       display: contents;
     }
-    .psu-cell {
+    .head {
       order: 1;
+      width: 100%;
     }
-    .gauges {
+    .banner {
+      order: 1;
+      width: 100%;
+    }
+    .psu-cell {
       order: 2;
     }
-    .ctlV {
-      order: 3;
+    .dash-col-left > .alert {
+      order: 2;
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+      width: 100%;
+      margin: 4px 0;
     }
-    .ctlA {
+    .info-row {
+      order: 3;
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .gauges {
       order: 4;
     }
-    .dash-sub-row {
+    .ctlV {
       order: 5;
+    }
+    .ctlA {
+      order: 6;
+    }
+    .dash-sub-row {
+      order: 7;
+      display: grid;
       grid-template-columns: 1fr 130px;
       gap: 10px;
+      width: 100%;
+    }
+    .quick {
+      order: 8;
+    }
+    .dash-prot-card {
+      order: 9;
     }
     .pwr-cell {
       width: 130px;
@@ -1931,8 +2020,8 @@
   .alert.open .al-info svg{color:#fff}
   .al-more{display:none;padding:0 14px 12px 40px;font-size:12.5px;font-weight:500;line-height:1.5;color:inherit;opacity:.9}
   .alert.open .al-more{display:block}
-  @media (max-width: 820px){.dash-col-left > .alert{order:1}}
-  @container (max-width: 760px){.dash-col-left > .alert{order:1}}
+  @media (max-width: 820px){.dash-col-left > .alert{order:2}}
+  @container (max-width: 760px){.dash-col-left > .alert{order:2}}
 
   /* Profiles page */
   .ppage{display:flex;flex-direction:column;gap:12px}
@@ -2042,12 +2131,17 @@
 
   /* The input metrics and V/A controls move as one group so the control bottom
      aligns with the protection panel without separating the metrics from voltage. */
-  .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
   @media (min-width: 821px){
-    .dash-col-left > .ctl-stack{margin-top:auto}
+    .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:auto}
   }
   @container (min-width: 761px){
-    .dash-col-left > .ctl-stack{margin-top:auto}
+    .ctl-stack{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:auto}
+  }
+  @media (max-width: 820px){
+    .ctl-stack{display:contents !important}
+  }
+  @container (max-width: 760px){
+    .ctl-stack{display:contents !important}
   }
 
   @media (max-width: 600px){
@@ -2060,16 +2154,78 @@
     .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
   }
 
-  /* Header temperature chips sit directly beside the ESP32 badge. */
-  .head .title h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .head-temp-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
-  .head-temp-row .temp-mini-cell{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:11px;white-space:nowrap;line-height:1.15}
-  .head-temp-row .temp-icon svg{width:13px;height:13px}
-  .head-temp-row .temp-label{font-size:10px;font-weight:600}
-  .head-temp-row .temp-val{font-size:12px;font-weight:800}
-  .head-temp-row .temp-unit{font-size:10px}
+  /* Header layout & temperature chips: stacked vertically on wide screen, right-aligned with V/A controls */
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+  .head .title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+  .head .title-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .head .title h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .head .title p {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin: 0;
+  }
+  .head-temp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .head-temp-row .temp-mini-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 9px;
+    font-size: 11px;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  .head-temp-row .temp-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .head-temp-row .temp-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .head-temp-row .temp-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  .head-temp-row .temp-unit {
+    font-size: 10px;
+    color: #64748b;
+  }
   @media (max-width:600px){
-    .head .title h1{font-size:clamp(17px,5vw,22px);gap:5px}
+    .head .title-top h1{font-size:clamp(17px,5vw,22px);gap:5px}
     .head-temp-row{gap:3px}
     .head-temp-row .temp-mini-cell{padding:2px 5px;gap:3px}
     .head-temp-row .temp-label{font-size:9px}
@@ -2340,7 +2496,7 @@
       this._cfg = null; this._hass = null; this._built = false; this._r = {};
       this._samples = []; this._events = []; this._tab = 'chart'; this._lockedV = true; this._lockedA = true;
       this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
-      this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._resolvedEntities = {};
+      this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._autoLockTimer = null; this._resolvedEntities = {};
       this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
     }
 
@@ -2455,6 +2611,15 @@
       if (!id || !this._ok(key)) return Promise.resolve(false);
       return this._call('number', 'set_value', { entity_id: id, value: Number(value) }).then(() => true);
     }
+
+    _scheduleAutoLock() {
+      if (this._autoLockTimer) clearTimeout(this._autoLockTimer);
+      this._autoLockTimer = setTimeout(() => {
+        if (!this._lockedV || !this._lockedA) {
+          this._toggleLock(true);
+        }
+      }, 15000);
+    }
     _toast(msg) {
       const el = this._r.toast; if (!el) return;
       el.textContent = msg; el.classList.add('show');
@@ -2481,13 +2646,31 @@
         const srcRaw = this._raw('source') || this._raw('power_source');
         if (srcRaw) {
           const sLow = srcRaw.toLowerCase();
-          if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) source = 'battery';
-          else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) source = 'mains';
-          else source = srcRaw;
+          if ((sLow.includes('мереж') || sLow.includes('grid') || sLow.includes('mains')) && (sLow.includes('акб') || sLow.includes('batt'))) {
+            source = 'both';
+          } else if (sLow.includes('both') || sLow.includes('обидва') || sLow.includes('разом') || sLow.includes('+')) {
+            source = 'both';
+          } else if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) {
+            source = 'battery';
+          } else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) {
+            source = 'mains';
+          } else {
+            source = srcRaw;
+          }
         } else {
           const vin = this._n('vin');
-          if (Number.isFinite(vin) && vin > 0) {
-            source = vin >= 21.0 ? 'mains' : 'battery';
+          const vout = this._n('voltage');
+          const hasVin = Number.isFinite(vin) && vin > 0;
+          const hasVout = Number.isFinite(vout) && vout >= 8.0;
+          const isBattConnected = hasVout && (!on || !!this._profile);
+          if (hasVin && vin >= 20.0 && isBattConnected) {
+            source = 'both';
+          } else if (hasVin && vin >= 20.0) {
+            source = 'mains';
+          } else if (hasVin && vin < 20.0) {
+            source = 'battery';
+          } else if (hasVout) {
+            source = 'battery';
           } else {
             source = 'mains';
           }
@@ -2535,16 +2718,30 @@
     <aside class="side"><nav class="nav">${navHtml}</nav></aside>
     <main class="main">
       <div class="mnav">${mnavHtml}</div>
-      <header class="head">
-        <div class="title"><h1>${esc(name)}<span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span><span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span><span class="head-temp-row"><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span><span class="glass temp-mini-cell"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span></span></h1><p>${esc(t('sub'))}</p></div>
-      </header>
-      <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
-        <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
-        <button class="chip" data-action="off">${esc(t('off_btn'))}</button></div>
 
     <div class="page act" data-page="home">
       <section class="dash-grid" data-r="dashGrid">
         <div class="dash-col dash-col-left">
+          <header class="head" data-r="head">
+            <div class="title">
+              <div class="title-top">
+                <h1>${esc(name)}</h1>
+                <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
+                <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
+              </div>
+              <p>${esc(t('sub'))}</p>
+            </div>
+            <span class="head-temp-row">
+              <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+              <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+            </span>
+          </header>
+
+          <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
+            <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
+            <button class="chip" data-action="off">${esc(t('off_btn'))}</button>
+          </div>
+
           <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
 
           <div class="alert" data-r="alert">
@@ -2634,7 +2831,7 @@
               <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
                 <div class="btn-bezel"><div class="btn-face"><span class="btn-icon">${ICON.power}</span></div></div>
               </button>
-              <span class="pwr-status-text" data-r="pwrStatusText">—</span>
+              <span class="pwr-status-text" data-r="pwrStatusText" style="display:none"></span>
             </div>
           </div>
           <div class="glass quick" data-r="quickPresets"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>${presetBtns}</div>
@@ -2788,6 +2985,7 @@
           if (target === 'v') this._toggleLockV(false);
           else if (target === 'a') this._toggleLockA(false);
           else this._toggleLock(false);
+          this._scheduleAutoLock();
           return this._closeModal();
         }
         case 'param-info': return this._showParamInfo(el.dataset.code, el.dataset.eid);
@@ -2853,6 +3051,8 @@
       this._lockedV = typeof force === 'boolean' ? force : !this._lockedV;
       this._save('lock_v', this._lockedV);
       this._log(this._t(this._lockedV ? 'ev_lock_v_on' : 'ev_lock_v_off'));
+      if (!this._lockedV) this._scheduleAutoLock();
+      else if (this._lockedA && this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
       this._update();
     }
     _toggleLockA(force) {
@@ -2860,12 +3060,16 @@
       this._lockedA = typeof force === 'boolean' ? force : !this._lockedA;
       this._save('lock_a', this._lockedA);
       this._log(this._t(this._lockedA ? 'ev_lock_a_on' : 'ev_lock_a_off'));
+      if (!this._lockedA) this._scheduleAutoLock();
+      else if (this._lockedV && this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
       this._update();
     }
     _toggleLock(force) {
       const target = typeof force === 'boolean' ? force : (!this._lockedV || !this._lockedA);
       this._toggleLockV(target);
       this._toggleLockA(target);
+      if (!target) this._scheduleAutoLock();
+      else if (this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
     }
     _guard(kind) {
       const s = this._state();
@@ -2892,6 +3096,7 @@
         next = clamp(Math.round((cur + dir * step) * 20) / 20, 0, max);
         next = Number(next.toFixed(2));
       }
+      this._scheduleAutoLock();
       this._setNumber(key, next).catch(() => this._toast(this._t('toast_err')));
     }
     _sliderInput(el) {
@@ -2913,6 +3118,7 @@
       this._drag[`val${kind}`] = v;
       const max = Number(el.max) || (kind === 'v' ? 24 : 20);
       el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
+      this._scheduleAutoLock();
       this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 1 : 2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
     }
     _sliderCommit(el) {
@@ -2924,12 +3130,14 @@
       } else {
         val = clamp(Math.round(val * 20) / 20, 0, this._setpointMax(kind));
       }
+      this._scheduleAutoLock();
       delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
       if (!this._guard(kind)) { this._update(true); return; }
       this._setNumber(key, val).catch(() => this._toast(this._t('toast_err')));
     }
     async _preset(n) {
       if (!this._guard('v') || !this._guard('i')) return;
+      this._scheduleAutoLock();
       const x = (this._cfg.presets || DEFAULT_PRESETS)[n]; if (!x) return;
       try {
         await this._setNumber('voltage_set', x.voltage);
@@ -3012,11 +3220,13 @@
           r.srcBadge.className = 'srcb off';
           r.srcBadge.title = t('src_offline');
         } else {
+          const isBoth = s.source === 'both';
           const isBat = s.source === 'battery';
-          if (r.srcLbl) this._txt(r.srcLbl, t(isBat ? 'src_battery' : 'src_mains'));
-          if (r.srcIco) r.srcIco.innerHTML = isBat ? ICON.battery : ICON.plug;
-          r.srcBadge.className = `srcb ${isBat ? 'battery' : 'mains'}`;
-          r.srcBadge.title = `${t('src_title')}: ${t(isBat ? 'src_battery' : 'src_mains')}`;
+          const srcKey = isBoth ? 'src_both' : (isBat ? 'src_battery' : 'src_mains');
+          if (r.srcLbl) this._txt(r.srcLbl, t(srcKey));
+          if (r.srcIco) r.srcIco.innerHTML = isBoth ? ICON.plug : (isBat ? ICON.battery : ICON.plug);
+          r.srcBadge.className = `srcb ${isBoth ? 'both' : (isBat ? 'battery' : 'mains')}`;
+          r.srcBadge.title = `${t('src_title')}: ${t(srcKey)}`;
         }
       }
       const fanState = this._raw('fan');
