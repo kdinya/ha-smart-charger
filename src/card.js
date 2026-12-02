@@ -111,7 +111,7 @@ class HaSmartChargerCard extends HTMLElement {
   _setpointMax(kind) {
     const key = kind === 'v' ? 'voltage_set' : 'current_set';
     const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
-    const fallback = kind === 'v' ? 60 : 20;
+    const fallback = kind === 'v' ? 24 : 20;
     const entityMax = Number(this._attr(key, 'max'));
     const cfgMax = Number(this._cfg?.[cfgKey]);
     const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
@@ -144,7 +144,8 @@ class HaSmartChargerCard extends HTMLElement {
     const v = this._n('voltage'), i = this._n('current'), p = this._n('power');
     const on = this._raw('output') === 'on';
     const link = this._raw('link');
-    const online = link === null ? this._ok('voltage') : link === 'on';
+    const hasLiveSignals = this._ok('voltage') || this._ok('output') || this._ok('voltage_set');
+    const online = link !== null ? (link === 'on' || hasLiveSignals) : hasLiveSignals;
     const prot = this._raw('protection');
     const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
     const st = this._raw('esp_status');
@@ -220,7 +221,7 @@ class HaSmartChargerCard extends HTMLElement {
             <span class="val" data-r="vVal">—</span></div>
           <div class="sl">
             <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
-            <input type="range" data-slider="v" data-r="vSlider" min="0" max="20" step="0.1" value="0" aria-label="${esc(t('voltage'))}">
+            <input type="range" data-slider="v" data-r="vSlider" min="0" max="24" step="0.1" value="0" aria-label="${esc(t('voltage'))}">
             <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button>
           </div>
         </div>

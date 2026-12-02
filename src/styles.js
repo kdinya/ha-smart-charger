@@ -54,9 +54,9 @@ svg{display:inline-block;vertical-align:middle}
 .chip.wifi .bars i{width:2.5px;background:#334155;border-radius:.8px}
 
 /* Alerts & Banner */
-.alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
+.alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:#ffffff;border:1px solid #ef4444;color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
 .alert.show{display:flex}
-.alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
+.alert.warn{background:#ffffff;border-color:#f59e0b;color:#b45309}
 .banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
 .banner.show{display:block}
 
@@ -1438,7 +1438,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .al-head:focus-visible{box-shadow:inset 0 0 0 2px currentColor;border-radius:20px}
 .al-head .ai{display:inline-flex;flex:none}
 .al-head .ai svg{width:16px;height:16px}
-.al-txt{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3}
+.al-head{white-space:nowrap;overflow:hidden}
+.al-txt{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-btn{flex:none;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;background:#dc2626;box-shadow:0 2px 6px rgba(220,38,38,.3)}
 .al-info{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.65);border:1px solid currentColor;transition:transform .2s,background .2s}
 .al-info svg{width:16px;height:16px}
@@ -1592,18 +1593,50 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   .head-temp-row .temp-unit{font-size:9px}
 }
 
-/* The alert floats over the PSU/control area so opening details never moves the layout. */
+/* The alert is completely opaque, single line header, expands on click over lower blocks */
 .dash-grid{position:relative}
 .dash-col-left{position:relative}
-.dash-col-left > .alert{position:absolute;top:44%;left:0;right:0;width:auto;z-index:30;max-height:54%;overflow:auto;margin:0;box-shadow:0 12px 32px rgba(15,23,42,.22)}
+.dash-col-left > .alert{
+  position:absolute;
+  top:43%;
+  left:0;
+  right:0;
+  width:auto;
+  z-index:40;
+  max-height:60%;
+  overflow:hidden;
+  margin:0;
+  background:#ffffff !important;
+  border:1px solid #ef4444;
+  box-shadow:0 10px 25px -3px rgba(0,0,0,0.18),0 4px 6px -2px rgba(0,0,0,0.08);
+}
+.dash-col-left > .alert.warn{
+  border-color:#f59e0b;
+}
+.dash-col-left > .alert.open{
+  overflow-y:auto;
+}
+.dash-col-left > .alert .al-more{
+  background:#ffffff;
+  border-top:1px solid #fecaca;
+  padding:10px 14px 12px;
+  font-size:12px;
+  line-height:1.45;
+  color:#475569;
+}
+.dash-col-left > .alert.warn .al-more{
+  border-top-color:#fde68a;
+  color:#78350f;
+}
 @media (max-width:820px){
-  .dash-col-left > .alert{top:105px;left:8px;right:8px;max-height:45%;}
+  .dash-col-left > .alert{top:100px;left:8px;right:8px;max-height:55%}
 }
 
-/* Make both gauge symbols larger and lift them above the readouts. */
+/* Gauge icons stay raised and prominent, while numbers and units are lowered */
 .gauges-expanded .gico,.gauges-expanded .gico svg{width:32px;height:32px}
-.gauges-expanded .gico{position:relative;top:-6px;margin-bottom:3px}
-.gauges-expanded .gtxt{padding-top:0}
+.gauges-expanded .gico{position:relative;top:-10px;margin-bottom:0}
+.gauges-expanded .gtxt{padding-top:14px}
+.gauges-expanded .gline{position:relative;top:8px}
 
 /* Presets follow the energy and output controls. */
 .quick[data-r="quickPresets"]{margin-top:-2px;min-height:44px}

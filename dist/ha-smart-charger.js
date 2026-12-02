@@ -88,7 +88,7 @@
       param_range: 'Діапазон',
       param_step: 'Крок',
       close: 'Закрити',
-      alert_offline_s: 'ESP32 офлайн', alert_modbus_s: 'ESP32 онлайн, але БЖ не відповідає по Modbus', alert_more: 'Докладніше',
+      alert_offline_s: 'ESP32 офлайн', alert_modbus_s: 'БЖ недоступний', alert_more: 'Докладніше',
       alert_offline_d: 'Картка не може надіслати команди, бо ESP32 недоступний у Home Assistant. Перевір живлення ESP32, Wi-Fi та з’єднання ESPHome.',
       alert_modbus_d: 'ESP32 доступний у Home Assistant, але це не підтверджує зв’язок UART із БЖ. Відповіді Modbus зараз немає: перевір живлення БЖ, TX/RX/GND та адресу. Якщо уставки керуються через ESPHome, команди можуть бути надіслані, але без відповіді БЖ картка не може підтвердити їх застосування.',
       alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
@@ -189,7 +189,7 @@
       param_range: 'Range',
       param_step: 'Step',
       close: 'Close',
-      alert_offline_s: 'ESP32 is offline', alert_modbus_s: 'ESP32 online, but no Modbus reply from PSU', alert_more: 'Details',
+      alert_offline_s: 'ESP32 is offline', alert_modbus_s: 'PSU unavailable', alert_more: 'Details',
       alert_offline_d: 'The card cannot send commands because ESP32 is unavailable in Home Assistant. Check ESP32 power, Wi-Fi and the ESPHome connection.',
       alert_modbus_d: 'ESP32 being available in Home Assistant does not confirm the UART link to the PSU. There is no Modbus reply right now: check PSU power, TX/RX/GND and the Modbus address. ESPHome setpoint commands may still be sent, but without a PSU reply the card cannot confirm they were applied.',
       alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
@@ -506,9 +506,9 @@
   .chip.wifi .bars i{width:2.5px;background:#334155;border-radius:.8px}
 
   /* Alerts & Banner */
-  .alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
+  .alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:#ffffff;border:1px solid #ef4444;color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
   .alert.show{display:flex}
-  .alert.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
+  .alert.warn{background:#ffffff;border-color:#f59e0b;color:#b45309}
   .banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
   .banner.show{display:block}
 
@@ -1890,7 +1890,8 @@
   .al-head:focus-visible{box-shadow:inset 0 0 0 2px currentColor;border-radius:20px}
   .al-head .ai{display:inline-flex;flex:none}
   .al-head .ai svg{width:16px;height:16px}
-  .al-txt{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3}
+  .al-head{white-space:nowrap;overflow:hidden}
+  .al-txt{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .al-btn{flex:none;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;background:#dc2626;box-shadow:0 2px 6px rgba(220,38,38,.3)}
   .al-info{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.65);border:1px solid currentColor;transition:transform .2s,background .2s}
   .al-info svg{width:16px;height:16px}
@@ -2044,18 +2045,50 @@
     .head-temp-row .temp-unit{font-size:9px}
   }
 
-  /* The alert floats over the PSU/control area so opening details never moves the layout. */
+  /* The alert is completely opaque, single line header, expands on click over lower blocks */
   .dash-grid{position:relative}
   .dash-col-left{position:relative}
-  .dash-col-left > .alert{position:absolute;top:44%;left:0;right:0;width:auto;z-index:30;max-height:54%;overflow:auto;margin:0;box-shadow:0 12px 32px rgba(15,23,42,.22)}
+  .dash-col-left > .alert{
+    position:absolute;
+    top:43%;
+    left:0;
+    right:0;
+    width:auto;
+    z-index:40;
+    max-height:60%;
+    overflow:hidden;
+    margin:0;
+    background:#ffffff !important;
+    border:1px solid #ef4444;
+    box-shadow:0 10px 25px -3px rgba(0,0,0,0.18),0 4px 6px -2px rgba(0,0,0,0.08);
+  }
+  .dash-col-left > .alert.warn{
+    border-color:#f59e0b;
+  }
+  .dash-col-left > .alert.open{
+    overflow-y:auto;
+  }
+  .dash-col-left > .alert .al-more{
+    background:#ffffff;
+    border-top:1px solid #fecaca;
+    padding:10px 14px 12px;
+    font-size:12px;
+    line-height:1.45;
+    color:#475569;
+  }
+  .dash-col-left > .alert.warn .al-more{
+    border-top-color:#fde68a;
+    color:#78350f;
+  }
   @media (max-width:820px){
-    .dash-col-left > .alert{top:105px;left:8px;right:8px;max-height:45%;}
+    .dash-col-left > .alert{top:100px;left:8px;right:8px;max-height:55%}
   }
 
-  /* Make both gauge symbols larger and lift them above the readouts. */
+  /* Gauge icons stay raised and prominent, while numbers and units are lowered */
   .gauges-expanded .gico,.gauges-expanded .gico svg{width:32px;height:32px}
-  .gauges-expanded .gico{position:relative;top:-6px;margin-bottom:3px}
-  .gauges-expanded .gtxt{padding-top:0}
+  .gauges-expanded .gico{position:relative;top:-10px;margin-bottom:0}
+  .gauges-expanded .gtxt{padding-top:14px}
+  .gauges-expanded .gline{position:relative;top:8px}
 
   /* Presets follow the energy and output controls. */
   .quick[data-r="quickPresets"]{margin-top:-2px;min-height:44px}
@@ -2368,7 +2401,7 @@
     _setpointMax(kind) {
       const key = kind === 'v' ? 'voltage_set' : 'current_set';
       const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
-      const fallback = kind === 'v' ? 60 : 20;
+      const fallback = kind === 'v' ? 24 : 20;
       const entityMax = Number(this._attr(key, 'max'));
       const cfgMax = Number(this._cfg?.[cfgKey]);
       const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
@@ -2401,7 +2434,8 @@
       const v = this._n('voltage'), i = this._n('current'), p = this._n('power');
       const on = this._raw('output') === 'on';
       const link = this._raw('link');
-      const online = link === null ? this._ok('voltage') : link === 'on';
+      const hasLiveSignals = this._ok('voltage') || this._ok('output') || this._ok('voltage_set');
+      const online = link !== null ? (link === 'on' || hasLiveSignals) : hasLiveSignals;
       const prot = this._raw('protection');
       const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
       const st = this._raw('esp_status');
@@ -2477,7 +2511,7 @@
               <span class="val" data-r="vVal">—</span></div>
             <div class="sl">
               <button class="rb" data-action="vminus" data-r="vm" aria-label="−">${ICON.minus}</button>
-              <input type="range" data-slider="v" data-r="vSlider" min="0" max="20" step="0.1" value="0" aria-label="${esc(t('voltage'))}">
+              <input type="range" data-slider="v" data-r="vSlider" min="0" max="24" step="0.1" value="0" aria-label="${esc(t('voltage'))}">
               <button class="rb" data-action="vplus" data-r="vp" aria-label="+">${ICON.plus}</button>
             </div>
           </div>

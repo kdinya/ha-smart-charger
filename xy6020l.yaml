@@ -13,9 +13,9 @@ substitutions:
   uart_rx_pin: GPIO5
   status_led_pin: GPIO8      # синій світлодіод на ESP32-C3 SuperMini
   modbus_address: "1"
-  max_voltage: "60"
+  max_voltage: "24"
   max_current: "20"
-  max_power: "1200"
+  max_power: "480"
 
 esphome:
   name: ${name}
