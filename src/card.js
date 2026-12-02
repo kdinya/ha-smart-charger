@@ -199,6 +199,20 @@ class HaSmartChargerCard extends HTMLElement {
           <div class="al-more" data-r="alertMore"></div>
         </div>
 
+        <div class="info-row">
+          <div class="glass info-cell vin-cell" data-r="vinCell">
+            <span class="info-icon">${ICON.plug}</span>
+            <span class="info-label">${esc(t('lbl_vin'))}</span>
+            <span class="info-main"><span class="info-val" data-r="vinVal">—</span><span class="info-unit">${esc(t('v'))}</span></span>
+            <span class="info-sub" data-r="vinHead" title="${esc(t('vin_head_t'))}"></span>
+          </div>
+          <div class="glass info-cell ontime-cell" data-r="onTimeCell">
+            <span class="info-icon">${ICON.timer}</span>
+            <span class="info-label">${esc(t('lbl_ontime'))}</span>
+            <span class="info-main"><span class="info-val" data-r="onTimeVal">—</span></span>
+          </div>
+        </div>
+
         <div class="glass ctl ctlV" data-r="ctlV">
           <div class="ch"><span class="i ib">${ICON.bolt}</span><span class="ct">${esc(t('voltage'))}</span>
             <button class="lockb lockb-v" data-action="lock_v" data-r="lockVBtn"></button>
@@ -226,13 +240,13 @@ class HaSmartChargerCard extends HTMLElement {
         <div class="glass gauges gauges-expanded">
           <div class="gauge g-v">
             <div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
-              <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div>
+              <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gline"><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></span></div>
             </div>
             <div class="gset" data-r="gvSet"></div>
           </div>
           <div class="gauge g-a">
             <div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
-              <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div>
+              <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gline"><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></span></div>
             </div>
             <div class="gset" data-r="gaSet"></div>
           </div>
@@ -252,7 +266,7 @@ class HaSmartChargerCard extends HTMLElement {
 
             <div class="glass stat e">
               <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-              <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
+              <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small><i class="sv-sep" aria-hidden="true"></i><span data-r="ahVal">—</span><small>${esc(t('ahs'))}</small></div>
               <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
             </div>
           </div>
@@ -439,6 +453,7 @@ class HaSmartChargerCard extends HTMLElement {
       case 'cwin': return this._setWin(Number(el.dataset.win));
       case 'set-toggle': return this._setToggle(el.dataset.eid);
       case 'set-press': return this._setPress(el.dataset.eid);
+      case 'set-step': return this._setStep(el.dataset.eid, Number(el.dataset.dir));
       case 'pm-chem': return this._openProfile({ ...this._pm, chem: el.dataset.chem, cfg: null, target: null, rate: null, ov: {} });
       case 'pm-apply': return this._applyProfile(false);
       case 'pm-apply-on': return this._applyProfile(true);
@@ -647,7 +662,9 @@ class HaSmartChargerCard extends HTMLElement {
       v: s.v,  // Measured live voltage on PSU terminals
       i: s.i,  // Measured live current on PSU terminals
       p: s.p,  // Measured live power on PSU terminals
-      espOnline: s.espOnline
+      espOnline: s.espOnline,
+      mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : '',
+      on: s.on
     });
 
     /* Live temperatures under PSU */
@@ -687,6 +704,19 @@ class HaSmartChargerCard extends HTMLElement {
     }
     if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
     else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
+    const ah = this._n('session_ah');
+    this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(ah >= 100 ? 1 : ah >= 10 ? 2 : 3) : '—');
+
+    /* input voltage with headroom over the output, output on-time and load */
+    const vin = this._n('vin');
+    this._txt(r.vinVal, Number.isFinite(vin) ? vin.toFixed(2) : '—');
+    const head = Number.isFinite(vin) && Number.isFinite(s.v) && s.on ? vin - s.v : NaN;
+    this._txt(r.vinHead, Number.isFinite(head) ? `${t('vin_head')} ${head >= 0 ? '+' : ''}${head.toFixed(1)} ${t('v')}` : '');
+    r.vinCell?.classList.toggle('warn', Number.isFinite(head) && head < 1.5);
+    const lvpN = this._n('lvp');
+    r.vinCell?.classList.toggle('hot', Number.isFinite(vin) && Number.isFinite(lvpN) && lvpN > 0 && vin <= lvpN + 0.3);
+    const onRaw = this._raw('on_time');
+    this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
     const maxP = Number(this._attr('power', 'max')) || maxV * maxI;
     const lvl = Number.isFinite(s.p) ? Math.ceil(clamp(s.p / (maxP * 0.5), 0, 1) * 4) : 0;
     r.ebars.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < Math.max(lvl, s.on ? 1 : 0)));
@@ -1019,7 +1049,7 @@ class HaSmartChargerCard extends HTMLElement {
     body.querySelectorAll('[data-eid]').forEach(el => {
       const st = this._hass.states[el.dataset.eid]; if (!st || el === active) return;
       const bad = BAD_STATES.includes(String(st.state).toLowerCase());
-      if (el.matches('input[type="number"]')) { if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
+      if (el.matches('input[type="number"]')) { if (this._setPend?.[el.dataset.eid]) return; if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
       else if (el.matches('select')) { if (!bad && el.value !== st.state) el.value = st.state; el.disabled = bad; }
       else if (el.classList.contains('tgl')) { el.classList.toggle('on', st.state === 'on'); el.disabled = bad; el.setAttribute('aria-pressed', String(st.state === 'on')); }
       else if (el.classList.contains('sbtn')) el.disabled = String(st.state).toLowerCase() === 'unavailable'; /* buttons are 'unknown' until pressed */
@@ -1036,7 +1066,9 @@ class HaSmartChargerCard extends HTMLElement {
     const code = this._code(fn) || id.split('.')[1] || '';
     let ctl;
     if (dom === 'number' || dom === 'input_number') {
-      ctl = `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
+      ctl = `<span class="sstep"><button class="sstep-b" data-action="set-step" data-dir="-1" data-eid="${id}" aria-label="${esc(this._t('set_minus'))}" title="${esc(this._t('set_minus'))}">${ICON.minus}</button>` +
+        `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
+        `<button class="sstep-b" data-action="set-step" data-dir="1" data-eid="${id}" aria-label="${esc(this._t('set_plus'))}" title="${esc(this._t('set_plus'))}">${ICON.plus}</button></span>` +
         (a.unit_of_measurement ? `<small class="sunit">${esc(a.unit_of_measurement)}</small>` : '');
     } else if (dom === 'select') {
       ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
@@ -1052,46 +1084,53 @@ class HaSmartChargerCard extends HTMLElement {
   }
 
   _paramDesc(code, id) {
-    const c = String(code || '').toLowerCase();
-    const lang = this._lang || 'uk';
-    const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[lang] || PARAM_DESCRIPTIONS.uk)) || {};
+    const c = String(code || '').toLowerCase().replace(/_/g, ' ').trim();
+    const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[this._lang] || PARAM_DESCRIPTIONS.uk)) || {};
     if (dict[c]) return dict[c];
-    for (const [k, v] of Object.entries(dict)) {
-      if (c && (c.includes(k) || k.includes(c))) return v;
-    }
+    /* entities without a "(Code)" suffix: match a known code as a whole word of the id/name */
+    const hay = ` ${c} ${String(this._hass?.states?.[id]?.attributes?.friendly_name || '').toLowerCase()} `;
+    const keys = Object.keys(dict).sort((x, y) => y.length - x.length);
+    for (const k of keys) if (k.length > 2 && new RegExp(`[^a-z0-9]${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z0-9]`).test(hay)) return dict[k];
+    if (/wi-?fi/.test(hay)) return dict.wifi;
+    if (/\bip\b/.test(hay)) return dict.ip;
     const a = this._hass?.states?.[id]?.attributes || {};
-    return a.description || this._entName(id);
+    return a.description || null;
   }
 
   _showParamInfo(code, id) {
     if (!this._r.modal) return;
+    const t = k => this._t(k);
     const st = this._hass?.states?.[id];
     const name = this._entName(id);
-    const desc = this._paramDesc(code, id);
+    const d = this._paramDesc(code, id);
     const u = st?.attributes?.unit_of_measurement;
     const bad = !st || BAD_STATES.includes(String(st.state).toLowerCase());
     const val = bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`;
     const a = st?.attributes || {};
     const range = (a.min !== undefined && a.max !== undefined) ? `${a.min} … ${a.max}${u ? ` ${u}` : ''}` : '';
-    const step = a.step !== undefined ? `${a.step}` : '';
+    const step = a.step !== undefined ? `${a.step}${u ? ` ${u}` : ''}` : '';
+    const sec = (cls, title, txt) => txt ? `<div class="pi-sec ${cls}"><h5>${esc(title)}</h5><p>${esc(txt)}</p></div>` : '';
+    const body = !d ? sec('w', t('pi_what'), name)
+      : typeof d === 'string' ? `<p class="param-info-desc">${esc(d)}</p>`
+      : sec('w', t('pi_what'), d.w) + sec('h', t('pi_how'), d.h) + sec('t', t('pi_tip'), d.t) + sec('x', t('pi_warn'), d.x);
 
     this._r.modal.innerHTML = `<div class="mcard" role="document">
       <div class="mhead">
         <h3>ℹ️ ${esc(name)}</h3>
-        <button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button>
+        <button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button>
       </div>
       <div class="param-info-body">
-        ${code ? `<div class="param-info-code"><span class="badge-code">${esc(code.toUpperCase())}</span></div>` : ''}
-        <p class="param-info-desc">${esc(desc)}</p>
+        ${code ? `<div class="param-info-code"><span class="badge-code">${esc(String(code).toUpperCase())}</span></div>` : ''}
+        ${body}
         <div class="param-info-meta">
-          <div class="prow"><span class="plbl">${esc(this._t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
-          ${range ? `<div class="prow"><span class="plbl">${esc(this._t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
-          ${step ? `<div class="prow"><span class="plbl">${esc(this._t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
+          <div class="prow"><span class="plbl">${esc(t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
+          ${range ? `<div class="prow"><span class="plbl">${esc(t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
+          ${step ? `<div class="prow"><span class="plbl">${esc(t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
           ${id ? `<div class="prow"><span class="plbl">Entity:</span><span class="pval code-font">${esc(id)}</span></div>` : ''}
         </div>
       </div>
       <div class="mfoot" style="justify-content:flex-end;">
-        <button class="primary" data-action="modal-close">${esc(this._t('close'))}</button>
+        <button class="primary" data-action="modal-close">${esc(t('close'))}</button>
       </div>
     </div>`;
     this._r.modal.classList.add('show');
@@ -1133,6 +1172,26 @@ class HaSmartChargerCard extends HTMLElement {
       this._call('select', 'select_option', { entity_id: id, option: el.value }).then(done, fail);
     }
     return undefined;
+  }
+  /* +/- next to a numeric setting: changes the field at once, writes to HA after a short pause
+     so several quick taps produce a single service call */
+  _setStep(id, dir) {
+    const st = this._hass?.states?.[id]; if (!st || !dir) return;
+    const input = this.shadowRoot.querySelector(`input[data-set="number"][data-eid="${id}"]`); if (!input || input.disabled) return;
+    const a = st.attributes || {}, code = this._code(a.friendly_name) || '';
+    let step = Number(a.step) > 0 ? Number(a.step) : 1;
+    if (code === 'oah') step = Math.max(step, 0.1);
+    if (code === 'owh') step = Math.max(step, 1);
+    const dec = Math.min(4, (String(step).split('.')[1] || '').length);
+    const curRaw = Number(String(input.value).replace(',', '.'));
+    const cur = Number.isFinite(curRaw) && input.value !== '' ? curRaw : Number(st.state);
+    if (!Number.isFinite(cur)) return;
+    const lo = Number.isFinite(Number(a.min)) ? Number(a.min) : -Infinity, hi = Number.isFinite(Number(a.max)) ? Number(a.max) : Infinity;
+    const next = Number(clamp(Math.round((cur + dir * step) / step) * step, lo, hi).toFixed(dec));
+    input.value = String(next);
+    this._setPend = this._setPend || {};
+    clearTimeout(this._setPend[id]);
+    this._setPend[id] = setTimeout(() => { delete this._setPend[id]; this._setChange(input); }, 600);
   }
   _setToggle(id) {
     const st = this._hass?.states?.[id]; if (!st) return;

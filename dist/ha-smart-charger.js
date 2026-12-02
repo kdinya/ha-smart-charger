@@ -107,7 +107,11 @@
       pm_manual: 'вручну', pm_auto: 'авто', pm_c_lim: 'OVP не нижче напруги, OCP не нижче струму',
       pf_overwrite: 'Перезаписати', pf_overwrite_q: 'У програмі {x} модуля вже є записані налаштування цього профілю. Перезаписати їх новими значеннями?',
       p_ohp_h: 'OHP, години', p_ohp_m: 'OHP, хвилини', p_cut_i: 'Відсічка, струм', p_cut_s: 'Відсічка, затримка', deg: '°C', sec: 'с',
-      ah_unit: 'Ач'
+      ah_unit: 'Ач',
+      ahs: 'А·г', lbl_vin: 'Вхідна напруга', lbl_vin_s: 'Вхід', vin_head: 'запас', vin_head_t: 'Запас вхідної напруги над вихідною. XY6020L потрібно щонайменше ~1–2 В запасу, інакше вихід не зможе тримати уставку.',
+      lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
+      set_minus: 'Зменшити', set_plus: 'Збільшити',
+      pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
     },
     en: {
       esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -203,92 +207,116 @@
       pm_manual: 'manual', pm_auto: 'auto', pm_c_lim: 'OVP not below voltage, OCP not below current',
       pf_overwrite: 'Overwrite', pf_overwrite_q: 'Module program {x} already holds settings of this profile. Overwrite them with the new values?',
       p_ohp_h: 'OHP, hours', p_ohp_m: 'OHP, minutes', p_cut_i: 'Cut-off current', p_cut_s: 'Cut-off delay', deg: '°C', sec: 's',
-      ah_unit: 'Ah'
+      ah_unit: 'Ah',
+      ahs: 'Ah', lbl_vin: 'Input voltage', lbl_vin_s: 'Input', vin_head: 'headroom', vin_head_t: 'Input voltage headroom above the output. The XY6020L needs at least ~1–2 V of headroom, otherwise the output cannot hold the setpoint.',
+      lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
+      set_minus: 'Decrease', set_plus: 'Increase',
+      pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
     }
   };
 
   const PARAM_DESCRIPTIONS = {
     uk: {
-      'lvp': 'LVP (Low Voltage Protection) — поріг мінімальної вхідної напруги. Якщо напруга живлення блоку падає нижче цього значення, вихід автоматично вимикається для захисту джерела живлення (наприклад, акумулятора від глибокого розряду).',
-      'ovp': 'OVP (Over Voltage Protection) — поріг захисту за максимальною вихідною напругою. При перевищенні вихід миттєво вимикається для захисту навантаження.',
-      'ocp': 'OCP (Over Current Protection) — апаратний захист за максимальним вихідним струмом. При перевищенні струму понад це значення вихід вимикається з сигналом аварії OCP.',
-      'opp': 'OPP (Over Power Protection) — обмеження максимальної вихідної потужності (Вт). Захищає силові ключі, дросель і плату БЖ від тривалого теплового перевантаження.',
-      'ohp h': 'OHP (години) (Over Hour Protection) — ліміт безперервної роботи в годинах. Вихід автоматично вимкнеться після заданого часу (0 — обмеження вимкнено).',
-      'ohp m': 'OHP (хвилини) — додаткові хвилини для ліміту часу роботи OHP.',
-      'oah': 'OAH (Over Ampere-Hour) — ліміт відданої ємності в А·год. Вихід знеструмлюється після передачі вказаної кількості А·год (0 — вимкнено). Корисно при дозованому заряді АКБ.',
-      'owh': 'OWH (Over Watt-Hour) — ліміт переданої енергії у Вт·год. Автоматично знеструмлює навантаження після віддачі заданої кількості Вт·год (0 — вимкнено).',
-      'otp': 'OTP (Over Temperature Protection) — тепловий захист силового блоку БЖ (°C). При перегріві радіатора вище цього значення вихід аварійно вимикається.',
-      'power-on output': 'Power-on output — автоматичне увімкнення виходу при подачі основного живлення на БЖ. У вимкненому стані вихід після подачі живлення завжди залишається безпечно знеструмленим.',
-      'clear protection': 'Clear protection — кнопка скидання активного захисту (тригери OVP, OCP, OPP тощо) в регістрі БЖ.',
-      'clear and on': 'Clear and on — одночасне скидання аварійного прапорця захисту та повторне ввімкнення виходу БЖ.',
-      'auto ovp': 'Auto OVP — автоматичне підняття порогу OVP на безпечну дельту вище поточної уставки напруги V_set для запобігання хибним спрацьовуванням.',
-      'ramp time': 'Ramp time — тривалість плавного старту в секундах. Вихідна напруга плавно зростає від 0 до уставки, згладжуючи пускові струми на ємнісному навантаженні.',
-      'soft start': 'Soft start — кнопка запуску виходу з плавним поступовим наростанням вихідної напруги.',
-      'cutoff': 'Cutoff — функція автоматичного завершення роботи, коли струм заряджання падає нижче порогу протягом заданого часу (ознака повного заряду АКБ).',
-      'cutoff current': 'Cutoff current — поріг струму відсічки (А), нижче якого фіксується завершення заряду акумулятора.',
-      'cutoff delay': 'Cutoff delay — затримка відсічки в хвилинах. Струм повинен утримуватися нижче порогу протягом цього часу перед вимкненням виходу.',
-      'memory slot': 'Memory slot — вибір номера комірки пам’яті (M0–M9) для запису або зчитування профілю налаштувань.',
-      'recall slot': 'Recall slot — завантаження збережених параметрів напруги та струму з вибраної комірки пам’яті.',
-      'save to slot': 'Save to slot — збереження поточних значень уставки напруги та струму у вибрану комірку пам’яті.',
-      'key lock': 'Key lock — апаратне блокування енкодера та кнопок на передній панелі блоку живлення від випадкового натискання.',
-      'buzzer': 'Buzzer — увімкнення/вимкнення звукового зумера при натисканні кнопок і спрацьовуванні захистів БЖ.',
-      'backlight': 'Backlight — яскравість підсвітки екрана блоку живлення (0–5).',
-      'sleep': 'Sleep — час бездіяльності в секундах, після якого екран БЖ приглушується (0 — екран активний постійно).',
-      'temp unit': 'Temp unit — вибір одиниць відображення температури на екрані БЖ (°C або °F).',
-      'reset energy': 'Reset energy — обнулення лічильників відданої ємності (Ah) та енергії (Wh) у пам’яті БЖ.',
-      't in offset': 'T in offset — калібрувальне температурне зміщення внутрішнього силового датчика БЖ.',
-      't ext offset': 'T ext offset — калібрувальне температурне зміщення зовнішнього виносного датчика БЖ.',
-      'restart': 'Restart — програмне перезавантаження мікроконтролера ESP32.',
-      'refresh': 'Refresh — примусове позачергове зчитування всіх Modbus-регістрів з БЖ для швидкої синхронізації.',
-      'uptime': 'Uptime — час безперервної роботи мікроконтролера ESP32 з моменту останнього старту.',
-      'wifi': 'Wi-Fi — рівень сигналу бездротової мережі Wi-Fi (dBm).',
-      'ip': 'IP-адреса — мережева адреса ESP32 в локальній мережі.',
-      'model': 'Модель БЖ — визначена модель підключеного блоку живлення серії XY.',
-      'fw': 'Прошивка БЖ — версія мікропрограми силового контролера XY6020L.',
-      'protection': 'Стан захисту — поточний статус апаратних захистів блоку живлення (Норма / Спрацював).',
-      'cv cc': 'Режим стабілізації — поточний активний режим роботи: CV (стабілізація напруги) або CC (стабілізація струму).',
-      'on time': 'Час роботи виходу — тривалість поточної активної сесії з увімкненим виходом.'
+      "lvp": {"w": "Мінімально допустима вхідна напруга блоку живлення (те, що подається на клеми VIN від адаптера, сонячної панелі чи акумулятора).", "h": "Якщо вхідна напруга опуститься нижче порогу, БЖ вимкне вихід і покаже аварію LVP. Значення 0 — захист вимкнено.", "t": "Живите від акумулятора — ставте поріг трохи вище напруги його розряду: для 12 В свинцевого ~11,5 В, для 24 В ~23 В. Від мережевого адаптера — на 2–3 В нижче його номіналу."},
+      "ovp": {"w": "Максимально допустима вихідна напруга. Це «стеля», вище якої напруга на виході не повинна піднятися ні за яких умов.", "h": "Якщо виміряна вихідна напруга перевищить поріг, вихід миттєво вимикається з аварією OVP. Також БЖ не дасть встановити уставку V set вище OVP.", "t": "Ставте на 0,3–1 В вище робочої уставки. Приклад: заряд 12 В свинцевого АКБ до 14,4 В → OVP 14,8–15,0 В. Якщо увімкнено «Авто-підняття OVP», поріг підтягнеться сам.", "x": "OVP захищає навантаження від помилки в налаштуваннях, але не замінює запобіжник чи BMS акумулятора."},
+      "ocp": {"w": "Максимально допустимий вихідний струм. На відміну від обмеження струму I set (яке просто тримає струм), OCP — це аварійне вимкнення.", "h": "Якщо струм перевищить поріг, вихід вимикається з аварією OCP і залишається вимкненим, доки захист не буде скинуто.", "t": "Ставте на 5–10 % вище уставки струму I set. Приклад: заряд струмом 5 А → OCP 5,5 А. Не перевищуйте допустимий струм проводів, клем і акумулятора."},
+      "opp": {"w": "Максимально допустима вихідна потужність у ватах (напруга × струм).", "h": "При перевищенні потужності вихід вимикається з аварією OPP. Значення 0 — обмеження не діє (працює лише апаратна межа БЖ).", "t": "XY6020L розрахований приблизно на 1200 Вт, але без доброго охолодження тривало тримати його не варто. Розумний поріг для тривалої роботи — 70–80 % від максимуму."},
+      "ohp h": {"w": "Таймер роботи виходу: години. Разом із хвилинами (OHP m) задає, скільки часу вихід може бути увімкненим безперервно.", "h": "Після спливання заданого часу вихід вимикається з аварією OHP. 0 год і 0 хв — таймер вимкнено.", "t": "Зручно як «страховка» при заряді: якщо відсічка за струмом не спрацювала, заряд все одно завершиться. Приклад: 10 год 0 хв для нічного заряду."},
+      "ohp m": {"w": "Таймер роботи виходу: хвилини (додаються до годин OHP h).", "h": "Загальний час = години + хвилини. Після його спливання вихід вимикається з аварією OHP. 0 год і 0 хв — таймер вимкнено.", "t": "Для коротких процедур (наприклад, тест навантаження на 30 хв) ставте години 0, хвилини 30."},
+      "oah": {"w": "Ліміт відданої ємності в ампер-годинах (А·г), тобто «скільки заряду влити».", "h": "БЖ рахує А·г з моменту ввімкнення виходу. Коли лічильник досягне ліміту, вихід вимикається з аварією OAH. 0 — ліміт вимкнено.", "t": "Корисно для дозованого заряду: щоб зарядити 60 А·г акумулятор розряджений наполовину, поставте ~30–33 А·г (з урахуванням втрат 5–10 %)."},
+      "owh": {"w": "Ліміт відданої енергії у ват-годинах (Вт·г).", "h": "Коли передана енергія досягне ліміту, вихід вимикається з аварією OWH. 0 — ліміт вимкнено.", "t": "Зручно, коли ємність акумулятора відома у Вт·г (наприклад, LiFePO4 12,8 В 100 А·г ≈ 1280 Вт·г)."},
+      "otp": {"w": "Максимальна температура всередині БЖ (датчик на радіаторі силової частини).", "h": "Якщо температура перевищить поріг, вихід аварійно вимикається з помилкою OTP. Вентилятор БЖ вмикається раніше, автоматично.", "t": "Типове значення — 70–80 °C. Якщо захист спрацьовує часто, покращіть обдув або зменшіть струм, а не піднімайте поріг."},
+      "power-on output": {"w": "Чи вмикати вихід автоматично, коли на БЖ подається живлення.", "h": "Увімкнено — після подачі живлення (наприклад, після вимкнення світла) вихід одразу запрацює з останніми налаштуваннями. Вимкнено — вихід лишиться вимкненим до ручного ввімкнення.", "t": "Для заряду акумуляторів безпечніше тримати вимкненим.", "x": "Увімкнений режим означає, що навантаження отримає напругу без вашої участі."},
+      "clear protection": {"w": "Скидання аварії після спрацювання захисту (OVP, OCP, OPP, OTP, LVP тощо).", "h": "Знімає прапорець аварії в БЖ. Вихід після цього залишається вимкненим — увімкніть його окремо.", "t": "Спершу з’ясуйте причину аварії (вона показана в статусі), інакше захист спрацює знову."},
+      "clear and on": {"w": "Скидання аварії та одразу повторне ввімкнення виходу.", "h": "Одна дія замість двох: знімає прапорець захисту і вмикає вихід.", "x": "Використовуйте лише якщо впевнені, що причину аварії усунуто."},
+      "auto ovp": {"w": "Автоматичне підняття порогу OVP, коли ви встановлюєте нову напругу.", "h": "Якщо нова уставка V set підходить до OVP ближче ніж на 0,5 В, ESP спершу піднімає OVP до «уставка + 1 В» (максимум 62 В). Без цього БЖ відмовився б прийняти уставку вище OVP.", "t": "Зручно лишати увімкненим. Вимкніть, якщо хочете, щоб OVP завжди був строго таким, як ви його задали."},
+      "ramp time": {"w": "Тривалість плавного старту в секундах (1–120 с, типово 5 с).", "h": "Під час плавного старту напруга на виході піднімається від 0 до уставки поступово, кроками кожні 0,5 с.", "t": "Корисно для навантажень з великими конденсаторами, двигунів і LED-драйверів — зменшує кидок струму при ввімкненні."},
+      "soft start": {"w": "Увімкнення виходу з плавним наростанням напруги.", "h": "Встановлює напругу 0 В, вмикає вихід і за час «Плавний старт, тривалість» піднімає напругу до уставки V set.", "t": "Якщо на головній увімкнено плавний старт, кнопка живлення картки використовує саме цей режим."},
+      "cutoff": {"w": "Автоматичне вимкнення виходу, коли струм заряду впав до малого значення — ознака того, що акумулятор заряджений.", "h": "Працює лише в режимі CV: якщо струм тримається нижче «Струму відсічки» довше за «Затримку відсічки», ESP вимикає вихід. Під час плавного старту не діє.", "t": "Типово для заряду: струм відсічки 2–5 % від ємності АКБ (для 60 А·г — 1,2–3 А; менше значення дає повніший заряд), затримка 30–120 с."},
+      "cutoff current": {"w": "Поріг струму для автоматичної відсічки (А).", "h": "Коли в режимі CV струм опускається нижче цього значення і тримається там протягом «Затримки відсічки», вихід вимикається (якщо відсічку увімкнено).", "t": "Чим менше значення, тим повніше заряд, але тим довше він триває. Для свинцевих АКБ ~2–3 % ємності, для літієвих ~5 %."},
+      "cutoff delay": {"w": "Скільки секунд струм повинен безперервно бути нижче порогу, перш ніж вихід вимкнеться.", "h": "Лічильник скидається, щойно струм знову перевищить поріг або БЖ перейде в CC. Діапазон 1–3600 с.", "t": "30–120 с зазвичай достатньо, щоб короткі провали струму не вимикали заряд передчасно."},
+      "memory slot": {"w": "Вибір комірки пам’яті БЖ для збереження або завантаження налаштувань.", "h": "M0 — набір, з яким БЖ стартує при ввімкненні. M1–M9 — збережені програми. Кнопки «Завантажити слот» і «Зберегти в слот» працюють з вибраною тут коміркою.", "t": "Збережіть типові режими (наприклад, M1 — свинцевий АКБ 12 В, M2 — LiFePO4) і перемикайтеся між ними в один дотик."},
+      "recall slot": {"w": "Завантаження налаштувань з вибраної комірки пам’яті в активний набір.", "h": "Застосовує збережені V set, I set і пороги захистів з комірки M1–M9. Після цього дані на картці оновлюються.", "x": "Перевірте напругу та струм після завантаження, перш ніж вмикати вихід."},
+      "save to slot": {"w": "Збереження поточних налаштувань у вибрану комірку пам’яті.", "h": "Записує V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH і OTP. Попередній вміст комірки перезаписується.", "t": "Вибір M0 змінює набір, з яким БЖ стартує після подачі живлення."},
+      "key lock": {"w": "Блокування кнопок і ручки на передній панелі БЖ.", "h": "Коли увімкнено, налаштування можна змінювати лише з Home Assistant, фізичні кнопки не реагують.", "t": "Зручно, якщо БЖ стоїть у доступному місці і випадкове натискання може змінити напругу."},
+      "buzzer": {"w": "Звуковий сигнал БЖ.", "h": "Увімкнено — БЖ пищить при натисканні кнопок і при спрацюванні захистів.", "t": "Можна вимкнути для тихої роботи вночі; аварії все одно видно в картці."},
+      "backlight": {"w": "Яскравість підсвітки екрана БЖ.", "h": "Рівні від 1 (найтьмяніше) до 5 (найяскравіше).", "t": "Нижча яскравість трохи зменшує нагрів і подовжує ресурс дисплея."},
+      "sleep": {"w": "Через скільки хвилин бездіяльності гасне екран БЖ.", "h": "0 — екран світиться постійно; 1–9 — хвилини до вимкнення підсвітки. Будь-яке натискання знову вмикає екран.", "t": "Для БЖ, що постійно працює, зручно 2–5 хв."},
+      "temp unit": {"w": "Одиниці температури на екрані БЖ.", "h": "°C — градуси Цельсія, °F — Фаренгейта. На картку не впливає."},
+      "reset energy": {"w": "Обнулення загального лічильника енергії (кВт·г), який рахує ESP.", "h": "Скидає лише накопичений лічильник «Енергія всього». Лічильники сесії (А·г і Вт·г у БЖ) скидаються самим БЖ при новому ввімкненні виходу."},
+      "t in offset": {"w": "Поправка показів внутрішнього датчика температури БЖ.", "h": "Додається до виміряного значення. Наприклад, якщо БЖ показує на 2 °C більше за реальну температуру, поставте −2."},
+      "t ext offset": {"w": "Поправка показів зовнішнього (виносного) датчика температури.", "h": "Додається до виміряного значення. Корисно, коли зовнішній датчик закріплено на акумуляторі і його треба відкалібрувати."},
+      "restart": {"w": "Перезавантаження модуля ESP32.", "h": "ESP перезавантажиться приблизно за 10–20 с. Вихід БЖ при цьому не вимикається — БЖ працює далі з поточними налаштуваннями."},
+      "refresh": {"w": "Негайне оновлення всіх даних з БЖ.", "h": "ESP позачергово зчитує всі регістри БЖ, не чекаючи наступного циклу опитування."},
+      "uptime": {"w": "Скільки часу ESP32 працює без перезавантаження.", "h": "Якщо значення часто скидається до нуля — можливі проблеми з живленням ESP або Wi-Fi."},
+      "wifi": {"w": "Рівень сигналу Wi-Fi на ESP32 (dBm).", "h": "Чим ближче до нуля, тим краще: −30…−60 dBm — відмінно, −60…−75 — нормально, нижче −80 — можливі обриви зв’язку."},
+      "ip": {"w": "IP-адреса ESP32 у вашій мережі.", "h": "За цією адресою відкривається вбудований веб-інтерфейс ESPHome."},
+      "esphome": {"w": "Версія прошивки ESPHome на модулі ESP32."},
+      "model": {"w": "Модель підключеного БЖ, як її повідомляє сам блок (для XY6020L — 6020)."},
+      "fw": {"w": "Версія внутрішньої прошивки БЖ."},
+      "protection": {"w": "Поточний стан захистів БЖ.", "h": "«Норма» — все гаразд. Інакше показано, який захист спрацював (OVP, OCP, OPP, LVP, OTP, OAH, OHP, OWH…). Після усунення причини натисніть «Скинути захист»."},
+      "cv cc": {"w": "Що зараз стабілізує БЖ.", "h": "CV — тримається задана напруга, струм визначає навантаження. CC — тримається заданий струм (досягнуто ліміту I set), напруга при цьому нижча за уставку.", "t": "При заряді АКБ спочатку йде CC (основний заряд), потім CV (дозаряд, струм поступово падає)."},
+      "cc": {"w": "Індикатор режиму стабілізації струму (CC).", "h": "Увімкнено — БЖ обмежує струм на рівні I set. Вимкнено — БЖ у режимі CV (стабілізація напруги)."},
+      "on time": {"w": "Скільки часу вихід увімкнено в поточній сесії.", "h": "Відлік починається при ввімкненні виходу і скидається при наступному ввімкненні."},
+      "link": {"w": "Чи є зв’язок між ESP32 і БЖ по Modbus (UART).", "h": "Вимкнено — ESP не отримує відповідей від БЖ: перевірте дроти TX/RX/GND, живлення БЖ і швидкість UART."},
+      "fault": {"w": "Загальний індикатор аварії.", "h": "Увімкнено, коли спрацював будь-який захист БЖ. Деталі — у «Стан захисту»."},
+      "status": {"w": "Чи підключений модуль ESP32 до Home Assistant.", "h": "Вимкнено — ESP немає в мережі: перевірте живлення модуля і Wi-Fi."},
+      "esp temp": {"w": "Температура чипа ESP32.", "h": "Нормально 35–60 °C. Постійно вище 75 °C — модулю бракує вентиляції."},
+      "modbus": {"w": "Адреса БЖ на шині Modbus.", "h": "Має збігатися з налаштуванням у прошивці ESP (зазвичай 1). Змінювати потрібно лише при кількох БЖ на одній шині."},
+      "uart": {"w": "Код швидкості обміну UART між ESP і БЖ.", "h": "Має збігатися з налаштуванням ESP. Неправильне значення призведе до втрати зв’язку з БЖ.", "x": "Не змінюйте без потреби."},
+      "v set": {"w": "Уставка вихідної напруги.", "h": "БЖ тримає цю напругу, доки струм не досягне ліміту I set."},
+      "i set": {"w": "Обмеження вихідного струму.", "h": "Коли навантаження хоче більше, БЖ переходить у CC і знижує напругу, щоб струм не перевищив це значення."}
     },
     en: {
-      'lvp': 'LVP (Low Voltage Protection) — minimum input voltage threshold. If input drops below this value, output turns off to protect the source.',
-      'ovp': 'OVP (Over Voltage Protection) — maximum output voltage threshold. If exceeded, output is cut off immediately to protect the load.',
-      'ocp': 'OCP (Over Current Protection) — maximum output current threshold. If current exceeds this level, output trips with an OCP fault.',
-      'opp': 'OPP (Over Power Protection) — maximum output power limit (W). Protects power stages from overheating.',
-      'ohp h': 'OHP (hours) — maximum run time in hours. Output turns off after this duration (0 = disabled).',
-      'ohp m': 'OHP (minutes) — extra minutes for the OHP run timer.',
-      'oah': 'OAH (Over Ampere-Hour) — capacity limit in Ah. Turns off output once delivered (0 = disabled).',
-      'owh': 'OWH (Over Watt-Hour) — energy limit in Wh. Automatically turns off output after delivering this amount of Wh (0 = disabled).',
-      'otp': 'OTP (Over Temperature Protection) — PSU power stage overtemperature threshold (°C). Trips when exceeded.',
-      'power-on output': 'Power-on output — state of output immediately after PSU power-up. Off ensures safety after power cycle.',
-      'clear protection': 'Clear protection — resets active protection trip flags in the PSU.',
-      'clear and on': 'Clear and on — simultaneously clears active fault and enables the output.',
-      'auto ovp': 'Auto OVP — automatically adjusts OVP threshold slightly above V_set to avoid false trips.',
-      'ramp time': 'Ramp time — duration of soft start in seconds. Smoothly increases voltage to target.',
-      'soft start': 'Soft start — button to turn on output with gradual voltage ramp.',
-      'cutoff': 'Cutoff — automatically stops output when charge current drops below threshold for a set delay.',
-      'cutoff current': 'Cutoff current — current threshold (A) below which charge completion timer is triggered.',
-      'cutoff delay': 'Cutoff delay — delay in minutes before cutoff triggers after current drops below threshold.',
-      'memory slot': 'Memory slot — active memory preset slot (M0–M9).',
-      'recall slot': 'Recall slot — recall saved settings from the selected memory slot.',
-      'save to slot': 'Save to slot — save current setpoints into the selected memory slot.',
-      'key lock': 'Key lock — locks physical buttons and encoder on the PSU front panel.',
-      'buzzer': 'Buzzer — enables or disables audio beeper on button presses and alarms.',
-      'backlight': 'Backlight — PSU LCD backlight brightness level (0–5).',
-      'sleep': 'Sleep — screen auto-sleep timeout in seconds (0 = always on).',
-      'temp unit': 'Temp unit — temperature unit displayed on the PSU LCD (°C or °F).',
-      'reset energy': 'Reset energy — resets cumulative Ah and Wh counters in the PSU.',
-      't in offset': 'T in offset — calibration offset for the internal PSU temperature sensor.',
-      't ext offset': 'T ext offset — calibration offset for the external probe temperature sensor.',
-      'restart': 'Restart — reboots the ESP32 microcontroller.',
-      'refresh': 'Refresh — force poll all Modbus registers from the PSU.',
-      'uptime': 'Uptime — continuous operating time of the ESP32 since boot.',
-      'wifi': 'Wi-Fi — wireless signal strength level in dBm.',
-      'ip': 'IP address — network address of the ESP32.',
-      'model': 'PSU Model — identified model of the XY-series power supply.',
-      'fw': 'PSU Firmware — firmware version of the XY6020L controller.',
-      'protection': 'Protection state — current hardware protection status.',
-      'cv cc': 'Regulation mode — active state: CV (voltage) or CC (current).',
-      'on time': 'On time — duration of the current active output session.'
+      "lvp": {"w": "Minimum allowed input voltage of the PSU (whatever feeds the VIN terminals: adapter, solar panel or battery).", "h": "If the input drops below the threshold, the PSU turns the output off with an LVP fault. 0 disables the protection.", "t": "When running from a battery, set it slightly above its discharge voltage: ~11.5 V for 12 V lead-acid, ~23 V for 24 V. With a mains adapter — 2–3 V below its rating."},
+      "ovp": {"w": "Maximum allowed output voltage — a ceiling the output must never exceed.", "h": "If the measured output voltage goes above the threshold, the output is cut immediately with an OVP fault. The PSU also refuses a V set above OVP.", "t": "Set it 0.3–1 V above the working setpoint. Example: charging 12 V lead-acid to 14.4 V → OVP 14.8–15.0 V. With Auto OVP on, it is raised automatically.", "x": "OVP protects against a settings mistake but is not a substitute for a fuse or the battery BMS."},
+      "ocp": {"w": "Maximum allowed output current. Unlike the I set limit (which just holds the current), OCP is an emergency shutdown.", "h": "If current exceeds the threshold, the output turns off with an OCP fault and stays off until the protection is cleared.", "t": "Set it 5–10 % above I set. Example: charging at 5 A → OCP 5.5 A. Do not exceed the rating of wires, terminals and battery."},
+      "opp": {"w": "Maximum allowed output power in watts (voltage × current).", "h": "If exceeded, the output turns off with an OPP fault. 0 means no limit (only the PSU hardware limit applies).", "t": "The XY6020L is rated for about 1200 W, but should not run there for long without good cooling. 70–80 % of the maximum is a sensible long-term limit."},
+      "ohp h": {"w": "Output run timer: hours. Together with minutes (OHP m) it sets how long the output may stay on continuously.", "h": "When the time is up, the output turns off with an OHP fault. 0 h and 0 min disables the timer.", "t": "A useful safety net for charging: if current cut-off does not trigger, charging still ends. Example: 10 h 0 min overnight."},
+      "ohp m": {"w": "Output run timer: minutes (added to OHP h).", "h": "Total time = hours + minutes. When it is up, the output turns off with an OHP fault. 0 h and 0 min disables the timer.", "t": "For short jobs (e.g. a 30-minute load test) set hours 0, minutes 30."},
+      "oah": {"w": "Delivered capacity limit in amp-hours (Ah) — “how much charge to put in”.", "h": "The PSU counts Ah since the output was turned on. When the counter reaches the limit, the output turns off with an OAH fault. 0 disables it.", "t": "Good for dosed charging: to refill a half-empty 60 Ah battery, set ~30–33 Ah (allowing 5–10 % losses)."},
+      "owh": {"w": "Delivered energy limit in watt-hours (Wh).", "h": "When the delivered energy reaches the limit, the output turns off with an OWH fault. 0 disables it.", "t": "Handy when battery capacity is known in Wh (e.g. LiFePO4 12.8 V 100 Ah ≈ 1280 Wh)."},
+      "otp": {"w": "Maximum temperature inside the PSU (sensor on the power stage heatsink).", "h": "If exceeded, the output shuts down with an OTP fault. The PSU fan starts earlier, automatically.", "t": "Typical value is 70–80 °C. If it trips often, improve airflow or reduce current rather than raising the threshold."},
+      "power-on output": {"w": "Whether the output turns on automatically when the PSU gets power.", "h": "On — after power is restored (e.g. after a blackout) the output starts immediately with the last settings. Off — it stays off until turned on manually.", "t": "Keep it off for battery charging.", "x": "On means the load gets voltage without you doing anything."},
+      "clear protection": {"w": "Clears a fault after a protection trip (OVP, OCP, OPP, OTP, LVP etc.).", "h": "Resets the fault flag in the PSU. The output stays off afterwards — turn it on separately.", "t": "Find the cause first (shown in the status), otherwise the protection will trip again."},
+      "clear and on": {"w": "Clears the fault and turns the output back on.", "h": "One action instead of two: resets the protection flag and enables the output.", "x": "Use only when you are sure the cause has been fixed."},
+      "auto ovp": {"w": "Automatically raises OVP when you set a new voltage.", "h": "If a new V set comes within 0.5 V of OVP, the ESP first raises OVP to “setpoint + 1 V” (max 62 V). Without it the PSU would reject a setpoint above OVP.", "t": "Convenient to keep on. Turn off if OVP must always stay exactly as you set it."},
+      "ramp time": {"w": "Soft start duration in seconds (1–120 s, default 5 s).", "h": "During soft start the output voltage rises from 0 to the setpoint gradually, in steps every 0.5 s.", "t": "Useful for loads with large capacitors, motors and LED drivers — reduces inrush current."},
+      "soft start": {"w": "Turns the output on with a gradual voltage ramp.", "h": "Sets 0 V, enables the output and raises the voltage to V set over “Ramp time”.", "t": "When soft start is enabled on the home page, the card power button uses this mode."},
+      "cutoff": {"w": "Turns the output off when charge current drops to a small value — a sign the battery is full.", "h": "Works only in CV mode: if current stays below “Cutoff current” longer than “Cutoff delay”, the ESP turns the output off. Inactive during soft start.", "t": "Typical for charging: cut-off current 2–5 % of capacity, delay 30–120 s."},
+      "cutoff current": {"w": "Current threshold for automatic cut-off (A).", "h": "When current in CV mode drops below this value and stays there for “Cutoff delay”, the output turns off (if cut-off is enabled).", "t": "Lower values give a fuller charge but take longer. ~2–3 % of capacity for lead-acid, ~5 % for lithium."},
+      "cutoff delay": {"w": "How many seconds current must stay below the threshold before the output turns off.", "h": "The counter resets as soon as current rises above the threshold or the PSU enters CC. Range 1–3600 s.", "t": "30–120 s is usually enough to ignore short current dips."},
+      "memory slot": {"w": "Selects a PSU memory cell for saving or loading settings.", "h": "M0 is the set the PSU starts with. M1–M9 are stored programs. “Recall slot” and “Save to slot” use the cell selected here.", "t": "Store typical modes (e.g. M1 — 12 V lead-acid, M2 — LiFePO4) and switch with one tap."},
+      "recall slot": {"w": "Loads settings from the selected memory cell into the active set.", "h": "Applies stored V set, I set and protection thresholds from M1–M9. The card then refreshes.", "x": "Check voltage and current after loading before turning the output on."},
+      "save to slot": {"w": "Saves the current settings into the selected memory cell.", "h": "Writes V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH and OTP. Previous contents are overwritten.", "t": "Choosing M0 changes the set the PSU starts with after power-up."},
+      "key lock": {"w": "Locks the buttons and knob on the PSU front panel.", "h": "When on, settings can be changed only from Home Assistant.", "t": "Useful if the PSU is within reach and an accidental press could change the voltage."},
+      "buzzer": {"w": "PSU beeper.", "h": "On — the PSU beeps on key presses and protection trips.", "t": "Can be turned off for quiet night operation; faults are still shown in the card."},
+      "backlight": {"w": "PSU screen backlight brightness.", "h": "Levels from 1 (dimmest) to 5 (brightest)."},
+      "sleep": {"w": "After how many idle minutes the PSU screen goes dark.", "h": "0 — always on; 1–9 — minutes until the backlight turns off. Any key press wakes it."},
+      "temp unit": {"w": "Temperature unit on the PSU screen.", "h": "°C or °F. Does not affect the card."},
+      "reset energy": {"w": "Resets the total energy counter (kWh) kept by the ESP.", "h": "Only resets the accumulated “Energy total”. Session counters (Ah and Wh in the PSU) are reset by the PSU itself when the output is turned on again."},
+      "t in offset": {"w": "Correction for the internal PSU temperature sensor.", "h": "Added to the measured value. If the PSU reads 2 °C high, set −2."},
+      "t ext offset": {"w": "Correction for the external temperature probe.", "h": "Added to the measured value. Useful when the probe is attached to a battery and needs calibration."},
+      "restart": {"w": "Reboots the ESP32 module.", "h": "Takes about 10–20 s. The PSU output is not turned off — it keeps running with the current settings."},
+      "refresh": {"w": "Immediately refreshes all data from the PSU.", "h": "The ESP reads all PSU registers without waiting for the next poll cycle."},
+      "uptime": {"w": "How long the ESP32 has been running since the last reboot.", "h": "If it often resets to zero, check the ESP power supply or Wi-Fi."},
+      "wifi": {"w": "Wi-Fi signal strength at the ESP32 (dBm).", "h": "Closer to zero is better: −30…−60 dBm excellent, −60…−75 fine, below −80 expect dropouts."},
+      "ip": {"w": "IP address of the ESP32 on your network.", "h": "Opens the built-in ESPHome web interface."},
+      "esphome": {"w": "ESPHome firmware version on the ESP32."},
+      "model": {"w": "Model of the connected PSU as reported by the unit (6020 for XY6020L)."},
+      "fw": {"w": "PSU internal firmware version."},
+      "protection": {"w": "Current PSU protection state.", "h": "“Normal” — all fine. Otherwise it shows which protection tripped (OVP, OCP, OPP, LVP, OTP, OAH, OHP, OWH…). After fixing the cause, press “Clear protection”."},
+      "cv cc": {"w": "What the PSU is regulating right now.", "h": "CV — the set voltage is held, current depends on the load. CC — the set current is held (I set reached), voltage is below the setpoint.", "t": "When charging a battery, CC comes first (bulk), then CV (absorption, current gradually falls)."},
+      "cc": {"w": "Constant current (CC) indicator.", "h": "On — the PSU limits current at I set. Off — the PSU is in CV mode."},
+      "on time": {"w": "How long the output has been on in the current session.", "h": "Starts when the output is turned on and resets on the next turn-on."},
+      "link": {"w": "Whether the ESP32 talks to the PSU over Modbus (UART).", "h": "Off — no replies from the PSU: check TX/RX/GND wiring, PSU power and UART speed."},
+      "fault": {"w": "General fault indicator.", "h": "On when any PSU protection has tripped. Details are in “Protection”."},
+      "status": {"w": "Whether the ESP32 module is connected to Home Assistant.", "h": "Off — the ESP is offline: check its power and Wi-Fi."},
+      "esp temp": {"w": "ESP32 chip temperature.", "h": "35–60 °C is normal. Constantly above 75 °C means the module lacks ventilation."},
+      "modbus": {"w": "PSU address on the Modbus bus.", "h": "Must match the ESP firmware setting (usually 1). Change only with several PSUs on one bus."},
+      "uart": {"w": "UART speed code between ESP and PSU.", "h": "Must match the ESP setting. A wrong value breaks communication with the PSU.", "x": "Do not change unless necessary."},
+      "v set": {"w": "Output voltage setpoint.", "h": "The PSU holds this voltage until current reaches the I set limit."},
+      "i set": {"w": "Output current limit.", "h": "When the load wants more, the PSU enters CC and lowers the voltage so current does not exceed this value."}
     }
   };
 
@@ -316,7 +344,7 @@
     vin: ['sensor', ['vin'], ['vin']], energy: ['sensor', ['energy'], ['energy', 'energy_total']],
     session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
     temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
-    load_r: ['sensor', ['r'], ['load_r']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
+    load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc'], ['cv_cc']],
     wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
     output: ['switch', ['output'], ['output']],
@@ -404,6 +432,8 @@
     cross: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>',
     wifi: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 21l3.6-4.8a6 6 0 0 0-7.2 0zm0-18C7.95 3 4.21 4.34 1.2 6.6l1.8 2.4C5.5 7.12 8.62 6 12 6s6.5 1.12 9 3l1.8-2.4C19.79 4.34 16.05 3 12 3zm0 6c-2.7 0-5.19.9-7.2 2.4l1.8 2.4C8.1 12.67 9.97 12 12 12s3.9.67 5.4 1.8l1.8-2.4C17.19 9.9 14.7 9 12 9z"/></svg>',
     dash: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 12h12"/></svg>',
+    plug: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M16 7V3h-2v4h-4V3H8v4c-1 0-2 1-2 2v5.5L9.5 18v3h5v-3l3.5-3.5V9c0-1-1-2-2-2z"/></svg>',
+    timer: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14m7.03-12.61 1.42-1.42c-.45-.51-.9-.97-1.41-1.41L17.62 6A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61M11 14h2V8h-2m4-7H9v2h6V1z"/></svg>',
     check: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
   };
 
@@ -1947,6 +1977,73 @@
   .pstate{margin-left:auto;font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap}
   .pstate.ok{color:#16a34a}
 
+
+  /* Gauges: value and unit on one line, placed lower, where the unit used to be */
+  .gline{display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap}
+  .gauges-expanded .gtxt{padding-top:24%}
+  .gauges-expanded .gline .gunit{margin-top:0;font-size:clamp(20px,2.2vw,28px);color:#475569}
+
+  /* Energy: Wh and Ah side by side */
+  .sv .sv-sep{display:inline-block;width:1px;height:18px;background:rgba(100,116,139,.35);margin:0 8px;align-self:center}
+  .dash-stats-col .stat.e .sv{flex-wrap:wrap;row-gap:2px;padding-right:44px}
+
+  /* Input voltage and output on-time above the voltage block */
+  .info-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .info-cell{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;min-width:0;font-size:13px;color:#334155;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(30,50,90,.05)}
+  .info-cell .info-icon{display:flex;flex:none;color:#0284c7}
+  .info-cell .info-icon svg{width:16px;height:16px}
+  .ontime-cell .info-icon{color:#7c3aed}
+  .info-cell .info-label{flex:1;min-width:0;color:#64748b;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info-cell .info-main{display:inline-flex;align-items:baseline;gap:3px;flex:none}
+  .info-cell .info-val{font-family:'Roboto Mono',monospace;font-size:14px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
+  .info-cell .info-unit{font-size:11px;font-weight:700;color:#64748b}
+  .info-cell .info-sub{flex:none;font-size:10.5px;font-weight:700;color:#64748b;white-space:nowrap}
+  .info-cell .info-sub:empty{display:none}
+  .vin-cell.warn .info-val,.vin-cell.warn .info-sub{color:#ea580c}
+  .vin-cell.hot .info-val{color:#dc2626}
+
+  /* Settings: +/- around numeric fields */
+  .sctl{width:auto;min-width:140px}
+  .sstep{display:inline-flex;align-items:center;gap:4px}
+  .sctl .sstep input[type=number]{width:74px}
+  .sstep-b{flex:none;width:26px;height:26px;padding:0;border-radius:9px;border:1px solid #cbdcef;background:#fff;color:#0369a1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .1s}
+  .sstep-b svg{width:16px;height:16px}
+  .sstep-b:hover{background:#e8f2ff}
+  .sstep-b:active{transform:scale(.92)}
+  .sstep:has(input:disabled) .sstep-b{opacity:.4;pointer-events:none}
+  @media (max-width:480px){
+    .srow{flex-wrap:wrap;row-gap:6px}
+    .srow .sname{flex-basis:100%}
+    .srow .srow-right{margin-left:auto}
+  }
+
+  /* Parameter info: structured, easier to read */
+  .pi-sec{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f5f9ff;border-left:3px solid #0084ff}
+  .pi-sec h5{margin:0 0 4px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#64748b}
+  .pi-sec p{margin:0;font-size:13.5px;line-height:1.55;color:#1e293b}
+  .pi-sec.h{border-left-color:#7c3aed;background:#f7f5ff}
+  .pi-sec.t{border-left-color:#16a34a;background:#f0fdf4}
+  .pi-sec.x{border-left-color:#f59e0b;background:#fffbeb}
+  .pi-sec.x p{color:#92400e}
+
+  /* Wide layout: temperature chips end at the right edge of the controls;
+     input voltage + V/A blocks sit at the bottom, level with the protections block */
+  @media (min-width: 821px){
+    @container (min-width: 761px){
+      .dash-col-left > .psu-temp-row{right:0}
+      .dash-col-left > .info-row{margin-top:auto}
+    }
+  }
+
+  @media (max-width: 600px){
+    .info-cell{flex-wrap:wrap;row-gap:2px;padding:6px 10px}
+    .info-cell .info-label{flex-basis:calc(100% - 22px)}
+    .info-cell .info-main{margin-left:22px}
+    .dash-stats-col .stat.e .sv{flex-wrap:nowrap;padding-right:0}
+    .dash-stats-col .stat.e .ebars{display:none}
+    .dash-stats-col .stat.e .sv span{font-size:19px}
+    .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
+  }
   `;
 
 
@@ -1956,6 +2053,8 @@
 
   /* Screen of the illustration in image pixels (image is 1400x700) */
   const PSU_SCREEN = { x: 424, y: 102, w: 574, h: 356 };
+  /* ON/OFF button of the illustration: centre and radius of the backlit ring */
+  const PSU_BTN = { cx: 1165, cy: 386, r: 66 };
 
   function psuFmt(kind, n) {
     if (!Number.isFinite(n)) return kind === 'p' ? '--.-' : '--.--';
@@ -1971,20 +2070,19 @@
     const isOnline = data.espOnline !== false;
 
     const rows = [
-      { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
-      { k: 'i', unit: 'A', label: 'I_OUT', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
-      { k: 'p', unit: 'W', label: 'P_OUT', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
+      { k: 'v', unit: 'V', mode: 'cv', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
+      { k: 'i', unit: 'A', mode: 'cc', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
+      { k: 'p', unit: 'W', mode: '', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
     ].map((item, n) => {
       const rowY = S.y + padY + rowH * n;
       const textY = (rowY + rowH * 0.76).toFixed(1);
-      const badgeY = (rowY + rowH * 0.34).toFixed(1);
       const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
       return `
         <g class="psu-row-${item.k}">
-          <!-- Row label badge -->
-          <rect x="${S.x + 22}" y="${(rowY + 10).toFixed(1)}" width="70" height="26" rx="6" fill="#0b1e3b" stroke="${item.color}" stroke-opacity="0.45" stroke-width="1.5"/>
-          <text x="${S.x + 57}" y="${badgeY}" text-anchor="middle" font-size="15" font-weight="800" fill="${item.color}"
-            font-family="-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1">${item.label}</text>
+          ${item.mode ? `<!-- Regulation mode: shown only while the PSU regulates this quantity -->
+          <text class="psu-mode" id="psu-mode-${item.mode}" x="${S.x + 30}" y="${textY}" font-size="50" font-weight="900" fill="${item.color}"
+            filter="url(#psu-glow-${item.k})" letter-spacing="1" visibility="${data.mode === item.mode ? 'visible' : 'hidden'}"
+            font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.mode.toUpperCase()}</text>` : ''}
 
           <!-- Digital 7-seg faint background ghost -->
           <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
@@ -2037,8 +2135,27 @@
             <filter id="psu-glow-p" x="-10%" y="-10%" width="120%" height="120%">
               <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.45"/>
             </filter>
+            <filter id="psu-btn-unlit" filterUnits="userSpaceOnUse" x="${PSU_BTN.cx - PSU_BTN.r - 4}" y="${PSU_BTN.cy - PSU_BTN.r - 4}" width="${PSU_BTN.r * 2 + 8}" height="${PSU_BTN.r * 2 + 8}" color-interpolation-filters="sRGB">
+              <feColorMatrix type="saturate" values="0"/>
+              <feComponentTransfer>
+                <feFuncR type="table" tableValues="0 0.27 0.34 0.4"/>
+                <feFuncG type="table" tableValues="0 0.27 0.34 0.4"/>
+                <feFuncB type="table" tableValues="0 0.29 0.37 0.44"/>
+              </feComponentTransfer>
+            </filter>
+            <radialGradient id="psu-btn-fade">
+              <stop offset="0.8" stop-color="#fff"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <mask id="psu-btn-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="700">
+              <circle cx="${PSU_BTN.cx}" cy="${PSU_BTN.cy}" r="${PSU_BTN.r}" fill="url(#psu-btn-fade)"/>
+            </mask>
           </defs>
-          <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
+          <image id="psu-img" href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
+          <!-- Output off: the ON/OFF button of the illustration loses its backlight -->
+          <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
+            <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
+          </g>
           <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
             <!-- Screen Outer Bezel & Inset Shadow -->
             <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -2062,6 +2179,14 @@
       const txt = psuFmt(k, isOnline ? s[k] : NaN);
       if (el && el.textContent !== txt) el.textContent = txt;
     }
+    const get = id => (root.getElementById ? root.getElementById(id) : root.querySelector(`#${id}`));
+    for (const m of ['cv', 'cc']) {
+      const el = get(`psu-mode-${m}`);
+      const vis = isOnline && s.mode === m ? 'visible' : 'hidden';
+      if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
+    }
+    const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
+    if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
     const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
     if (layer) {
       layer.classList.toggle('offline', !isOnline);
@@ -2314,6 +2439,20 @@
             <div class="al-more" data-r="alertMore"></div>
           </div>
 
+          <div class="info-row">
+            <div class="glass info-cell vin-cell" data-r="vinCell">
+              <span class="info-icon">${ICON.plug}</span>
+              <span class="info-label">${esc(t('lbl_vin'))}</span>
+              <span class="info-main"><span class="info-val" data-r="vinVal">—</span><span class="info-unit">${esc(t('v'))}</span></span>
+              <span class="info-sub" data-r="vinHead" title="${esc(t('vin_head_t'))}"></span>
+            </div>
+            <div class="glass info-cell ontime-cell" data-r="onTimeCell">
+              <span class="info-icon">${ICON.timer}</span>
+              <span class="info-label">${esc(t('lbl_ontime'))}</span>
+              <span class="info-main"><span class="info-val" data-r="onTimeVal">—</span></span>
+            </div>
+          </div>
+
           <div class="glass ctl ctlV" data-r="ctlV">
             <div class="ch"><span class="i ib">${ICON.bolt}</span><span class="ct">${esc(t('voltage'))}</span>
               <button class="lockb lockb-v" data-action="lock_v" data-r="lockVBtn"></button>
@@ -2341,13 +2480,13 @@
           <div class="glass gauges gauges-expanded">
             <div class="gauge g-v">
               <div class="gbox">${gaugeSvg('gv', '#1b6dff', '#3fa9ff')}
-                <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></div>
+                <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gline"><span class="gnum" data-r="gvNum">—</span><span class="gunit">V</span></span></div>
               </div>
               <div class="gset" data-r="gvSet"></div>
             </div>
             <div class="gauge g-a">
               <div class="gbox">${gaugeSvg('ga', '#12b455', '#5fdc8c')}
-                <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></div>
+                <div class="gtxt"><span class="gico">${ICON.pulse}</span><span class="gline"><span class="gnum" data-r="gaNum">—</span><span class="gunit">A</span></span></div>
               </div>
               <div class="gset" data-r="gaSet"></div>
             </div>
@@ -2367,7 +2506,7 @@
 
               <div class="glass stat e">
                 <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-                <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small></div>
+                <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small><i class="sv-sep" aria-hidden="true"></i><span data-r="ahVal">—</span><small>${esc(t('ahs'))}</small></div>
                 <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
               </div>
             </div>
@@ -2554,6 +2693,7 @@
         case 'cwin': return this._setWin(Number(el.dataset.win));
         case 'set-toggle': return this._setToggle(el.dataset.eid);
         case 'set-press': return this._setPress(el.dataset.eid);
+        case 'set-step': return this._setStep(el.dataset.eid, Number(el.dataset.dir));
         case 'pm-chem': return this._openProfile({ ...this._pm, chem: el.dataset.chem, cfg: null, target: null, rate: null, ov: {} });
         case 'pm-apply': return this._applyProfile(false);
         case 'pm-apply-on': return this._applyProfile(true);
@@ -2762,7 +2902,9 @@
         v: s.v,  // Measured live voltage on PSU terminals
         i: s.i,  // Measured live current on PSU terminals
         p: s.p,  // Measured live power on PSU terminals
-        espOnline: s.espOnline
+        espOnline: s.espOnline,
+        mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : '',
+        on: s.on
       });
 
       /* Live temperatures under PSU */
@@ -2802,6 +2944,19 @@
       }
       if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
       else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
+      const ah = this._n('session_ah');
+      this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(ah >= 100 ? 1 : ah >= 10 ? 2 : 3) : '—');
+
+      /* input voltage with headroom over the output, output on-time and load */
+      const vin = this._n('vin');
+      this._txt(r.vinVal, Number.isFinite(vin) ? vin.toFixed(2) : '—');
+      const head = Number.isFinite(vin) && Number.isFinite(s.v) && s.on ? vin - s.v : NaN;
+      this._txt(r.vinHead, Number.isFinite(head) ? `${t('vin_head')} ${head >= 0 ? '+' : ''}${head.toFixed(1)} ${t('v')}` : '');
+      r.vinCell?.classList.toggle('warn', Number.isFinite(head) && head < 1.5);
+      const lvpN = this._n('lvp');
+      r.vinCell?.classList.toggle('hot', Number.isFinite(vin) && Number.isFinite(lvpN) && lvpN > 0 && vin <= lvpN + 0.3);
+      const onRaw = this._raw('on_time');
+      this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
       const maxP = Number(this._attr('power', 'max')) || maxV * maxI;
       const lvl = Number.isFinite(s.p) ? Math.ceil(clamp(s.p / (maxP * 0.5), 0, 1) * 4) : 0;
       r.ebars.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < Math.max(lvl, s.on ? 1 : 0)));
@@ -3134,7 +3289,7 @@
       body.querySelectorAll('[data-eid]').forEach(el => {
         const st = this._hass.states[el.dataset.eid]; if (!st || el === active) return;
         const bad = BAD_STATES.includes(String(st.state).toLowerCase());
-        if (el.matches('input[type="number"]')) { if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
+        if (el.matches('input[type="number"]')) { if (this._setPend?.[el.dataset.eid]) return; if (!bad && el.value !== String(Number(st.state))) el.value = String(Number(st.state)); el.disabled = bad; }
         else if (el.matches('select')) { if (!bad && el.value !== st.state) el.value = st.state; el.disabled = bad; }
         else if (el.classList.contains('tgl')) { el.classList.toggle('on', st.state === 'on'); el.disabled = bad; el.setAttribute('aria-pressed', String(st.state === 'on')); }
         else if (el.classList.contains('sbtn')) el.disabled = String(st.state).toLowerCase() === 'unavailable'; /* buttons are 'unknown' until pressed */
@@ -3151,7 +3306,9 @@
       const code = this._code(fn) || id.split('.')[1] || '';
       let ctl;
       if (dom === 'number' || dom === 'input_number') {
-        ctl = `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
+        ctl = `<span class="sstep"><button class="sstep-b" data-action="set-step" data-dir="-1" data-eid="${id}" aria-label="${esc(this._t('set_minus'))}" title="${esc(this._t('set_minus'))}">${ICON.minus}</button>` +
+          `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
+          `<button class="sstep-b" data-action="set-step" data-dir="1" data-eid="${id}" aria-label="${esc(this._t('set_plus'))}" title="${esc(this._t('set_plus'))}">${ICON.plus}</button></span>` +
           (a.unit_of_measurement ? `<small class="sunit">${esc(a.unit_of_measurement)}</small>` : '');
       } else if (dom === 'select') {
         ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
@@ -3167,46 +3324,53 @@
     }
 
     _paramDesc(code, id) {
-      const c = String(code || '').toLowerCase();
-      const lang = this._lang || 'uk';
-      const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[lang] || PARAM_DESCRIPTIONS.uk)) || {};
+      const c = String(code || '').toLowerCase().replace(/_/g, ' ').trim();
+      const dict = (typeof PARAM_DESCRIPTIONS !== 'undefined' && (PARAM_DESCRIPTIONS[this._lang] || PARAM_DESCRIPTIONS.uk)) || {};
       if (dict[c]) return dict[c];
-      for (const [k, v] of Object.entries(dict)) {
-        if (c && (c.includes(k) || k.includes(c))) return v;
-      }
+      /* entities without a "(Code)" suffix: match a known code as a whole word of the id/name */
+      const hay = ` ${c} ${String(this._hass?.states?.[id]?.attributes?.friendly_name || '').toLowerCase()} `;
+      const keys = Object.keys(dict).sort((x, y) => y.length - x.length);
+      for (const k of keys) if (k.length > 2 && new RegExp(`[^a-z0-9]${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z0-9]`).test(hay)) return dict[k];
+      if (/wi-?fi/.test(hay)) return dict.wifi;
+      if (/\bip\b/.test(hay)) return dict.ip;
       const a = this._hass?.states?.[id]?.attributes || {};
-      return a.description || this._entName(id);
+      return a.description || null;
     }
 
     _showParamInfo(code, id) {
       if (!this._r.modal) return;
+      const t = k => this._t(k);
       const st = this._hass?.states?.[id];
       const name = this._entName(id);
-      const desc = this._paramDesc(code, id);
+      const d = this._paramDesc(code, id);
       const u = st?.attributes?.unit_of_measurement;
       const bad = !st || BAD_STATES.includes(String(st.state).toLowerCase());
       const val = bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`;
       const a = st?.attributes || {};
       const range = (a.min !== undefined && a.max !== undefined) ? `${a.min} … ${a.max}${u ? ` ${u}` : ''}` : '';
-      const step = a.step !== undefined ? `${a.step}` : '';
+      const step = a.step !== undefined ? `${a.step}${u ? ` ${u}` : ''}` : '';
+      const sec = (cls, title, txt) => txt ? `<div class="pi-sec ${cls}"><h5>${esc(title)}</h5><p>${esc(txt)}</p></div>` : '';
+      const body = !d ? sec('w', t('pi_what'), name)
+        : typeof d === 'string' ? `<p class="param-info-desc">${esc(d)}</p>`
+        : sec('w', t('pi_what'), d.w) + sec('h', t('pi_how'), d.h) + sec('t', t('pi_tip'), d.t) + sec('x', t('pi_warn'), d.x);
 
       this._r.modal.innerHTML = `<div class="mcard" role="document">
         <div class="mhead">
           <h3>ℹ️ ${esc(name)}</h3>
-          <button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button>
+          <button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button>
         </div>
         <div class="param-info-body">
-          ${code ? `<div class="param-info-code"><span class="badge-code">${esc(code.toUpperCase())}</span></div>` : ''}
-          <p class="param-info-desc">${esc(desc)}</p>
+          ${code ? `<div class="param-info-code"><span class="badge-code">${esc(String(code).toUpperCase())}</span></div>` : ''}
+          ${body}
           <div class="param-info-meta">
-            <div class="prow"><span class="plbl">${esc(this._t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
-            ${range ? `<div class="prow"><span class="plbl">${esc(this._t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
-            ${step ? `<div class="prow"><span class="plbl">${esc(this._t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
+            <div class="prow"><span class="plbl">${esc(t('param_current_val'))}:</span><span class="pval">${esc(val)}</span></div>
+            ${range ? `<div class="prow"><span class="plbl">${esc(t('param_range'))}:</span><span class="pval">${esc(range)}</span></div>` : ''}
+            ${step ? `<div class="prow"><span class="plbl">${esc(t('param_step'))}:</span><span class="pval">${esc(step)}</span></div>` : ''}
             ${id ? `<div class="prow"><span class="plbl">Entity:</span><span class="pval code-font">${esc(id)}</span></div>` : ''}
           </div>
         </div>
         <div class="mfoot" style="justify-content:flex-end;">
-          <button class="primary" data-action="modal-close">${esc(this._t('close'))}</button>
+          <button class="primary" data-action="modal-close">${esc(t('close'))}</button>
         </div>
       </div>`;
       this._r.modal.classList.add('show');
@@ -3248,6 +3412,26 @@
         this._call('select', 'select_option', { entity_id: id, option: el.value }).then(done, fail);
       }
       return undefined;
+    }
+    /* +/- next to a numeric setting: changes the field at once, writes to HA after a short pause
+       so several quick taps produce a single service call */
+    _setStep(id, dir) {
+      const st = this._hass?.states?.[id]; if (!st || !dir) return;
+      const input = this.shadowRoot.querySelector(`input[data-set="number"][data-eid="${id}"]`); if (!input || input.disabled) return;
+      const a = st.attributes || {}, code = this._code(a.friendly_name) || '';
+      let step = Number(a.step) > 0 ? Number(a.step) : 1;
+      if (code === 'oah') step = Math.max(step, 0.1);
+      if (code === 'owh') step = Math.max(step, 1);
+      const dec = Math.min(4, (String(step).split('.')[1] || '').length);
+      const curRaw = Number(String(input.value).replace(',', '.'));
+      const cur = Number.isFinite(curRaw) && input.value !== '' ? curRaw : Number(st.state);
+      if (!Number.isFinite(cur)) return;
+      const lo = Number.isFinite(Number(a.min)) ? Number(a.min) : -Infinity, hi = Number.isFinite(Number(a.max)) ? Number(a.max) : Infinity;
+      const next = Number(clamp(Math.round((cur + dir * step) / step) * step, lo, hi).toFixed(dec));
+      input.value = String(next);
+      this._setPend = this._setPend || {};
+      clearTimeout(this._setPend[id]);
+      this._setPend[id] = setTimeout(() => { delete this._setPend[id]; this._setChange(input); }, 600);
     }
     _setToggle(id) {
       const st = this._hass?.states?.[id]; if (!st) return;

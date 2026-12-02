@@ -3,6 +3,8 @@ const PSU_3D_IMAGE_BASE64 = "UklGRtIQAgBXRUJQVlA4WAoAAAAQAAAAdwUAuwIAQUxQSFoFAQA
 
 /* Screen of the illustration in image pixels (image is 1400x700) */
 const PSU_SCREEN = { x: 424, y: 102, w: 574, h: 356 };
+/* ON/OFF button of the illustration: centre and radius of the backlit ring */
+const PSU_BTN = { cx: 1165, cy: 386, r: 66 };
 
 function psuFmt(kind, n) {
   if (!Number.isFinite(n)) return kind === 'p' ? '--.-' : '--.--';
@@ -18,20 +20,19 @@ function renderPsu3D(data = {}) {
   const isOnline = data.espOnline !== false;
 
   const rows = [
-    { k: 'v', unit: 'V', label: 'V_OUT', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
-    { k: 'i', unit: 'A', label: 'I_OUT', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
-    { k: 'p', unit: 'W', label: 'P_OUT', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
+    { k: 'v', unit: 'V', mode: 'cv', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
+    { k: 'i', unit: 'A', mode: 'cc', color: '#4ade80', glow: '#22c55e', unitCol: '#4ade80' },
+    { k: 'p', unit: 'W', mode: '', color: '#fbbf24', glow: '#f59e0b', unitCol: '#fbbf24' }
   ].map((item, n) => {
     const rowY = S.y + padY + rowH * n;
     const textY = (rowY + rowH * 0.76).toFixed(1);
-    const badgeY = (rowY + rowH * 0.34).toFixed(1);
     const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
     return `
       <g class="psu-row-${item.k}">
-        <!-- Row label badge -->
-        <rect x="${S.x + 22}" y="${(rowY + 10).toFixed(1)}" width="70" height="26" rx="6" fill="#0b1e3b" stroke="${item.color}" stroke-opacity="0.45" stroke-width="1.5"/>
-        <text x="${S.x + 57}" y="${badgeY}" text-anchor="middle" font-size="15" font-weight="800" fill="${item.color}"
-          font-family="-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1">${item.label}</text>
+        ${item.mode ? `<!-- Regulation mode: shown only while the PSU regulates this quantity -->
+        <text class="psu-mode" id="psu-mode-${item.mode}" x="${S.x + 30}" y="${textY}" font-size="50" font-weight="900" fill="${item.color}"
+          filter="url(#psu-glow-${item.k})" letter-spacing="1" visibility="${data.mode === item.mode ? 'visible' : 'hidden'}"
+          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.mode.toUpperCase()}</text>` : ''}
 
         <!-- Digital 7-seg faint background ghost -->
         <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
@@ -84,8 +85,27 @@ function renderPsu3D(data = {}) {
           <filter id="psu-glow-p" x="-10%" y="-10%" width="120%" height="120%">
             <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.45"/>
           </filter>
+          <filter id="psu-btn-unlit" filterUnits="userSpaceOnUse" x="${PSU_BTN.cx - PSU_BTN.r - 4}" y="${PSU_BTN.cy - PSU_BTN.r - 4}" width="${PSU_BTN.r * 2 + 8}" height="${PSU_BTN.r * 2 + 8}" color-interpolation-filters="sRGB">
+            <feColorMatrix type="saturate" values="0"/>
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0 0.27 0.34 0.4"/>
+              <feFuncG type="table" tableValues="0 0.27 0.34 0.4"/>
+              <feFuncB type="table" tableValues="0 0.29 0.37 0.44"/>
+            </feComponentTransfer>
+          </filter>
+          <radialGradient id="psu-btn-fade">
+            <stop offset="0.8" stop-color="#fff"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+          <mask id="psu-btn-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="700">
+            <circle cx="${PSU_BTN.cx}" cy="${PSU_BTN.cy}" r="${PSU_BTN.r}" fill="url(#psu-btn-fade)"/>
+          </mask>
         </defs>
-        <image href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
+        <image id="psu-img" href="data:image/webp;base64,${PSU_3D_IMAGE_BASE64}" width="1400" height="700" />
+        <!-- Output off: the ON/OFF button of the illustration loses its backlight -->
+        <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
+          <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
+        </g>
         <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
           <!-- Screen Outer Bezel & Inset Shadow -->
           <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -109,6 +129,14 @@ function updatePsu3D(root, s) {
     const txt = psuFmt(k, isOnline ? s[k] : NaN);
     if (el && el.textContent !== txt) el.textContent = txt;
   }
+  const get = id => (root.getElementById ? root.getElementById(id) : root.querySelector(`#${id}`));
+  for (const m of ['cv', 'cc']) {
+    const el = get(`psu-mode-${m}`);
+    const vis = isOnline && s.mode === m ? 'visible' : 'hidden';
+    if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
+  }
+  const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
+  if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
   const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
   if (layer) {
     layer.classList.toggle('offline', !isOnline);

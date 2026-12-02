@@ -1528,4 +1528,71 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .pstate{margin-left:auto;font-size:11px;font-weight:700;color:#94a3b8;white-space:nowrap}
 .pstate.ok{color:#16a34a}
 
+
+/* Gauges: value and unit on one line, placed lower, where the unit used to be */
+.gline{display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap}
+.gauges-expanded .gtxt{padding-top:24%}
+.gauges-expanded .gline .gunit{margin-top:0;font-size:clamp(20px,2.2vw,28px);color:#475569}
+
+/* Energy: Wh and Ah side by side */
+.sv .sv-sep{display:inline-block;width:1px;height:18px;background:rgba(100,116,139,.35);margin:0 8px;align-self:center}
+.dash-stats-col .stat.e .sv{flex-wrap:wrap;row-gap:2px;padding-right:44px}
+
+/* Input voltage and output on-time above the voltage block */
+.info-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-cell{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;min-width:0;font-size:13px;color:#334155;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(30,50,90,.05)}
+.info-cell .info-icon{display:flex;flex:none;color:#0284c7}
+.info-cell .info-icon svg{width:16px;height:16px}
+.ontime-cell .info-icon{color:#7c3aed}
+.info-cell .info-label{flex:1;min-width:0;color:#64748b;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-cell .info-main{display:inline-flex;align-items:baseline;gap:3px;flex:none}
+.info-cell .info-val{font-family:'Roboto Mono',monospace;font-size:14px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
+.info-cell .info-unit{font-size:11px;font-weight:700;color:#64748b}
+.info-cell .info-sub{flex:none;font-size:10.5px;font-weight:700;color:#64748b;white-space:nowrap}
+.info-cell .info-sub:empty{display:none}
+.vin-cell.warn .info-val,.vin-cell.warn .info-sub{color:#ea580c}
+.vin-cell.hot .info-val{color:#dc2626}
+
+/* Settings: +/- around numeric fields */
+.sctl{width:auto;min-width:140px}
+.sstep{display:inline-flex;align-items:center;gap:4px}
+.sctl .sstep input[type=number]{width:74px}
+.sstep-b{flex:none;width:26px;height:26px;padding:0;border-radius:9px;border:1px solid #cbdcef;background:#fff;color:#0369a1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .1s}
+.sstep-b svg{width:16px;height:16px}
+.sstep-b:hover{background:#e8f2ff}
+.sstep-b:active{transform:scale(.92)}
+.sstep:has(input:disabled) .sstep-b{opacity:.4;pointer-events:none}
+@media (max-width:480px){
+  .srow{flex-wrap:wrap;row-gap:6px}
+  .srow .sname{flex-basis:100%}
+  .srow .srow-right{margin-left:auto}
+}
+
+/* Parameter info: structured, easier to read */
+.pi-sec{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f5f9ff;border-left:3px solid #0084ff}
+.pi-sec h5{margin:0 0 4px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#64748b}
+.pi-sec p{margin:0;font-size:13.5px;line-height:1.55;color:#1e293b}
+.pi-sec.h{border-left-color:#7c3aed;background:#f7f5ff}
+.pi-sec.t{border-left-color:#16a34a;background:#f0fdf4}
+.pi-sec.x{border-left-color:#f59e0b;background:#fffbeb}
+.pi-sec.x p{color:#92400e}
+
+/* Wide layout: temperature chips end at the right edge of the controls;
+   input voltage + V/A blocks sit at the bottom, level with the protections block */
+@media (min-width: 821px){
+  @container (min-width: 761px){
+    .dash-col-left > .psu-temp-row{right:0}
+    .dash-col-left > .info-row{margin-top:auto}
+  }
+}
+
+@media (max-width: 600px){
+  .info-cell{flex-wrap:wrap;row-gap:2px;padding:6px 10px}
+  .info-cell .info-label{flex-basis:calc(100% - 22px)}
+  .info-cell .info-main{margin-left:22px}
+  .dash-stats-col .stat.e .sv{flex-wrap:nowrap;padding-right:0}
+  .dash-stats-col .stat.e .ebars{display:none}
+  .dash-stats-col .stat.e .sv span{font-size:19px}
+  .dash-stats-col .stat.e .sv .sv-sep{margin:0 5px;height:14px}
+}
 `;
