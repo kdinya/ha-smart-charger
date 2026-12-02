@@ -115,7 +115,7 @@ class HaSmartChargerCard extends HTMLElement {
   _setpointMax(kind) {
     const key = kind === 'v' ? 'voltage_set' : 'current_set';
     const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
-    const fallback = kind === 'v' ? 24 : 29;
+    const fallback = kind === 'v' ? 24 : 20;
     const entityMax = Number(this._attr(key, 'max'));
     const cfgMax = Number(this._cfg?.[cfgKey]);
     const deviceMax = Number.isFinite(entityMax) && entityMax > 0 ? entityMax : fallback;
@@ -240,7 +240,7 @@ class HaSmartChargerCard extends HTMLElement {
             <span class="info-icon">${ICON.plug}</span>
             <span class="info-label">${esc(t('lbl_vin'))}</span>
             <span class="info-main"><span class="info-val" data-r="vinVal">—</span><span class="info-unit">${esc(t('v'))}</span></span>
-            <span class="info-sub" data-r="vinHead" title="${esc(t('vin_head_t'))}"></span>
+
           </div>
           <div class="glass info-cell ontime-cell" data-r="onTimeCell">
             <span class="info-icon">${ICON.timer}</span>
@@ -266,7 +266,7 @@ class HaSmartChargerCard extends HTMLElement {
             <span class="val" data-r="aVal">—</span></div>
           <div class="sl">
             <button class="rb" data-action="iminus" data-r="im" aria-label="−">${ICON.minus}</button>
-            <input type="range" data-slider="i" data-r="aSlider" min="0" max="29" step="0.05" value="0" aria-label="${esc(t('current'))}">
+            <input type="range" data-slider="i" data-r="aSlider" min="0" max="20" step="0.05" value="0" aria-label="${esc(t('current'))}">
             <button class="rb" data-action="iplus" data-r="ip" aria-label="+">${ICON.plus}</button>
           </div>
         </div>
@@ -589,7 +589,7 @@ class HaSmartChargerCard extends HTMLElement {
       el.value = v.toFixed(2);
     }
     this._drag[`val${kind}`] = v;
-    const max = Number(el.max) || (kind === 'v' ? 24 : 29);
+    const max = Number(el.max) || (kind === 'v' ? 24 : 20);
     el.style.setProperty('--p', `${clamp(v / max * 100, 0, 100)}%`);
     this._txt(this._r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(kind === 'v' ? 1 : 2)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
   }
@@ -777,17 +777,13 @@ class HaSmartChargerCard extends HTMLElement {
       this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(1) : '—');
     }
 
-    /* input voltage with headroom over the output, output on-time and load */
+    /* input voltage, output on-time and load */
     if (!s.espOnline) {
       this._txt(r.vinVal, '—');
-      this._txt(r.vinHead, '');
       this._txt(r.onTimeVal, '—');
     } else {
       const vin = this._n('vin');
       this._txt(r.vinVal, Number.isFinite(vin) ? vin.toFixed(2) : '—');
-      const head = Number.isFinite(vin) && Number.isFinite(s.v) && s.on ? vin - s.v : NaN;
-      this._txt(r.vinHead, Number.isFinite(head) ? `${t('vin_head')} ${head >= 0 ? '+' : ''}${head.toFixed(1)} ${t('v')}` : '');
-      r.vinCell?.classList.toggle('warn', Number.isFinite(head) && head < 1.5);
       const lvpN = this._n('lvp');
       r.vinCell?.classList.toggle('hot', Number.isFinite(vin) && Number.isFinite(lvpN) && lvpN > 0 && vin <= lvpN + 0.3);
       const onRaw = this._raw('on_time');

@@ -82,7 +82,7 @@ card._resolvedEntities = {};
 // Mock states
 const mockStates = {
   'number.test_v_set': { state: '12.0', attributes: { max: 24 } },
-  'number.test_i_set': { state: '2.0', attributes: { max: 29 } },
+  'number.test_i_set': { state: '2.0', attributes: { max: 20 } },
   'sensor.test_vout': { state: '12.02' },
   'sensor.test_iout': { state: '2.01' },
   'sensor.test_pout': { state: '24.16' },
@@ -113,15 +113,15 @@ card._raw = k => card._ok(k) ? String(card._st(k).state) : null;
 card._n = k => { const r = card._raw(k); return r === null ? NaN : Number(r); };
 card._attr = (k, a) => card._st(k)?.attributes?.[a];
 
-// 1. Test limits: fallback and max attributes clamp to 24 V and 29 A
+// 1. Test limits: fallback and max attributes clamp to 24 V and 20 A
 assert.equal(card._setpointMax('v'), 24, 'Voltage max should default/clamp to 24V');
-assert.equal(card._setpointMax('i'), 29, 'Current max should default/clamp to 29A');
+assert.equal(card._setpointMax('i'), 20, 'Current max should default/clamp to 20A');
 
-// Without entity max attribute, fallback is 24V / 29A
+// Without entity max attribute, fallback is 24V / 20A
 delete mockStates['number.test_v_set'].attributes.max;
 delete mockStates['number.test_i_set'].attributes.max;
 assert.equal(card._setpointMax('v'), 24, 'Fallback voltage max should be 24V');
-assert.equal(card._setpointMax('i'), 29, 'Fallback current max should be 29A');
+assert.equal(card._setpointMax('i'), 20, 'Fallback current max should be 20A');
 
 // 2. Test online status: when ESP and live voltage/switch are active, PSU is considered online
 let state = card._state();
@@ -155,16 +155,16 @@ assert.equal(services[0][1], 'set_value');
 assert.equal(services[0][2].value, 14.2);
 assert.equal(services[1][2].value, 2.5);
 
-// 4. Test step clamp does not exceed 24 V and 29 A
+// 4. Test step clamp does not exceed 24 V and 20 A
 Card.prototype._step.call(card, 'voltage_set', 'v', 200); // large step up
 let lastCall = services[services.length - 1];
 assert.equal(lastCall[2].entity_id, 'number.test_v_set');
 assert.equal(lastCall[2].value, 24, 'Voltage stepping must clamp to 24V');
 
-Card.prototype._step.call(card, 'current_set', 'i', 1000); // large step up to test clamp to 29A
+Card.prototype._step.call(card, 'current_set', 'i', 1000); // large step up to test clamp to 20A
 lastCall = services[services.length - 1];
 assert.equal(lastCall[2].entity_id, 'number.test_i_set');
-assert.equal(lastCall[2].value, 29, 'Current stepping must clamp to 29A');
+assert.equal(lastCall[2].value, 20, 'Current stepping must clamp to 20A');
 
 // 5. When locked, step should not make any service call
 card._lockedV = true;
