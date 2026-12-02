@@ -8,7 +8,8 @@
 - Link / fault / temperature warning moved under the PSU illustration with the width of the V/A blocks: a short line with an `i` icon that expands into a detailed explanation; any tap collapses it.
 - V/A lock buttons are aligned right after the block title, with a space between the unit and the label.
 - Navigation: removed the Log and About items and the bottom-left logo.
-- Profiles page: as many profiles as the module has programs (M1–M9), each bound to one program; after a verified write the settings can be stored in that program.
+- Firmware: memory slot select now covers M0–M9 (M0 is the active power-on set; recall of M0 only refreshes data).
+- Profiles page: as many profiles as the module has programs (M0–M9), each bound to one program; after a verified write the settings can be stored in that program.
 
 - PSU illustration: V / A / W readouts now fill the whole display and always show measured values (Vout / Iout / Pout), not the setpoints; current is shown with two decimals everywhere.
 - Gauges enlarged with less empty space; the output button is a square icon-only button (twice the previous height).

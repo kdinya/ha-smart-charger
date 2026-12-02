@@ -1171,8 +1171,8 @@ class HaSmartChargerCard extends HTMLElement {
   _slots() {
     const opts = this._attr('mem_slot', 'options');
     if (Array.isArray(opts) && opts.length) return opts.map(String);
-    const n = clamp(Math.round(Number(this._cfg.memory_slots) || 9), 1, 20);
-    return Array.from({ length: n }, (_, k) => `M${k + 1}`);
+    const n = clamp(Math.round(Number(this._cfg.memory_slots) || 10), 1, 20);
+    return Array.from({ length: n }, (_, k) => `M${k}`);
   }
   _profiles() { const l = this._load('profiles', []); return Array.isArray(l) ? l.filter(x => x && x.id && x.slot) : []; }
   _avail(k) { const st = this._st(k); return !!st && String(st.state).toLowerCase() !== 'unavailable'; }

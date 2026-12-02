@@ -83,7 +83,7 @@ web_server:
       name: "Захист (M0)"
       sorting_weight: -70
     - id: grp_mem
-      name: "Пам'ять M1-M9"
+      name: "Пам'ять M0-M9"
       sorting_weight: -60
     - id: grp_dev
       name: "Налаштування БЖ"
@@ -958,7 +958,7 @@ select:
     icon: mdi:numeric
     optimistic: true
     restore_value: true
-    options: ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]
+    options: ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]
     initial_option: "M1"
     web_server:
       sorting_group_id: grp_mem
@@ -1007,9 +1007,9 @@ button:
       - lambda: |-
           auto idx = id(mem_slot).active_index();
           if (!idx.has_value()) return;
-          uint16_t slot = idx.value() + 1;
+          uint16_t slot = idx.value();  // M0 = активний набір, M1–M9 = збережені програми
           ESP_LOGI("xy", "Завантажую M%d", slot);
-          id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x001D, slot));
+          if (slot > 0) id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x001D, slot));
       - delay: 300ms
       - component.update: xy
       - component.update: xy_slow
@@ -1024,7 +1024,7 @@ button:
       - lambda: |-
           auto idx = id(mem_slot).active_index();
           if (!idx.has_value()) return;
-          uint16_t slot = idx.value() + 1;
+          uint16_t slot = idx.value();  // M0 = 0x0050 (набір при ввімкненні), M1–M9 = 0x0060…
           auto r = [](float v, float k) -> uint32_t { return isnan(v) ? 0 : (uint32_t) lroundf(v * k); };
           uint32_t oah = r(id(oah_num).state, 1000);
           uint32_t owh = r(id(owh_num).state, 100);

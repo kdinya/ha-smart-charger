@@ -21,7 +21,7 @@
       s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
       s_tin: 'Температура БЖ (внутр.)', s_tex: 'Температура зовн. датчика', s_tesp: 'Температура ESP32',
       s_ah: 'Ємність за сесію', s_wh: 'Енергія за сесію', s_r: 'Опір навантаження', s_rssi: 'Wi‑Fi сигнал',
-      set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M1–M9',
+      set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M0–M9',
       grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
       set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
       set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
@@ -110,7 +110,7 @@
       s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
       s_tin: 'PSU temperature (internal)', s_tex: 'External probe temperature', s_tesp: 'ESP32 temperature',
       s_ah: 'Session capacity', s_wh: 'Session energy', s_r: 'Load resistance', s_rssi: 'Wi‑Fi signal',
-      set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M1–M9',
+      set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M0–M9',
       grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
       set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
       set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
@@ -3243,8 +3243,8 @@
     _slots() {
       const opts = this._attr('mem_slot', 'options');
       if (Array.isArray(opts) && opts.length) return opts.map(String);
-      const n = clamp(Math.round(Number(this._cfg.memory_slots) || 9), 1, 20);
-      return Array.from({ length: n }, (_, k) => `M${k + 1}`);
+      const n = clamp(Math.round(Number(this._cfg.memory_slots) || 10), 1, 20);
+      return Array.from({ length: n }, (_, k) => `M${k}`);
     }
     _profiles() { const l = this._load('profiles', []); return Array.isArray(l) ? l.filter(x => x && x.id && x.slot) : []; }
     _avail(k) { const st = this._st(k); return !!st && String(st.state).toLowerCase() !== 'unavailable'; }
