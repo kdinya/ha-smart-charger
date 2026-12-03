@@ -84,6 +84,12 @@
       confirm_unlock_title: 'Розблокування V / A',
       confirm_unlock_msg: 'Розблокувати регулювання напруги та струму? Випадкова зміна параметрів може пошкодити підключене навантаження або акумулятор.',
       confirm_unlock_btn: 'Розблокувати',
+      key_lock_title_on: 'Кнопки модуля заблоковано. Натисни, щоб розблокувати.',
+      key_lock_title_off: 'Кнопки модуля розблоковано. Натисни, щоб заблокувати.',
+      confirm_unlock_module_title: 'Розблокування кнопок модуля',
+      confirm_unlock_module_msg: 'Розблокувати фізичні кнопки та енкодер на передній панелі БЖ? Зміна параметрів безпосередньо на модулі може вплинути на поточний процес заряду.',
+      toast_module_locked: 'Кнопки модуля заблоковано',
+      toast_module_unlocked: 'Кнопки модуля розблоковано',
       param_current_val: 'Поточне значення',
       param_range: 'Діапазон',
       param_step: 'Крок',
@@ -187,6 +193,12 @@
       confirm_unlock_title: 'Unlock Voltage & Current',
       confirm_unlock_msg: 'Unlock voltage and current adjustments? Inadvertent changes may damage the load or battery.',
       confirm_unlock_btn: 'Unlock',
+      key_lock_title_on: 'Module buttons are locked. Tap to unlock.',
+      key_lock_title_off: 'Module buttons are unlocked. Tap to lock.',
+      confirm_unlock_module_title: 'Unlock Module Buttons',
+      confirm_unlock_module_msg: 'Unlock physical buttons and knob on the PSU front panel? Directly changing settings on the module may affect the current charging process.',
+      toast_module_locked: 'Module buttons locked',
+      toast_module_unlocked: 'Module buttons unlocked',
       param_current_val: 'Current value',
       param_range: 'Range',
       param_step: 'Step',
@@ -338,7 +350,7 @@
     output: 'switch.xy6020l_output', protection: 'sensor.xy6020l_protection', mode: 'sensor.xy6020l_mode',
     temperature: 'sensor.xy6020l_t_in', temp_esp: 'sensor.xy6020l_esp_temperature', link: 'binary_sensor.xy6020l_xy6020l_link',
     soft_start: 'button.xy6020l_soft_start', clear_protection: 'button.xy6020l_clear_protection',
-    wifi: 'sensor.xy6020l_wifi_signal', fan: null,
+    wifi: 'sensor.xy6020l_wifi_signal', fan: null, key_lock: 'switch.xy6020l_key_lock',
     lvp: 'number.xy6020l_lvp', ovp: 'number.xy6020l_ovp', ocp: 'number.xy6020l_ocp', otp: 'number.xy6020l_otp', opp: 'number.xy6020l_opp',
     oah: 'number.xy6020l_oah', ohp_h: 'number.xy6020l_ohp_h', ohp_m: 'number.xy6020l_ohp_m',
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
@@ -357,7 +369,7 @@
     load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
     wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
-    output: ['switch', ['output'], ['output']],
+    output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
     oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
@@ -683,6 +695,45 @@
     background: transparent;
     border: 0;
     box-shadow: none;
+    position: relative;
+  }
+  .psu-prof-caption {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 2px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 85%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 5;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+  }
+  .psu-prof-caption:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #0284c7;
+    transform: translateX(-50%) translateY(-1px);
+  }
+  .psu-prof-caption .psu-prof-ico svg {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+    vertical-align: middle;
   }
   .psu-cell-large .psusvg {
     width: 100%;
@@ -2323,6 +2374,76 @@
     justify-content: flex-end;
     gap: 6px;
   }
+  .head-temp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .keylock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: #64748b;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    padding: 0;
+    outline: none;
+    flex-shrink: 0;
+  }
+  .keylock-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #0284c7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+  }
+  .keylock-btn:active {
+    transform: translateY(0);
+  }
+  .keylock-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+  }
+  .keylock-btn.locked {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #d97706;
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 3px 8px rgba(245, 158, 11, 0.25);
+    animation: keylock-glow 3s infinite ease-in-out;
+  }
+  .keylock-btn.locked svg {
+    color: #d97706;
+    animation: keylock-wiggle 4s infinite ease-in-out;
+  }
+  @keyframes keylock-glow {
+    0%, 100% {
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 2px 6px rgba(245, 158, 11, 0.2);
+    }
+    50% {
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+  }
+  @keyframes keylock-wiggle {
+    0%, 90%, 100% {
+      transform: rotate(0deg) scale(1);
+    }
+    92% {
+      transform: rotate(-8deg) scale(1.08);
+    }
+    95% {
+      transform: rotate(8deg) scale(1.08);
+    }
+    98% {
+      transform: rotate(-4deg) scale(1.05);
+    }
+  }
   .head-temp-row {
     display: flex;
     flex-direction: column;
@@ -2384,6 +2505,18 @@
       justify-content: flex-end;
       align-items: center;
       gap: 5px;
+    }
+    .head-temp-wrap {
+      gap: 4px;
+    }
+    .keylock-btn {
+      width: 32px;
+      height: 34px;
+      border-radius: 9px;
+    }
+    .keylock-btn svg {
+      width: 16px;
+      height: 16px;
     }
     .head-temp-row {
       display: flex;
@@ -2789,16 +2922,20 @@
       const rowY = S.y + padY + rowH * n;
       const textY = (rowY + rowH * 0.76).toFixed(1);
       const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
+      const profSlot = isOnline && (data.profileSlot || (data.profile ? (data.profile.slot || 'M0') : '')) || '';
       return `
         <g class="psu-row-${item.k}">
-          ${item.mode ? `<!-- Stabilization indicator: lights up on the left of voltage (CV) or current (CC) -->
+          ${item.mode ? `<!-- Stabilization indicator: letters only without contour or background -->
           <g id="psu-mode-${item.mode}" class="psu-mode-badge" visibility="${isOnline && data.on && data.mode === item.mode ? 'visible' : 'hidden'}">
-            <rect x="${S.x + 24}" y="${(rowY + rowH * 0.20).toFixed(1)}" width="86" height="56" rx="12"
-              fill="${item.color}" fill-opacity="0.16" stroke="${item.color}" stroke-opacity="0.75" stroke-width="2.5" />
-            <text x="${S.x + 67}" y="${(rowY + rowH * 0.67).toFixed(1)}" text-anchor="middle" font-size="38" font-weight="900" fill="${item.color}"
-              filter="url(#psu-glow-${item.k})" letter-spacing="1.5"
+            <text x="${S.x + 36}" y="${(rowY + rowH * 0.68).toFixed(1)}" text-anchor="start" font-size="44" font-weight="900" fill="${item.color}"
+              filter="url(#psu-glow-${item.k})" letter-spacing="2"
               font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${item.mode.toUpperCase()}</text>
-          </g>` : ''}
+          </g>` : `<!-- Active profile slot indicator on bottom-left of screen (e.g. M0) -->
+          <g id="psu-profile-slot" class="psu-mode-badge" visibility="${profSlot ? 'visible' : 'hidden'}">
+            <text id="psu-prof-text" x="${S.x + 36}" y="${(rowY + rowH * 0.68).toFixed(1)}" text-anchor="start" font-size="44" font-weight="900" fill="${item.color}"
+              filter="url(#psu-glow-${item.k})" letter-spacing="2"
+              font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${profSlot}</text>
+          </g>`}
 
           <!-- Digital 7-seg faint background ghost -->
           <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
@@ -2900,6 +3037,14 @@
       const el = get(`psu-mode-${m}`);
       const vis = isOnline && s.on && s.mode === m ? 'visible' : 'hidden';
       if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
+    }
+    const profSlot = isOnline && (s.profileSlot || (s.profile ? (s.profile.slot || 'M0') : '')) || '';
+    const profEl = get('psu-prof-text');
+    if (profEl && profEl.textContent !== profSlot) profEl.textContent = profSlot;
+    const profBadge = get('psu-profile-slot');
+    if (profBadge) {
+      const vis = profSlot ? 'visible' : 'hidden';
+      if (profBadge.getAttribute('visibility') !== vis) profBadge.setAttribute('visibility', vis);
     }
     const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
     if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
@@ -3244,9 +3389,14 @@
                 <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
                 <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
               </div>
-              <div class="head-temp-row">
-                <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
-                <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+              <div class="head-temp-wrap">
+                <button type="button" class="glass keylock-btn" data-action="toggle_key_lock" data-r="keyLockBtn" aria-label="${esc(t('key_lock_title_off'))}" title="${esc(t('key_lock_title_off'))}">
+                  <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span>
+                </button>
+                <div class="head-temp-row">
+                  <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+                  <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+                </div>
               </div>
             </div>
           </header>
@@ -3256,7 +3406,13 @@
             <button class="chip" data-action="off">${esc(t('off_btn'))}</button>
           </div>
 
-          <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
+          <div class="psu-cell psu-cell-large">
+            ${renderPsu3D({})}
+            <button type="button" class="psu-prof-caption" data-action="open-qp-drop" data-r="psuProfCaption" title="${esc(t('qp_label'))}">
+              <span class="psu-prof-ico">${ICON.profiles}</span>
+              <span class="psu-prof-text" data-r="psuProfText">—</span>
+            </button>
+          </div>
 
           <div class="alert" data-r="alert">
             <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
@@ -3505,6 +3661,7 @@
         case 'on': return this._turnOn();
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
+        case 'toggle_key_lock': return this._toggleKeyLock();
         case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
         case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
         case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -3571,6 +3728,12 @@
       // while the ESP remains reachable, so do not block power-on on s.online alone.
       if (!s.espOnline) return this._toast(this._t('toast_offline'));
       if (s.fault) return this._toast(this._t('toast_fault'));
+      if (this._profile) {
+        this._toggleLock(true);
+        if (this._ok('key_lock')) {
+          this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
+        }
+      }
       if (this._soft && this._ok('soft_start')) return this._press('soft_start');
       const id = this._ent('output'); if (!id) return;
       return this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
@@ -3603,6 +3766,44 @@
       this._toggleLockA(target);
       if (!target) this._scheduleAutoLock();
       else if (this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
+    }
+    _toggleKeyLock(force) {
+      const id = this._ent('key_lock');
+      const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+      const target = typeof force === 'boolean' ? force : !isModuleLocked;
+      if (!target) {
+        const msg = this._t('confirm_unlock_module_msg');
+        const btn = this._t('confirm_unlock_btn');
+        return this._confirmAsk(msg, btn, () => {
+          if (id && this._ok('key_lock')) {
+            this._call('switch', 'turn_off', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+          }
+          this._toggleLock(false);
+          this._toast(this._t('toast_module_unlocked'));
+          this._update();
+        }, false);
+      } else {
+        if (id && this._ok('key_lock')) {
+          this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+        }
+        this._toggleLock(true);
+        this._toast(this._t('toast_module_locked'));
+        this._update();
+      }
+    }
+    _updateKeyLock(s) {
+      const btn = this._r.keyLockBtn;
+      if (!btn) return;
+      const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+      btn.classList.toggle('locked', !!isModuleLocked);
+      const title = this._t(isModuleLocked ? 'key_lock_title_on' : 'key_lock_title_off');
+      btn.title = title;
+      btn.setAttribute('aria-label', title);
+      if (this._keyLockIcoSig !== isModuleLocked) {
+        this._keyLockIcoSig = isModuleLocked;
+        const icoEl = this._r.keyLockIco || btn.querySelector('.keylock-ico');
+        if (icoEl) icoEl.innerHTML = isModuleLocked ? ICON.lock : ICON.unlock;
+      }
     }
     _guard(kind) {
       const s = this._state();
@@ -3713,7 +3914,13 @@
         this._log(t(s.on ? 'ev_on' : 'ev_off'));
         if (s.on) {
           if (this._cfg.auto_lock !== false && (!this._lockedV || !this._lockedA)) this._toggleLock(true);
-          if (this._profile && !this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
+          if (this._profile) {
+            this._toggleLock(true);
+            if (this._ok('key_lock')) {
+              this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
+            }
+            if (!this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
+          }
         } else if (this._profile?.started) {
           this._log(t('ev_charge_end')); this._profile = null; this._save('profile', null);
         }
@@ -3796,6 +4003,16 @@
       const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
       if (r.fanRot) r.fanRot.style.setProperty('--fs', `${spd}s`);
 
+      /* Active profile resolution */
+      const activeProf = this._profile;
+      let profSlot = '';
+      let profName = '';
+      if (activeProf) {
+        const pr = this._profiles().find(x => x.name === activeProf.label || x.slot === activeProf.slot);
+        profSlot = activeProf.slot || pr?.slot || 'M0';
+        profName = activeProf.label || pr?.name || '';
+      }
+
       /* PSU display + gauges */
       updatePsu3D(this.shadowRoot, {
         v: s.v,  // Measured live voltage on PSU terminals
@@ -3803,8 +4020,15 @@
         p: s.p,  // Measured live power on PSU terminals
         espOnline: s.espOnline,
         mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
-        on: s.on
+        on: s.on,
+        profileSlot: profSlot
       });
+
+      if (r.psuProfText) {
+        const txt = activeProf && (profSlot || profName) ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t('qp_none');
+        this._txt(r.psuProfText, txt);
+      }
+      this._updateKeyLock(s);
 
       /* Live temperatures under PSU */
       const tempPsu = this._n('temperature');
@@ -4551,7 +4775,7 @@
           }
           if (this._avail('refresh')) await this._call('button', 'press', { entity_id: this._ent('refresh') });
         }
-        this._profile = { label: pr.name, started: null }; this._save('profile', this._profile);
+        this._profile = { label: pr.name, slot: pr.slot, started: null }; this._save('profile', this._profile);
         this._log(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
         this._toggleLock(true);
         this._toast(this._t('pf_load_device', { x: pr.slot }));
@@ -5055,7 +5279,7 @@
         if (bad.length) { pm.kind = 'bad'; pm.status = `${this._t('mismatch')}: ${bad.join(', ')}`; }
         else {
           pm.kind = 'ok'; pm.status = this._t('verified');
-          this._profile = { label: rec.name, started: null }; this._save('profile', this._profile);
+          this._profile = { label: rec.name, slot: rec.slot, started: null }; this._save('profile', this._profile);
           this._log(this._t('ev_profile', { x: `${rec.slot} · ${rec.name}` }));
           if (pm.writeSlot && this._memOk()) {
             await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: rec.slot });

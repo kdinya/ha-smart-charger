@@ -27,16 +27,20 @@ function renderPsu3D(data = {}) {
     const rowY = S.y + padY + rowH * n;
     const textY = (rowY + rowH * 0.76).toFixed(1);
     const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
+    const profSlot = isOnline && (data.profileSlot || (data.profile ? (data.profile.slot || 'M0') : '')) || '';
     return `
       <g class="psu-row-${item.k}">
-        ${item.mode ? `<!-- Stabilization indicator: lights up on the left of voltage (CV) or current (CC) -->
+        ${item.mode ? `<!-- Stabilization indicator: letters only without contour or background -->
         <g id="psu-mode-${item.mode}" class="psu-mode-badge" visibility="${isOnline && data.on && data.mode === item.mode ? 'visible' : 'hidden'}">
-          <rect x="${S.x + 24}" y="${(rowY + rowH * 0.20).toFixed(1)}" width="86" height="56" rx="12"
-            fill="${item.color}" fill-opacity="0.16" stroke="${item.color}" stroke-opacity="0.75" stroke-width="2.5" />
-          <text x="${S.x + 67}" y="${(rowY + rowH * 0.67).toFixed(1)}" text-anchor="middle" font-size="38" font-weight="900" fill="${item.color}"
-            filter="url(#psu-glow-${item.k})" letter-spacing="1.5"
+          <text x="${S.x + 36}" y="${(rowY + rowH * 0.68).toFixed(1)}" text-anchor="start" font-size="44" font-weight="900" fill="${item.color}"
+            filter="url(#psu-glow-${item.k})" letter-spacing="2"
             font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${item.mode.toUpperCase()}</text>
-        </g>` : ''}
+        </g>` : `<!-- Active profile slot indicator on bottom-left of screen (e.g. M0) -->
+        <g id="psu-profile-slot" class="psu-mode-badge" visibility="${profSlot ? 'visible' : 'hidden'}">
+          <text id="psu-prof-text" x="${S.x + 36}" y="${(rowY + rowH * 0.68).toFixed(1)}" text-anchor="start" font-size="44" font-weight="900" fill="${item.color}"
+            filter="url(#psu-glow-${item.k})" letter-spacing="2"
+            font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${profSlot}</text>
+        </g>`}
 
         <!-- Digital 7-seg faint background ghost -->
         <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
@@ -138,6 +142,14 @@ function updatePsu3D(root, s) {
     const el = get(`psu-mode-${m}`);
     const vis = isOnline && s.on && s.mode === m ? 'visible' : 'hidden';
     if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
+  }
+  const profSlot = isOnline && (s.profileSlot || (s.profile ? (s.profile.slot || 'M0') : '')) || '';
+  const profEl = get('psu-prof-text');
+  if (profEl && profEl.textContent !== profSlot) profEl.textContent = profSlot;
+  const profBadge = get('psu-profile-slot');
+  if (profBadge) {
+    const vis = profSlot ? 'visible' : 'hidden';
+    if (profBadge.getAttribute('visibility') !== vis) profBadge.setAttribute('visibility', vis);
   }
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
   if (btn) btn.style.display = isOnline && s.on ? 'none' : '';

@@ -223,6 +223,45 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   background: transparent;
   border: 0;
   box-shadow: none;
+  position: relative;
+}
+.psu-prof-caption {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 2px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 85%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 5;
+  transition: all 0.2s ease;
+  line-height: 1.2;
+}
+.psu-prof-caption:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0284c7;
+  transform: translateX(-50%) translateY(-1px);
+}
+.psu-prof-caption .psu-prof-ico svg {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  vertical-align: middle;
 }
 .psu-cell-large .psusvg {
   width: 100%;
@@ -1863,6 +1902,76 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   justify-content: flex-end;
   gap: 6px;
 }
+.head-temp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.keylock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #64748b;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  padding: 0;
+  outline: none;
+  flex-shrink: 0;
+}
+.keylock-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0284c7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+}
+.keylock-btn:active {
+  transform: translateY(0);
+}
+.keylock-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+}
+.keylock-btn.locked {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #d97706;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 3px 8px rgba(245, 158, 11, 0.25);
+  animation: keylock-glow 3s infinite ease-in-out;
+}
+.keylock-btn.locked svg {
+  color: #d97706;
+  animation: keylock-wiggle 4s infinite ease-in-out;
+}
+@keyframes keylock-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 2px 6px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(245, 158, 11, 0.4);
+  }
+}
+@keyframes keylock-wiggle {
+  0%, 90%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  92% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  95% {
+    transform: rotate(8deg) scale(1.08);
+  }
+  98% {
+    transform: rotate(-4deg) scale(1.05);
+  }
+}
 .head-temp-row {
   display: flex;
   flex-direction: column;
@@ -1924,6 +2033,18 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
     justify-content: flex-end;
     align-items: center;
     gap: 5px;
+  }
+  .head-temp-wrap {
+    gap: 4px;
+  }
+  .keylock-btn {
+    width: 32px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .keylock-btn svg {
+    width: 16px;
+    height: 16px;
   }
   .head-temp-row {
     display: flex;

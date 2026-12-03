@@ -283,9 +283,14 @@ class HaSmartChargerCard extends HTMLElement {
               <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
               <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
             </div>
-            <div class="head-temp-row">
-              <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
-              <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+            <div class="head-temp-wrap">
+              <button type="button" class="glass keylock-btn" data-action="toggle_key_lock" data-r="keyLockBtn" aria-label="${esc(t('key_lock_title_off'))}" title="${esc(t('key_lock_title_off'))}">
+                <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span>
+              </button>
+              <div class="head-temp-row">
+                <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+                <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+              </div>
             </div>
           </div>
         </header>
@@ -295,7 +300,13 @@ class HaSmartChargerCard extends HTMLElement {
           <button class="chip" data-action="off">${esc(t('off_btn'))}</button>
         </div>
 
-        <div class="psu-cell psu-cell-large">${renderPsu3D({})}</div>
+        <div class="psu-cell psu-cell-large">
+          ${renderPsu3D({})}
+          <button type="button" class="psu-prof-caption" data-action="open-qp-drop" data-r="psuProfCaption" title="${esc(t('qp_label'))}">
+            <span class="psu-prof-ico">${ICON.profiles}</span>
+            <span class="psu-prof-text" data-r="psuProfText">—</span>
+          </button>
+        </div>
 
         <div class="alert" data-r="alert">
           <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
@@ -544,6 +555,7 @@ class HaSmartChargerCard extends HTMLElement {
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
+      case 'toggle_key_lock': return this._toggleKeyLock();
       case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
       case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
       case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -610,6 +622,12 @@ class HaSmartChargerCard extends HTMLElement {
     // while the ESP remains reachable, so do not block power-on on s.online alone.
     if (!s.espOnline) return this._toast(this._t('toast_offline'));
     if (s.fault) return this._toast(this._t('toast_fault'));
+    if (this._profile) {
+      this._toggleLock(true);
+      if (this._ok('key_lock')) {
+        this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
+      }
+    }
     if (this._soft && this._ok('soft_start')) return this._press('soft_start');
     const id = this._ent('output'); if (!id) return;
     return this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
@@ -642,6 +660,44 @@ class HaSmartChargerCard extends HTMLElement {
     this._toggleLockA(target);
     if (!target) this._scheduleAutoLock();
     else if (this._autoLockTimer) { clearTimeout(this._autoLockTimer); this._autoLockTimer = null; }
+  }
+  _toggleKeyLock(force) {
+    const id = this._ent('key_lock');
+    const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    const target = typeof force === 'boolean' ? force : !isModuleLocked;
+    if (!target) {
+      const msg = this._t('confirm_unlock_module_msg');
+      const btn = this._t('confirm_unlock_btn');
+      return this._confirmAsk(msg, btn, () => {
+        if (id && this._ok('key_lock')) {
+          this._call('switch', 'turn_off', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+        }
+        this._toggleLock(false);
+        this._toast(this._t('toast_module_unlocked'));
+        this._update();
+      }, false);
+    } else {
+      if (id && this._ok('key_lock')) {
+        this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
+      }
+      this._toggleLock(true);
+      this._toast(this._t('toast_module_locked'));
+      this._update();
+    }
+  }
+  _updateKeyLock(s) {
+    const btn = this._r.keyLockBtn;
+    if (!btn) return;
+    const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    btn.classList.toggle('locked', !!isModuleLocked);
+    const title = this._t(isModuleLocked ? 'key_lock_title_on' : 'key_lock_title_off');
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    if (this._keyLockIcoSig !== isModuleLocked) {
+      this._keyLockIcoSig = isModuleLocked;
+      const icoEl = this._r.keyLockIco || btn.querySelector('.keylock-ico');
+      if (icoEl) icoEl.innerHTML = isModuleLocked ? ICON.lock : ICON.unlock;
+    }
   }
   _guard(kind) {
     const s = this._state();
@@ -752,7 +808,13 @@ class HaSmartChargerCard extends HTMLElement {
       this._log(t(s.on ? 'ev_on' : 'ev_off'));
       if (s.on) {
         if (this._cfg.auto_lock !== false && (!this._lockedV || !this._lockedA)) this._toggleLock(true);
-        if (this._profile && !this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
+        if (this._profile) {
+          this._toggleLock(true);
+          if (this._ok('key_lock')) {
+            this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
+          }
+          if (!this._profile.started) { this._profile.started = Date.now(); this._save('profile', this._profile); }
+        }
       } else if (this._profile?.started) {
         this._log(t('ev_charge_end')); this._profile = null; this._save('profile', null);
       }
@@ -835,6 +897,16 @@ class HaSmartChargerCard extends HTMLElement {
     const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
     if (r.fanRot) r.fanRot.style.setProperty('--fs', `${spd}s`);
 
+    /* Active profile resolution */
+    const activeProf = this._profile;
+    let profSlot = '';
+    let profName = '';
+    if (activeProf) {
+      const pr = this._profiles().find(x => x.name === activeProf.label || x.slot === activeProf.slot);
+      profSlot = activeProf.slot || pr?.slot || 'M0';
+      profName = activeProf.label || pr?.name || '';
+    }
+
     /* PSU display + gauges */
     updatePsu3D(this.shadowRoot, {
       v: s.v,  // Measured live voltage on PSU terminals
@@ -842,8 +914,15 @@ class HaSmartChargerCard extends HTMLElement {
       p: s.p,  // Measured live power on PSU terminals
       espOnline: s.espOnline,
       mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
-      on: s.on
+      on: s.on,
+      profileSlot: profSlot
     });
+
+    if (r.psuProfText) {
+      const txt = activeProf && (profSlot || profName) ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t('qp_none');
+      this._txt(r.psuProfText, txt);
+    }
+    this._updateKeyLock(s);
 
     /* Live temperatures under PSU */
     const tempPsu = this._n('temperature');
@@ -1590,7 +1669,7 @@ class HaSmartChargerCard extends HTMLElement {
         }
         if (this._avail('refresh')) await this._call('button', 'press', { entity_id: this._ent('refresh') });
       }
-      this._profile = { label: pr.name, started: null }; this._save('profile', this._profile);
+      this._profile = { label: pr.name, slot: pr.slot, started: null }; this._save('profile', this._profile);
       this._log(this._t('ev_slot_loaded', { x: `${pr.slot} · ${pr.name}` }));
       this._toggleLock(true);
       this._toast(this._t('pf_load_device', { x: pr.slot }));
@@ -2094,7 +2173,7 @@ class HaSmartChargerCard extends HTMLElement {
       if (bad.length) { pm.kind = 'bad'; pm.status = `${this._t('mismatch')}: ${bad.join(', ')}`; }
       else {
         pm.kind = 'ok'; pm.status = this._t('verified');
-        this._profile = { label: rec.name, started: null }; this._save('profile', this._profile);
+        this._profile = { label: rec.name, slot: rec.slot, started: null }; this._save('profile', this._profile);
         this._log(this._t('ev_profile', { x: `${rec.slot} · ${rec.name}` }));
         if (pm.writeSlot && this._memOk()) {
           await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: rec.slot });

@@ -410,4 +410,39 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.ok(maxV <= 62 && maxI <= 20.5, 'XY6020L upper voltage and current ratings must stay within device limits');
 }
 
+// 16. PSU 3D screen stabilization without rect, profile slot indicator, and caption
+{
+  const renderPsu3D = ctx.window.renderPsu3D;
+  const cvHtml = renderPsu3D({ espOnline: true, on: true, mode: 'cv', v: 14.4, i: 2.0, p: 28.8, profileSlot: 'M0' });
+  assert.ok(cvHtml.includes('id="psu-mode-cv" class="psu-mode-badge" visibility="visible"'), 'CV badge must be visible');
+  assert.ok(!cvHtml.includes('psu-mode-cv"><rect'), 'Stabilization indicator must NOT contain rect border or background');
+  assert.ok(cvHtml.includes('id="psu-profile-slot" class="psu-mode-badge" visibility="visible"'), 'Profile slot badge must be visible when profileSlot is provided');
+  assert.ok(cvHtml.includes('>M0</text>'), 'Profile slot must display M0 on LCD');
+
+  assert.ok(src.includes('data-r="psuProfCaption"'), 'psuProfCaption element must be present under PSU cell');
+  assert.ok(src.includes('data-r="keyLockBtn"'), 'keyLockBtn element must be present in header');
+  assert.ok(src.includes('head-temp-wrap'), 'head-temp-wrap must group key lock button and temperatures');
+}
+
+// 17. Button lock and key_lock switch activation when charging starts with an active profile
+{
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._events = [];
+  c._lockedV = false; c._lockedA = false;
+  c._save = () => {}; c._drawEvents = () => {}; c._toast = () => {}; c._update = () => {};
+  c._profile = { label: 'Test Profile', slot: 'M2', started: null };
+  const calls = [];
+  c._call = (domain, service, data) => { calls.push({ domain, service, data }); return Promise.resolve(); };
+  c._ent = k => (k === 'output' ? 'switch.xy6020l_output' : k === 'key_lock' ? 'switch.xy6020l_key_lock' : null);
+  c._ok = k => true;
+  c._raw = k => (k === 'key_lock' ? 'off' : 'off');
+  c._state = () => ({ espOnline: true, online: true, on: false, fault: false });
+
+  // Trigger _turnOn
+  c._turnOn();
+  assert.equal(c._lockedV, true, 'Voltage controls must lock when charging starts with a profile');
+  assert.equal(c._lockedA, true, 'Current controls must lock when charging starts with a profile');
+  assert.ok(calls.some(call => call.domain === 'switch' && call.service === 'turn_on' && call.data.entity_id === 'switch.xy6020l_key_lock'), 'Hardware key_lock switch must be activated');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
