@@ -57,9 +57,6 @@ svg{display:inline-block;vertical-align:middle}
 .alert{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:#ffffff;border:1px solid #ef4444;color:#b91c1c;font-size:13.5px;font-weight:600;width:100%;margin-top:14px;box-sizing:border-box}
 .alert.show{display:flex}
 .alert.warn{background:#ffffff;border-color:#f59e0b;color:#b45309}
-.banner{display:none;padding:10px 16px;border-radius:18px;background:rgba(0,132,255,.1);border:1px solid rgba(0,132,255,.3);color:#0369a1;font-size:13.5px;font-weight:600}
-.banner.show{display:block}
-
 /* ---- Row 1: PSU + Gauges + Stats ---- */
 .row1{display:grid;grid-template-columns:360px minmax(0,1.45fr) minmax(0,0.85fr);gap:14px;align-items:stretch}
 .psu-cell{display:flex;align-items:center;justify-content:center;padding:4px 6px;background:transparent;border:0;box-shadow:none}
@@ -966,10 +963,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
     order: 1;
     width: 100%;
   }
-  .banner {
-    order: 1;
-    width: 100%;
-  }
   .psu-cell {
     order: 2;
   }
@@ -1168,10 +1161,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
     order: 1;
     width: 100%;
   }
-  .banner {
-    order: 1;
-    width: 100%;
-  }
   .psu-cell {
     order: 2;
   }
@@ -1357,7 +1346,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .lockb.unlocked{color:#15803d;background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35)}
 
 /* Optional read-only mode */
-.shell.ro .ctl,.shell.ro .pwr-cell,.shell.ro .alert button,.shell.ro .banner button{display:none!important}
+.shell.ro .ctl,.shell.ro .pwr-cell,.shell.ro .alert button{display:none!important}
 .shell.ro .sctl input,.shell.ro .sctl select,.shell.ro .sctl button{pointer-events:none;opacity:.5}
 .shell.ro .dash-sub-row{grid-template-columns:1fr 1fr}
 
@@ -1857,7 +1846,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 /* Header layout & temperature chips: right-aligned with network badge above temperatures */
 .head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
@@ -2146,7 +2135,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 }
 /* ESP link lost: the last values stay visible but dimmed for a short grace period */
 .shell.stale .psu-cell,.shell.stale .gauges,.shell.stale .dash-stats-col,.shell.stale .info-row,.shell.stale .ctl .val{opacity:.5;transition:opacity .3s}
-.shell.stale .ctl,.shell.stale .pwr-cell,.shell.stale .quick,.shell.stale .sctl,.shell.stale .banner button{pointer-events:none}
+.shell.stale .ctl,.shell.stale .pwr-cell,.shell.stale .quick,.shell.stale .sctl{pointer-events:none}
 /* Narrow screens: gauges scaled to the arc so values and icons stay inside it */
 @media (max-width:600px){
   .gauges-expanded{gap:8px;padding:10px 10px 10px}

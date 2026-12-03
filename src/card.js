@@ -275,12 +275,12 @@ class HaSmartChargerCard extends HTMLElement {
           <div class="title">
             <div class="title-top">
               <h1>${esc(name)}</h1>
+              <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
             </div>
             <p>${esc(t('sub'))}</p>
           </div>
           <div class="head-right">
             <div class="head-net-badges">
-              <span class="espb off" data-r="espBadge">${esc(t('esp32'))}<span class="net">${ICON.wifi}</span></span>
               <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
             </div>
             <div class="head-temp-wrap">
@@ -294,11 +294,6 @@ class HaSmartChargerCard extends HTMLElement {
             </div>
           </div>
         </header>
-
-        <div class="glass banner" data-r="banner"><span class="bi">${ICON.battery}</span>
-          <div><h3 data-r="bnTitle"></h3><div class="bm" data-r="bnMeta"></div></div>
-          <button class="chip" data-action="off">${esc(t('off_btn'))}</button>
-        </div>
 
         <div class="psu-cell psu-cell-large">
           ${renderPsu3D({})}
@@ -1037,7 +1032,7 @@ class HaSmartChargerCard extends HTMLElement {
     });
 
     this._updateQuickProfiles(s);
-    this._updateAlerts(s); this._updateBanner(s); this._updateProtections(s);
+    this._updateAlerts(s); this._updateProtections(s);
     this._sampleSeries(now);
     if (this._page === 'home') { this._drawChart(); if (this._tab === 'stats') this._drawStats(); }
     if (this._page === 'charts') this._drawBig();
@@ -1073,18 +1068,6 @@ class HaSmartChargerCard extends HTMLElement {
     this._r.alertHead?.setAttribute('aria-expanded', String(this._alertOpen));
   }
 
-  _updateBanner(s) {
-    const r = this._r, p = this._profile;
-    const show = !!(p && p.started && s.on);
-    r.banner.classList.toggle('show', show);
-    if (!show) return;
-    const stage = /^CC/i.test(this._raw('mode') || '') ? this._t('stage_cc') : this._t('stage_cv');
-    const mins = Math.floor((Date.now() - p.started) / 60000);
-    const ah = this._n('session_ah'), oah = this._n('oah');
-    this._txt(r.bnTitle, `${this._t('chg_title')}: ${p.label} · ${stage}`);
-    r.bnMeta.innerHTML = `<span>${esc(this._t('elapsed'))}: <b>${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}</b></span>` +
-      `<span>${esc(this._t('capacity'))}: <b>${this._f(ah, 1)}${Number.isFinite(oah) && oah > 0 ? ` / ${oah.toFixed(1)}` : ''} ${esc(this._t('a'))}·${esc(this._t('hours'))}</b></span>`;
-  }
 
   _updateProtections(s) {
     const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
