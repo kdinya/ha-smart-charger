@@ -94,7 +94,7 @@
       alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
       alert_hot_s: 'БЖ гріється: {x} °C',
       alert_hot_d: 'Температура БЖ {x} °C наближається до порогу OTP. Зменш струм навантаження або покращ охолодження — при досягненні OTP блок живлення вимкне вихід.',
-      qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
+      choose_opt: 'Виберіть варіант', qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
       qp_load_q: 'Завантажити профіль «{x}» з пам\'яті модуля? Напруга, струм і захисти БЖ зміняться на збережені в ньому.',
       pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
       pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
@@ -197,7 +197,7 @@
       alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
       alert_hot_s: 'PSU is hot: {x} °C',
       alert_hot_d: 'PSU temperature {x} °C is close to the OTP limit. Reduce the load current or improve cooling — at OTP the power supply turns the output off.',
-      qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
+      choose_opt: 'Select an option', qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
       qp_load_q: 'Load profile “{x}” from the module memory? The PSU voltage, current and protections will change to the stored values.',
       pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
       pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
@@ -418,6 +418,7 @@
   const ARC_LEN = 96 * (Math.PI * 220 / 180);
 
   const ICON = {
+    chevronDown: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M11 15H6l7-14v8h5l-7 14v-8z"/></svg>',
     pulse: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
     power: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2v10M18.36 5.64A9 9 0 1 1 5.64 5.64"/></svg>',
@@ -966,18 +967,25 @@
   }
 
   /* Modal Styling - Centered in viewport screen, never overflow outside */
+  .shell.modal-open {
+    pointer-events: none !important;
+    user-select: none !important;
+  }
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(15, 28, 52, 0.55);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 10000;
     padding: 16px;
     box-sizing: border-box;
+    touch-action: none;
+    overscroll-behavior: contain;
+    pointer-events: auto !important;
   }
   .modal.show {
     display: flex;
@@ -985,22 +993,24 @@
   .mcard {
     width: 100%;
     max-width: 520px;
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     scroll-padding-top: 65px;
     scroll-padding-bottom: 75px;
     overscroll-behavior: contain;
+    touch-action: pan-y;
     background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5effa 100%);
     border: 1px solid rgba(255, 255, 255, 0.95);
     border-radius: 28px;
-    box-shadow: 0 24px 60px rgba(15, 35, 75, 0.35), 0 4px 16px rgba(0, 0, 0, 0.08);
-    padding: 22px;
+    box-shadow: 0 24px 60px rgba(15, 28, 52, 0.35), 0 4px 16px rgba(0, 0, 0, 0.08);
+    padding: 20px;
     color: #1e293b;
     position: relative;
     box-sizing: border-box;
     margin: auto;
+    pointer-events: auto !important;
   }
 
   /* Universal glossy dropdown selects matching card glassmorphism style */
@@ -1988,6 +1998,10 @@
     border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow: 0 4px 12px rgba(30, 50, 90, 0.05);
     margin-top: auto;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
   }
   .prot-card-head {
     display: flex;
@@ -2037,33 +2051,65 @@
   }
   .prot-badges-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .prot-badge {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6px 4px;
+    padding: 6px 2px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.65);
     border: 1px solid rgba(226, 232, 240, 0.9);
     transition: all 0.2s ease;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
   }
   .prot-badge .pb-lbl {
-    font-size: 9.5px;
+    font-size: clamp(8px, 2vw, 10px);
     font-weight: 800;
     color: #64748b;
     letter-spacing: 0.04em;
     margin-bottom: 2px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .prot-badge .pb-val {
     font-family: 'Roboto Mono', monospace;
-    font-size: 12px;
+    font-size: clamp(9.5px, 2.4vw, 12px);
     font-weight: 800;
     color: #0f172a;
     white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 480px) {
+    .dash-prot-card {
+      padding: 8px 10px;
+    }
+    .prot-badges-grid {
+      grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+      gap: 5px;
+    }
+  }
+  @container (max-width: 440px) {
+    .dash-prot-card {
+      padding: 8px 10px;
+    }
+    .prot-badges-grid {
+      grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+      gap: 5px;
+    }
   }
   .prot-badge.trip {
     background: rgba(239, 68, 68, 0.15);
@@ -2266,7 +2312,7 @@
   .head-right {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     align-items: flex-end;
     margin-left: auto;
     flex-shrink: 0;
@@ -2279,20 +2325,30 @@
   }
   .head-temp-row {
     display: flex;
-    flex-direction: row;
-    gap: 6px;
-    align-items: center;
-    justify-content: flex-end;
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-end;
+    justify-content: flex-start;
   }
   .head-temp-row .temp-mini-cell {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    gap: 5px;
+    padding: 2.5px 8px;
     border-radius: 9px;
     font-size: 11px;
     white-space: nowrap;
     line-height: 1.15;
+    min-width: 104px;
+    box-sizing: border-box;
+    justify-content: flex-start;
+  }
+  .head-temp-row .temp-mini-cell .temp-val {
+    margin-left: auto;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
   }
   .head-temp-row .temp-icon svg {
     width: 13px;
@@ -2303,20 +2359,15 @@
     font-weight: 600;
     color: #64748b;
   }
-  .head-temp-row .temp-val {
-    font-size: 12px;
-    font-weight: 800;
-    color: #1e293b;
-  }
   .head-temp-row .temp-unit {
     font-size: 10px;
     color: #64748b;
   }
   @media (min-width: 601px) {
     .head-right {
-      flex-direction: row;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
     }
   }
   @media (max-width: 600px) {
@@ -2326,7 +2377,7 @@
     .head-right {
       flex-direction: column;
       align-items: flex-end;
-      gap: 4px;
+      gap: 3px;
     }
     .head-net-badges {
       display: flex;
@@ -2336,16 +2387,18 @@
     }
     .head-temp-row {
       display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 5px;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-end;
+      gap: 3px;
     }
     .head .title-top h1 {
       font-size: clamp(17px, 5vw, 22px);
     }
     .head-temp-row .temp-mini-cell {
-      padding: 2px 5px;
-      gap: 3px;
+      padding: 2px 6px;
+      gap: 4px;
+      min-width: 95px;
     }
     .head-temp-row .temp-label {
       font-size: 9px;
@@ -2464,21 +2517,21 @@
   .quick[data-r="quickPresets"] .qhead{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0}
   .quick[data-r="quickPresets"] .qpres{display:flex;gap:6px;flex:1 1 100%;min-width:0}
   .quick[data-r="quickPresets"] .qpres .pre{flex:1 1 0}
-  .qprof{flex:1 1 auto;min-width:0;max-width:100%;height:30px;padding:0 28px 0 10px;border-radius:11px;border:1px solid #cbdcef;
-    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230066cc' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
-    -webkit-appearance:none;appearance:none;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 2px 5px rgba(50,70,110,.06)}
-  .qprof.act{border-color:#2b84ff;color:#0056d6;box-shadow:0 0 0 2px rgba(43,132,255,.18)}
-  .qprof:disabled{opacity:.6;cursor:default}
+  .qprof-wrap{flex:1 1 auto;min-width:0;max-width:100%}
+  .qprof-btn{height:30px;padding:0 10px;border-radius:11px;border:1px solid #cbdcef;background:#fff;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 5px rgba(50,70,110,.06)}
+  .qprof-btn.act{border-color:#2b84ff;color:#0056d6;box-shadow:0 0 0 2px rgba(43,132,255,.18)}
+  .qprof-btn:disabled{opacity:.6;cursor:default}
   @media (max-width:820px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
   @container (max-width:760px){.quick[data-r="quickPresets"]{overflow:visible;flex-wrap:wrap}}
-  @media (max-width:600px){.quick[data-r="quickPresets"]{padding:7px 9px}.quick[data-r="quickPresets"] .qt{font-size:11px}.qprof{font-size:16px;height:32px}.quick[data-r="quickPresets"] .pre{font-size:11px;padding:5px 3px}}
+  @media (max-width:600px){.quick[data-r="quickPresets"]{padding:7px 9px}.quick[data-r="quickPresets"] .qt{font-size:11px}.qprof-btn{font-size:13px;height:32px}.quick[data-r="quickPresets"] .pre{font-size:11px;padding:5px 3px}}
 
-  /* Profile editor and dialogs on phones: bottom sheet with sticky header and actions */
+  /* Profile editor and dialogs on phones: floating centered window with visible margins */
   .mcard{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .modal{overscroll-behavior:contain}
   @media (max-width:600px){
-    .modal{padding:12px 0 0;align-items:flex-end}
-    .modal .mcard,.mcard{max-width:none;width:100%;margin:0;max-height:calc(100dvh - 12px);border-radius:24px 24px 0 0;padding:0 16px;
+    .modal{padding:14px 12px;align-items:center;justify-content:center}
+    .modal .mcard,.mcard{max-width:calc(100vw - 24px);width:100%;margin:auto;max-height:calc(100dvh - 36px);border-radius:24px;padding:0 14px;
+      box-shadow:0 20px 50px rgba(15,28,52,.45),0 0 0 1px rgba(255,255,255,.8);
       background:linear-gradient(180deg,#ffffff 0%,#f3f8fd 100%)}
     .mcard > .mhead{position:sticky;top:0;z-index:3;margin:0 -16px 12px;padding:14px 16px 10px;background:rgba(255,255,255,.97);gap:10px}
     .mhead h3{font-size:17px;line-height:1.25;min-width:0}
@@ -2503,6 +2556,186 @@
     .mcard > .mfoot button.primary:nth-child(n+4){flex:1 1 100%}
     .confirm-card .confirm-body,.param-info-body{padding-bottom:4px}
   }
+
+
+
+  /* Custom Dropdown Popover matching Panel Glassmorphic Design */
+  .c-dropdown-popover {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 100005;
+    pointer-events: auto;
+  }
+  .c-dropdown-popover.show {
+    display: block;
+  }
+  .c-popover-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .c-popover-menu {
+    position: fixed;
+    z-index: 100006;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 248, 254, 0.98) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 16px 36px rgba(15, 30, 60, 0.22), 0 0 0 1px rgba(200, 220, 245, 0.6);
+    border-radius: 18px;
+    overflow: hidden;
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    animation: popoverScale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+  }
+  @keyframes popoverScale {
+    0% { opacity: 0; transform: scale(0.95) translateY(-4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .c-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .c-popover-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .c-popover-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: none;
+    background: rgba(148, 163, 184, 0.15);
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+  .c-popover-close:hover {
+    background: #ef4444;
+    color: #ffffff;
+  }
+  .c-popover-list {
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c-popover-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    text-align: left;
+    transition: all 0.15s ease;
+    gap: 8px;
+  }
+  .c-popover-item:hover, .c-popover-item:focus {
+    background: rgba(2, 132, 199, 0.08);
+    color: #0284c7;
+  }
+  .c-popover-item.act {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(14, 165, 233, 0.1));
+    color: #0369a1;
+    font-weight: 700;
+  }
+  .c-pop-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .c-pop-sub {
+    font-size: 10.5px;
+    color: #64748b;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+  }
+  .c-pop-check {
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .c-pop-check svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Custom Select Buttons across the Card */
+  .c-select-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #cbdcef;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(50, 70, 110, 0.06);
+  }
+  .c-select-btn:hover {
+    border-color: #38bdf8;
+    background: #ffffff;
+  }
+  .c-select-val {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .c-select-arrow {
+    flex: none;
+    color: #0066cc;
+    display: flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+  }
+  .c-select-arrow svg {
+    width: 13px;
+    height: 13px;
+  }
+
+
   `;
 
 
@@ -2978,8 +3211,8 @@
                 <span class="srcb off" data-r="srcBadge" title="${esc(t('src_title'))}"><span class="src-ico" data-r="srcIco">${ICON.plug}</span><span class="src-lbl" data-r="srcLbl">—</span></span>
               </div>
               <div class="head-temp-row">
-                <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
                 <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
+                <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
               </div>
             </div>
           </header>
@@ -3038,7 +3271,7 @@
           </div>
           </div>
           <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
-            <select class="qprof" data-r="qProf" data-qprof="1" aria-label="${esc(t('qp_label'))}"></select></div>
+            <div class="qprof-wrap"><button type="button" class="c-select-btn qprof-btn" data-action="open-qp-drop" data-r="qProfBtn" aria-label="${esc(t('qp_label'))}"><span class="c-select-val" data-r="qProfVal">${esc(t('qp_choose'))}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></div></div>
             <div class="qpres">${presetBtns}</div></div>
         </div>
 
@@ -3143,7 +3376,7 @@
       <section class="spage" data-r="setBody"></section>
     </div>
     </main></div></div>
-    <div class="modal" data-r="modal"></div><div class="toast" data-r="toast" role="status"></div>
+    <div class="modal" data-r="modal"></div><div class="c-dropdown-popover" data-r="dropPopover"></div><div class="toast" data-r="toast" role="status"></div>
   </ha-card>`;
 
       this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
@@ -3214,7 +3447,10 @@
       root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
       root.addEventListener('pointerup', () => { this._drag = {}; });
       root.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && this._r.modal?.classList.contains('show')) this._closeModal();
+        if (e.key === 'Escape') {
+          if (this._r.dropPopover?.classList.contains('show')) { this._closeCustomDropdown(); return; }
+          if (this._r.modal?.classList.contains('show')) { this._closeModal(); return; }
+        }
         if ((e.key === 'Enter' || e.key === ' ') && e.target === this._r.alertHead) { e.preventDefault(); this._setAlertOpen(!this._alertOpen); }
       });
       root.addEventListener('focusin', e => {
@@ -3252,6 +3488,11 @@
         case 'iminus': return this._step('current_set', 'i', -1);
         case 'iplus': return this._step('current_set', 'i', 1);
         case 'preset': return this._preset(Number(el.dataset.preset));
+        case 'open-qp-drop': return this._openQuickProfileDropdown(el);
+        case 'open-pm-drop': return this._openPmDropdown(el, el.dataset.k);
+        case 'open-setting-drop': return this._openSettingDropdown(el);
+        case 'close-cpopover': return this._closeCustomDropdown();
+        case 'cpop-item': return this._cpopSelectCb ? this._cpopSelectCb(el.dataset.val) : undefined;
         case 'charge': return this._openProfile({ chem: el.dataset.chem });
         case 'alert-toggle': return this._setAlertOpen(!this._alertOpen);
         case 'confirm-ok': { const cb = this._confirmCb; this._closeModal(); return cb ? cb() : undefined; }
@@ -3990,7 +4231,7 @@
           `<button class="sstep-b" data-action="set-step" data-dir="1" data-eid="${id}" aria-label="${esc(this._t('set_plus'))}" title="${esc(this._t('set_plus'))}">${ICON.plus}</button></span>` +
           (a.unit_of_measurement ? `<small class="sunit">${esc(a.unit_of_measurement)}</small>` : '');
       } else if (dom === 'select') {
-        ctl = `<select data-set="select" data-eid="${id}">${(a.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
+        ctl = `<button type="button" class="c-select-btn sctl-select" data-action="open-setting-drop" data-eid="${id}"><span class="c-select-val">${esc(st.state || '—')}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button>`;
       } else if (dom === 'switch') {
         ctl = `<button class="tgl" data-action="set-toggle" data-eid="${id}" aria-label="${name}"><i></i></button>`;
       } else if (dom === 'button') {
@@ -4322,14 +4563,36 @@
         <div class="mhead"><h3>${esc(t(pm.id ? 'pf_edit_title' : 'pf_new_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
         <div class="fields">
           <label>${esc(t('pf_name'))}<input type="text" maxlength="40" data-pm="name" value="${esc(pm.name)}" placeholder="${esc(`${t('pf_default')} ${pm.slot}`)}"></label>
-          <label>${esc(t('pf_slot'))}<select data-pm="slot">${optsSlot}</select></label></div>
+          <label>${esc(t('pf_slot'))}
+            <button type="button" class="c-select-btn" data-action="open-pm-drop" data-k="slot">
+              <span class="c-select-val">${esc(pm.slot)}</span>
+              <span class="c-select-arrow">${ICON.chevronDown}</span>
+            </button>
+          </label>
+        </div>
         <div class="seg"><button class="${chem === 'life' ? 'act' : ''}" data-action="pm-chem" data-chem="life">${esc(t('pm_chem_life'))}</button>
           <button class="${chem === 'lead' ? 'act' : ''}" data-action="pm-chem" data-chem="lead">${esc(t('pm_chem_lead'))}</button></div>
         <div class="fields">
-          <label>${esc(t('pm_cfg'))}<select data-pm="cfg">${optsCfg}</select></label>
-          <label>${esc(t('pm_target'))}<select data-pm="target">${optsTgt}</select></label>
+          <label>${esc(t('pm_cfg'))}
+            <button type="button" class="c-select-btn" data-action="open-pm-drop" data-k="cfg">
+              <span class="c-select-val">${esc(cfgLabel(def.configs.find(c => c.id === pm.cfg) || def.configs[0]))}</span>
+              <span class="c-select-arrow">${ICON.chevronDown}</span>
+            </button>
+          </label>
+          <label>${esc(t('pm_target'))}
+            <button type="button" class="c-select-btn" data-action="open-pm-drop" data-k="target">
+              <span class="c-select-val">${esc(tgtLabel(def.targets.find(c => c.id === pm.target) || def.targets[0]))}</span>
+              <span class="c-select-arrow">${ICON.chevronDown}</span>
+            </button>
+          </label>
           <label>${esc(t('pm_ah'))}<input type="number" inputmode="decimal" min="1" step="0.1" data-pm="ah" value="${esc(pm.ah)}"></label>
-          <label>${esc(t('pm_rate'))}<select data-pm="rate">${optsRate}</select></label></div>
+          <label>${esc(t('pm_rate'))}
+            <button type="button" class="c-select-btn" data-action="open-pm-drop" data-k="rate">
+              <span class="c-select-val">${esc(`${pm.rate} C`)}</span>
+              <span class="c-select-arrow">${ICON.chevronDown}</span>
+            </button>
+          </label>
+        </div>
         <h4 class="ph4">${esc(t('pm_params'))}<button class="preset-all" data-action="pm-reset-all" data-r="pmResetAll">↺ ${esc(t('pm_reset_all'))}</button></h4>
         <p class="phint">${esc(t('pm_manual_hint'))}</p>
         <div class="ptable pedit" data-r="pmTable">${PM_FIELDS.map(f => `<div class="prow" data-k="${f.k}">
@@ -4358,13 +4621,31 @@
        (transform, containment) would otherwise anchor the fixed overlay to the card */
     _showModal() {
       const m = this._r.modal; if (!m) return;
+      this.shadowRoot.querySelector('.shell')?.classList.add('modal-open');
       m.classList.add('show');
       this._fitModal();
+      if (!this._modalTouchLock) {
+        this._modalTouchLock = e => {
+          const inside = e.target.closest?.('.mcard') || e.target.closest?.('.c-popover-menu');
+          if (!inside) {
+            if (e.cancelable) e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          e.stopPropagation();
+        };
+      }
+      m.addEventListener('touchmove', this._modalTouchLock, { passive: false });
+      m.addEventListener('touchstart', this._modalTouchLock, { passive: true });
+      m.addEventListener('wheel', this._modalTouchLock, { passive: false });
+      m.addEventListener('pointerdown', this._modalTouchLock, { passive: true });
+      m.addEventListener('pointermove', this._modalTouchLock, { passive: true });
+
       if (!this._fitBound) {
         this._fitBound = () => {
           this._fitModal();
           const act = this.shadowRoot?.activeElement;
-          if (act && act.matches && act.matches('.mcard input, .mcard select')) {
+          if (act && act.matches && act.matches('.mcard input, .mcard button')) {
             act.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         };
@@ -4388,11 +4669,22 @@
       m.style.height = `${vh}px`;
       const card = m.querySelector('.mcard');
       if (card) {
-        card.style.maxHeight = `${Math.floor(vh - 12)}px`;
+        card.style.maxHeight = `${Math.floor(vh - 36)}px`;
       }
     }
     _closeModal() {
-      this._pm = null; this._confirmCb = null; this._r.modal.classList.remove('show'); this._r.modal.innerHTML = '';
+      this._pm = null; this._confirmCb = null;
+      this.shadowRoot.querySelector('.shell')?.classList.remove('modal-open');
+      if (this._modalTouchLock && this._r.modal) {
+        this._r.modal.removeEventListener('touchmove', this._modalTouchLock);
+        this._r.modal.removeEventListener('touchstart', this._modalTouchLock);
+        this._r.modal.removeEventListener('wheel', this._modalTouchLock);
+        this._r.modal.removeEventListener('pointerdown', this._modalTouchLock);
+        this._r.modal.removeEventListener('pointermove', this._modalTouchLock);
+      }
+      this._closeCustomDropdown();
+      this._r.modal.classList.remove('show');
+      this._r.modal.innerHTML = '';
       if (this._fitBound) {
         window.removeEventListener('resize', this._fitBound);
         window.removeEventListener('scroll', this._fitBound, true);
@@ -4402,32 +4694,147 @@
     }
     /* quick settings: pick one of the profiles created on the Profiles page */
     _updateQuickProfiles(s) {
-      const sel = this._r.qProf; if (!sel) return;
+      const btn = this._r.qProfBtn, valEl = this._r.qProfVal; if (!btn || !valEl) return;
       const t = (k, p) => this._t(k, p), slots = this._slots();
       const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
       const cur = list.find(x => this._profile && x.name === this._profile.label);
-      const sig = JSON.stringify([list.map(x => [x.id, x.slot, x.name, !!x.written]), cur?.id || '', this._ro, this._lang]);
-      if (sig !== this._qpSig) {
-        this._qpSig = sig;
-        const opts = [`<option value="">${esc(list.length ? t('qp_choose') : t('qp_none'))}</option>`]
-          .concat(list.map(x => `<option value="${esc(x.id)}">${esc(`${x.slot} · ${x.name}`)}</option>`));
-        if (!this._ro && list.length < slots.length) opts.push(`<option value="__new">${esc(t('qp_new'))}</option>`);
-        sel.innerHTML = opts.join('');
-      }
-      if (document.activeElement !== this && sel.value !== (cur?.id || '')) sel.value = cur?.id || '';
-      sel.classList.toggle('act', !!cur);
-      sel.disabled = this._ro || !s.espOnline;
+      const label = cur ? `${cur.slot} · ${cur.name}` : (list.length ? t('qp_choose') : t('qp_none'));
+      if (valEl.textContent !== label) this._txt(valEl, label);
+      btn.classList.toggle('act', !!cur);
+      btn.disabled = this._ro || !s.espOnline;
     }
-    _quickProfile(sel) {
-      const id = sel.value, reset = () => { this._qpSig = ''; this._updateQuickProfiles(this._state()); };
-      if (!id) return reset();
-      if (id === '__new') { reset(); return this._openProfile({}); }
-      const pr = this._profiles().find(x => x.id === id); if (!pr) return reset();
+    _openQuickProfileDropdown(btn) {
+      const s = this._state();
+      if (this._ro || !s.espOnline) return;
+      const t = (k, p) => this._t(k, p), slots = this._slots();
+      const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+      const cur = list.find(x => this._profile && x.name === this._profile.label);
+      const items = list.map(x => ({
+        value: x.id,
+        label: `${x.slot} · ${x.name}`,
+        sub: x.written ? t('pf_written') : t('pf_not_written')
+      }));
+      if (!this._ro && list.length < slots.length) {
+        items.push({ value: '__new', label: t('qp_new'), sub: '' });
+      }
+      this._openCustomDropdown(btn, items, cur?.id || '', id => {
+        this._quickProfileSelect(id);
+      }, t('qp_label'));
+    }
+    _quickProfileSelect(id) {
+      if (!id) return;
+      if (id === '__new') return this._openProfile({});
+      const pr = this._profiles().find(x => x.id === id); if (!pr) return;
       const s = this._state(), canLoad = pr.written && this._memOk();
-      reset();
       if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
       if (s.on) return this._toast(this._t('pf_load_off'));
       return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
+    }
+    _openPmDropdown(btn, k) {
+      const pm = this._pm; if (!pm) return;
+      const def = this._chemDef(pm.chem), t = (k, p) => this._t(k, p);
+      let items = [], title = '';
+      if (k === 'slot') {
+        title = t('pf_slot');
+        const slots = this._slots();
+        const taken = new Set(this._profiles().filter(x => x.id !== pm.id).map(x => x.slot));
+        const free = slots.filter(x => !taken.has(x) || x === pm.slot);
+        items = free.map(s => ({ value: s, label: s }));
+      } else if (k === 'cfg') {
+        title = t('pm_cfg');
+        items = def.configs.map(c => ({ value: c.id, label: t(c.label || c.key) }));
+      } else if (k === 'target') {
+        title = t('pm_target');
+        items = def.targets.map(c => ({
+          value: c.id,
+          label: `${c.key ? `${t(c.key)} · ` : ''}${c.cv.toFixed(2)} ${t('v')} ${t('cell')}`
+        }));
+      } else if (k === 'rate') {
+        title = t('pm_rate');
+        items = def.rates.map(r => ({ value: String(r), label: `${r} C` }));
+      }
+      this._openCustomDropdown(btn, items, String(pm[k]), val => {
+        if (k === 'rate') pm.rate = Number(val);
+        else pm[k] = val;
+        if (k === 'slot') {
+          if (this._r.pmWsLbl) this._txt(this._r.pmWsLbl, this._t('pf_write_slot', { x: pm.slot }));
+          const nm = this._r.modal.querySelector('[data-pm="name"]');
+          if (nm) nm.placeholder = `${this._t('pf_default')} ${pm.slot}`;
+        }
+        this._openProfile(this._pm);
+      }, title);
+    }
+    _openSettingDropdown(btn) {
+      const id = btn.dataset.eid; if (!id) return;
+      const st = this._hass?.states?.[id]; if (!st) return;
+      const opts = st.attributes?.options || [];
+      const cur = st.state;
+      const name = this._entName(id);
+      const items = opts.map(o => ({ value: o, label: o }));
+      this._openCustomDropdown(btn, items, cur, val => {
+        this._call('select', 'select_option', { entity_id: id, option: val }).catch(() => {
+          this._toast(this._t('toast_err'));
+        });
+      }, name);
+    }
+    _openCustomDropdown(triggerEl, items, selectedValue, onSelect, headerTitle) {
+      const pop = this._r.dropPopover; if (!pop) return;
+      this._closeCustomDropdown();
+      const t = k => this._t(k);
+      pop.innerHTML = `<div class="c-popover-backdrop" data-action="close-cpopover"></div>
+        <div class="c-popover-menu" data-r="cpopMenu" role="dialog" aria-modal="true">
+          <div class="c-popover-head">
+            <span class="c-popover-title">${esc(headerTitle || t('choose_opt') || 'Виберіть')}</span>
+            <button type="button" class="c-popover-close" data-action="close-cpopover" aria-label="${esc(t('cancel'))}">✕</button>
+          </div>
+          <div class="c-popover-list">
+            ${items.map(it => `
+              <button type="button" class="c-popover-item ${it.value === selectedValue ? 'act' : ''}" data-val="${esc(it.value)}" data-action="cpop-item">
+                <span class="c-pop-label">${esc(it.label)}</span>
+                ${it.sub ? `<span class="c-pop-sub">${esc(it.sub)}</span>` : ''}
+                ${it.value === selectedValue ? `<span class="c-pop-check">${ICON.check}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+      pop.classList.add('show');
+
+      const menu = pop.querySelector('[data-r="cpopMenu"]');
+      if (menu && triggerEl) {
+        const rect = triggerEl.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const width = Math.min(Math.max(rect.width, 240), vw - 24);
+        let left = rect.left;
+        if (left + width > vw - 12) left = Math.max(12, rect.right - width);
+        if (left < 12) left = 12;
+
+        menu.style.width = `${width}px`;
+        menu.style.left = `${left}px`;
+
+        const spaceBelow = vh - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+
+        if (spaceBelow < 200 && spaceAbove > spaceBelow) {
+          menu.style.bottom = `${vh - rect.top + 6}px`;
+          menu.style.top = 'auto';
+          menu.style.maxHeight = `${Math.min(320, spaceAbove)}px`;
+        } else {
+          menu.style.top = `${rect.bottom + 6}px`;
+          menu.style.bottom = 'auto';
+          menu.style.maxHeight = `${Math.min(320, Math.max(160, spaceBelow))}px`;
+        }
+      }
+
+      this._cpopSelectCb = val => {
+        this._closeCustomDropdown();
+        if (onSelect) onSelect(val);
+      };
+    }
+    _closeCustomDropdown() {
+      const pop = this._r.dropPopover; if (!pop) return;
+      pop.classList.remove('show');
+      pop.innerHTML = '';
+      this._cpopSelectCb = null;
     }
     _pmInput(el) {
       const pm = this._pm; if (!pm) return;

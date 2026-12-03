@@ -86,7 +86,7 @@ const I18N = {
     alert_fault_d: 'Блок живлення вимкнув вихід через спрацювання захисту {x}. Усунь причину (навантаження, напруга, струм або температура), потім натисни «Скинути захист».',
     alert_hot_s: 'БЖ гріється: {x} °C',
     alert_hot_d: 'Температура БЖ {x} °C наближається до порогу OTP. Зменш струм навантаження або покращ охолодження — при досягненні OTP блок живлення вимкне вихід.',
-    qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
+    choose_opt: 'Виберіть варіант', qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
     qp_load_q: 'Завантажити профіль «{x}» з пам\'яті модуля? Напруга, струм і захисти БЖ зміняться на збережені в ньому.',
     pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
     pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
@@ -189,7 +189,7 @@ const I18N = {
     alert_fault_d: 'The power supply turned the output off because {x} protection tripped. Remove the cause (load, voltage, current or temperature), then press “Reset protection”.',
     alert_hot_s: 'PSU is hot: {x} °C',
     alert_hot_d: 'PSU temperature {x} °C is close to the OTP limit. Reduce the load current or improve cooling — at OTP the power supply turns the output off.',
-    qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
+    choose_opt: 'Select an option', qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
     qp_load_q: 'Load profile “{x}” from the module memory? The PSU voltage, current and protections will change to the stored values.',
     pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
     pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
@@ -410,6 +410,7 @@ const OTP_LIMIT = 60;
 const ARC_LEN = 96 * (Math.PI * 220 / 180);
 
 const ICON = {
+  chevronDown: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M11 15H6l7-14v8h5l-7 14v-8z"/></svg>',
   pulse: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
   power: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2v10M18.36 5.64A9 9 0 1 1 5.64 5.64"/></svg>',
