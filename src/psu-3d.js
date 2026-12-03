@@ -17,16 +17,28 @@ function psuEsc(x) {
   return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-/* Padlock drawn over the illustration's ON/OFF button while the module keys are locked */
-function psuLockSvg(visible) {
-  const { cx, cy } = PSU_BTN;
-  return `<g id="psu-btn-lock" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
-          <circle cx="${cx}" cy="${cy}" r="${PSU_BTN.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
-          <path d="M ${cx - 16} ${cy - 4} v -12 a 16 16 0 0 1 32 0 v 12" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" filter="url(#psu-glow-p)"/>
-          <rect x="${cx - 26}" y="${cy - 6}" width="52" height="40" rx="7" fill="#f59e0b" filter="url(#psu-glow-p)"/>
-          <circle cx="${cx}" cy="${cy + 10}" r="5" fill="#0b1220"/>
-          <rect x="${cx - 2.5}" y="${cy + 12}" width="5" height="11" rx="2" fill="#0b1220"/>
+/* V/I knob of the illustration: centre and radius of the knob face */
+const PSU_KNOB = { cx: 1170, cy: 214, r: 92 };
+
+/* Padlock drawn over a control of the illustration while the module keys are locked */
+function psuLockSvg(visible, id = 'psu-btn-lock', c = PSU_BTN, k = 1) {
+  const { cx, cy } = c;
+  const v = n => +(n * k).toFixed(1);
+  return `<g id="${id}" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
+          <circle cx="${cx}" cy="${cy}" r="${c.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
+          <path d="M ${cx - v(16)} ${cy - v(4)} v -${v(12)} a ${v(16)} ${v(16)} 0 0 1 ${v(32)} 0 v ${v(12)}" fill="none" stroke="#f59e0b" stroke-width="${v(8)}" stroke-linecap="round" filter="url(#psu-glow-p)"/>
+          <rect x="${cx - v(26)}" y="${cy - v(6)}" width="${v(52)}" height="${v(40)}" rx="${v(7)}" fill="#f59e0b" filter="url(#psu-glow-p)"/>
+          <circle cx="${cx}" cy="${cy + v(10)}" r="${v(5)}" fill="#0b1220"/>
+          <rect x="${cx - v(2.5)}" y="${cy + v(12)}" width="${v(5)}" height="${v(11)}" rx="${v(2)}" fill="#0b1220"/>
         </g>`;
+}
+
+/* Clickable areas over the ON/OFF button and the V/I knob: both lock or unlock the module keys */
+function psuKeyLockHits(title) {
+  const tt = psuEsc(title || '');
+  return [['psu-hit-btn', PSU_BTN], ['psu-hit-knob', PSU_KNOB]].map(([id, c]) =>
+    `<circle id="${id}" class="psu-hit" data-action="toggle_key_lock" role="button" aria-label="${tt}" cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="#000" fill-opacity="0" pointer-events="all"><title>${tt}</title></circle>`
+  ).join('\n        ');
 }
 
 function renderPsu3D(data = {}) {
@@ -134,6 +146,7 @@ function renderPsu3D(data = {}) {
           <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
         </g>
         ${psuLockSvg(data.keyLocked === true)}
+        ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5)}
         <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
           <!-- Screen Outer Bezel & Inset Shadow -->
           <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -143,6 +156,7 @@ function renderPsu3D(data = {}) {
           <!-- Authentic Screen Glass Glare Reflection -->
           <polygon points="${S.x},${S.y} ${S.x + S.w},${S.y} ${S.x + S.w},${S.y + S.h * 0.42} ${S.x},${S.y + S.h * 0.68}" fill="url(#psu-glass-glare)" pointer-events="none"/>
         </g>
+        ${psuKeyLockHits(data.lockTitle)}
       </svg>
     </div>
   `;
@@ -171,10 +185,20 @@ function updatePsu3D(root, s) {
     const vis = profSlot ? 'visible' : 'hidden';
     if (profBadge.getAttribute('visibility') !== vis) profBadge.setAttribute('visibility', vis);
   }
-  const lock = get('psu-btn-lock');
-  if (lock) {
+  for (const id of ['psu-btn-lock', 'psu-knob-lock']) {
+    const lock = get(id);
+    if (!lock) continue;
     const vis = s.keyLocked === true ? 'visible' : 'hidden';
     if (lock.getAttribute('visibility') !== vis) lock.setAttribute('visibility', vis);
+  }
+  if (typeof s.lockTitle === 'string') {
+    for (const id of ['psu-hit-btn', 'psu-hit-knob']) {
+      const hit = get(id);
+      if (!hit) continue;
+      if (hit.getAttribute('aria-label') !== s.lockTitle) hit.setAttribute('aria-label', s.lockTitle);
+      const tEl = hit.querySelector ? hit.querySelector('title') : null;
+      if (tEl && tEl.textContent !== s.lockTitle) tEl.textContent = s.lockTitle;
+    }
   }
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
   if (btn) btn.style.display = isOnline && s.on ? 'none' : '';

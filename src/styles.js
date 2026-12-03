@@ -2466,4 +2466,11 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .keylock-lbl{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
 @media (max-width: 600px){.keylock-btn{width:auto;padding:0 7px;gap:3px}.keylock-lbl{font-size:10px}}
 
+
+/* ON/OFF button and V/I knob on the PSU picture lock or unlock the module keys */
+.psu-hit{cursor:pointer;outline:none}
+.psu-hit:hover{fill:#ffffff;fill-opacity:.06}
+
+/* Narrow layouts: PSU picture and everything under it sit closer to the header */
+@container (max-width: 760px){.dash-col-left > .psu-cell-large{margin-top:-14px}}
 `;

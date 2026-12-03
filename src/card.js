@@ -297,7 +297,7 @@ class HaSmartChargerCard extends HTMLElement {
         </header>
 
         <div class="psu-cell psu-cell-large">
-          ${renderPsu3D({ units: { v: t('v'), i: t('a'), p: t('w') } })}
+          ${renderPsu3D({ units: { v: t('v'), i: t('a'), p: t('w') }, lockTitle: t('key_lock_title_off') })}
           <button type="button" class="psu-prof-caption" data-action="open-qp-drop" data-r="psuProfCaption" title="${esc(t('qp_label'))}">
             <span class="psu-prof-ico">${ICON.profiles}</span>
             <span class="psu-prof-text" data-r="psuProfText">—</span>
@@ -903,7 +903,8 @@ class HaSmartChargerCard extends HTMLElement {
       mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
       on: s.on,
       profileSlot: profSlot,
-      keyLocked: this._moduleLocked()
+      keyLocked: this._moduleLocked(),
+      lockTitle: this._t(this._moduleLocked() ? 'key_lock_title_on' : 'key_lock_title_off')
     });
 
     if (r.psuProfText) {

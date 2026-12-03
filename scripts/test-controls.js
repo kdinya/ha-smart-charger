@@ -487,4 +487,49 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.ok(!alert.classList.contains('show') && !cap.classList.contains('hidden'), 'All good: caption back, status line hidden');
 }
 
+// 21. Padlock on the V/I knob too; ON/OFF button and knob on the picture lock and unlock the module keys
+{
+  const renderPsu3D = ctx.window.renderPsu3D;
+  const html = renderPsu3D({ espOnline: true, keyLocked: true, lockTitle: 'Lock keys' });
+  assert.ok(html.includes('id="psu-knob-lock" class="psu-btn-lock" visibility="visible"'), 'Padlock must be drawn over the V/I knob while locked');
+  assert.ok(renderPsu3D({ espOnline: true }).includes('id="psu-knob-lock" class="psu-btn-lock" visibility="hidden"'), 'Knob padlock hidden while unlocked');
+  for (const id of ['psu-hit-btn', 'psu-hit-knob']) {
+    const m = html.match(new RegExp(`<circle id="${id}"[^>]*>`));
+    assert.ok(m && m[0].includes('data-action="toggle_key_lock"') && m[0].includes('pointer-events="all"'), `${id} must be a clickable key lock control`);
+    assert.ok(html.indexOf(`id="${id}"`) > html.indexOf('lcd-live-layer'), `${id} must sit above the screen layer to receive clicks`);
+  }
+  assert.ok(html.includes('aria-label="Lock keys"'), 'Clickable areas carry the key lock hint');
+
+  // re-render updates both padlocks and the hint
+  const els = {};
+  for (const id of ['psu-btn-lock', 'psu-knob-lock', 'psu-hit-btn', 'psu-hit-knob']) { els[id] = new MockElement('g'); els[id].setAttribute('visibility', 'hidden'); }
+  const root = { getElementById: id => els[id] || null, querySelector: () => null };
+  ctx.window.updatePsu3D(root, { espOnline: true, keyLocked: true, lockTitle: 'Unlock keys' });
+  assert.equal(els['psu-knob-lock'].getAttribute('visibility'), 'visible', 'updatePsu3D must show the knob padlock');
+  assert.equal(els['psu-hit-knob'].getAttribute('aria-label'), 'Unlock keys', 'updatePsu3D must refresh the hint');
+  ctx.window.updatePsu3D(root, { espOnline: true, keyLocked: false });
+  assert.equal(els['psu-knob-lock'].getAttribute('visibility'), 'hidden', 'updatePsu3D must hide the knob padlock');
+
+  // click flow: unlocked -> key_lock turn_on; locked -> confirmation, then turn_off
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._ro = false; c._events = []; c._drawEvents = () => {};
+  c._lockedV = false; c._lockedA = false;
+  c._save = () => {}; c._toast = () => {}; c._update = () => {}; c._scheduleAutoLock = () => {};
+  const calls = [];
+  c._call = (domain, service, data) => { calls.push({ domain, service, data }); return Promise.resolve(); };
+  let keyState = 'off';
+  c._ent = k => (k === 'key_lock' ? 'switch.xy6020l_key_lock' : null);
+  c._ok = k => k === 'key_lock';
+  c._raw = k => (k === 'key_lock' ? keyState : null);
+  let confirmed = null;
+  c._confirmAsk = (msg, btn, onOk) => { confirmed = onOk; };
+  c._action('toggle_key_lock', { dataset: { action: 'toggle_key_lock' } });
+  assert.ok(calls.some(x => x.domain === 'switch' && x.service === 'turn_on' && x.data.entity_id === 'switch.xy6020l_key_lock'), 'Click on the picture locks the module keys');
+  keyState = 'on'; calls.length = 0;
+  c._action('toggle_key_lock', { dataset: { action: 'toggle_key_lock' } });
+  assert.equal(typeof confirmed, 'function', 'Unlocking from the picture asks for confirmation');
+  confirmed();
+  assert.ok(calls.some(x => x.domain === 'switch' && x.service === 'turn_off' && x.data.entity_id === 'switch.xy6020l_key_lock'), 'Confirmed click unlocks the module keys');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
