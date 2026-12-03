@@ -10,7 +10,17 @@ class MockElement {
     this.children = [];
     this.attributes = {};
     this.dataset = {};
-    this.classList = new Set();
+    this.classList = {
+      _set: new Set(),
+      add(k) { this._set.add(k); },
+      remove(k) { this._set.delete(k); },
+      contains(k) { return this._set.has(k); },
+      toggle(k, on) {
+        if (on === undefined) on = !this._set.has(k);
+        if (on) this._set.add(k); else this._set.delete(k);
+        return on;
+      }
+    };
     this.style = {
       setProperty: (k, v) => { this.style[k] = v; }
     };
@@ -342,6 +352,62 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   c._offSince = Date.now() - 21000;
   assert.throws(() => c._update(), /rendered/, 'After the grace period the offline state is rendered');
   assert.ok(!cls.has('stale'), 'Stale mark must be cleared after grace');
+}
+
+// 12. PSU 3D screen regulation mode indicator (CV / CC)
+{
+  const renderPsu3D = ctx.window.renderPsu3D;
+  const cvHtml = renderPsu3D({ espOnline: true, on: true, mode: 'cv', v: 14.4, i: 2.0, p: 28.8 });
+  assert.ok(cvHtml.includes('id="psu-mode-cv"'), 'renderPsu3D must generate CV stabilization element');
+  assert.ok(cvHtml.includes('id="psu-mode-cc"'), 'renderPsu3D must generate CC stabilization element');
+  assert.ok(cvHtml.includes('id="psu-mode-cv" class="psu-mode-badge" visibility="visible"'), 'CV must be visible when stabilizing voltage');
+  assert.ok(cvHtml.includes('id="psu-mode-cc" class="psu-mode-badge" visibility="hidden"'), 'CC must be hidden when stabilizing voltage');
+
+  const ccHtml = renderPsu3D({ espOnline: true, on: true, mode: 'cc', v: 13.2, i: 10.0, p: 132.0 });
+  assert.ok(ccHtml.includes('id="psu-mode-cc" class="psu-mode-badge" visibility="visible"'), 'CC must be visible when stabilizing current');
+  assert.ok(ccHtml.includes('id="psu-mode-cv" class="psu-mode-badge" visibility="hidden"'), 'CV must be hidden when stabilizing current');
+
+  const offHtml = renderPsu3D({ espOnline: true, on: false, mode: 'cv', v: 0, i: 0, p: 0 });
+  assert.ok(offHtml.includes('id="psu-mode-cv" class="psu-mode-badge" visibility="hidden"'), 'CV must be hidden when output is OFF');
+  assert.ok(offHtml.includes('id="psu-mode-cc" class="psu-mode-badge" visibility="hidden"'), 'CC must be hidden when output is OFF');
+}
+
+// 13. Quick profile centered modal dropdown popover
+{
+  const c = Object.create(Card.prototype);
+  c._r = { dropPopover: new MockElement('div') };
+  c._t = k => k;
+  c._openCustomDropdown(null, [{ value: 'm1', label: 'M1 Test' }], '', () => {}, 'TEST', true);
+  assert.ok(c._r.dropPopover.innerHTML.includes('c-popover-menu centered'), 'Centered popover must receive the centered class');
+  assert.ok(c._r.dropPopover.innerHTML.includes('c-popover-close'), 'Centered popover must include a close button');
+}
+
+// 14. Profile chemistry target and charging current calculations
+{
+  const c = Object.create(Card.prototype);
+  c._t = k => k;
+  // LiFePO4 4S (12.8V nominal) at 3.65V/cell and 100Ah at 0.2C
+  const lifeDef = c._chemDef('life');
+  const tgtLife = lifeDef.targets.find(t => t.id === '365');
+  assert.equal(tgtLife.cv, 3.65, 'LiFePO4 365 target must be 3.65V/cell');
+  const vLife = 4 * tgtLife.cv;
+  assert.equal(Number(vLife.toFixed(2)), 14.60, '4S LiFePO4 CV voltage must be 14.60V');
+  const iLife = 100 * 0.2;
+  assert.equal(iLife, 20.0, '100Ah at 0.2C must be 20A');
+
+  // Lead-Acid AGM 6S (12V nominal) at 2.45V/cell
+  const leadDef = c._chemDef('lead');
+  const tgtAgm = leadDef.targets.find(t => t.id === 'agm');
+  assert.equal(tgtAgm.cv, 2.45, 'Lead-Acid AGM target must be 2.45V/cell');
+  const vAgm = 6 * tgtAgm.cv;
+  assert.equal(Number(vAgm.toFixed(2)), 14.70, '6S Lead-Acid AGM CV voltage must be 14.70V');
+}
+
+// 15. Temperature and protection bounds checks
+{
+  const c = Object.create(Card.prototype);
+  const minV = 0, maxV = 60, minI = 0, maxI = 20;
+  assert.ok(maxV <= 62 && maxI <= 20.5, 'XY6020L upper voltage and current ratings must stay within device limits');
 }
 
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

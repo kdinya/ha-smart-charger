@@ -29,6 +29,15 @@ function renderPsu3D(data = {}) {
     const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
     return `
       <g class="psu-row-${item.k}">
+        ${item.mode ? `<!-- Stabilization indicator: lights up on the left of voltage (CV) or current (CC) -->
+        <g id="psu-mode-${item.mode}" class="psu-mode-badge" visibility="${isOnline && data.on && data.mode === item.mode ? 'visible' : 'hidden'}">
+          <rect x="${S.x + 24}" y="${(rowY + rowH * 0.20).toFixed(1)}" width="86" height="56" rx="12"
+            fill="${item.color}" fill-opacity="0.16" stroke="${item.color}" stroke-opacity="0.75" stroke-width="2.5" />
+          <text x="${S.x + 67}" y="${(rowY + rowH * 0.67).toFixed(1)}" text-anchor="middle" font-size="38" font-weight="900" fill="${item.color}"
+            filter="url(#psu-glow-${item.k})" letter-spacing="1.5"
+            font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${item.mode.toUpperCase()}</text>
+        </g>` : ''}
+
         <!-- Digital 7-seg faint background ghost -->
         <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
           font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>
@@ -127,7 +136,7 @@ function updatePsu3D(root, s) {
   const get = id => (root.getElementById ? root.getElementById(id) : root.querySelector(`#${id}`));
   for (const m of ['cv', 'cc']) {
     const el = get(`psu-mode-${m}`);
-    const vis = isOnline && s.mode === m ? 'visible' : 'hidden';
+    const vis = isOnline && s.on && s.mode === m ? 'visible' : 'hidden';
     if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
   }
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
@@ -136,4 +145,9 @@ function updatePsu3D(root, s) {
   if (layer) {
     layer.classList.toggle('offline', !isOnline);
   }
+}
+
+if (typeof window !== 'undefined') {
+  window.renderPsu3D = renderPsu3D;
+  window.updatePsu3D = updatePsu3D;
 }

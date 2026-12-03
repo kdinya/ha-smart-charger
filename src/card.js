@@ -841,7 +841,7 @@ class HaSmartChargerCard extends HTMLElement {
       i: s.i,  // Measured live current on PSU terminals
       p: s.p,  // Measured live power on PSU terminals
       espOnline: s.espOnline,
-      mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : '',
+      mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
       on: s.on
     });
 
@@ -1792,7 +1792,7 @@ class HaSmartChargerCard extends HTMLElement {
     }
     this._openCustomDropdown(btn, items, cur?.id || '', id => {
       this._quickProfileSelect(id);
-    }, t('qp_label'));
+    }, t('qp_label'), true);
   }
   _quickProfileSelect(id) {
     if (!id) return;
@@ -1850,12 +1850,12 @@ class HaSmartChargerCard extends HTMLElement {
       });
     }, name);
   }
-  _openCustomDropdown(triggerEl, items, selectedValue, onSelect, headerTitle) {
+  _openCustomDropdown(triggerEl, items, selectedValue, onSelect, headerTitle, centered = false) {
     const pop = this._r.dropPopover; if (!pop) return;
     this._closeCustomDropdown();
     const t = k => this._t(k);
     pop.innerHTML = `<div class="c-popover-backdrop" data-action="close-cpopover"></div>
-      <div class="c-popover-menu" data-r="cpopMenu" role="dialog" aria-modal="true">
+      <div class="c-popover-menu ${centered ? 'centered' : ''}" data-r="cpopMenu" role="dialog" aria-modal="true">
         <div class="c-popover-head">
           <span class="c-popover-title">${esc(headerTitle || t('choose_opt') || 'Виберіть')}</span>
           <button type="button" class="c-popover-close" data-action="close-cpopover" aria-label="${esc(t('cancel'))}">✕</button>
@@ -1873,7 +1873,7 @@ class HaSmartChargerCard extends HTMLElement {
     pop.classList.add('show');
 
     const menu = pop.querySelector('[data-r="cpopMenu"]');
-    if (menu && triggerEl) {
+    if (menu && !centered && triggerEl) {
       const rect = triggerEl.getBoundingClientRect();
       const vw = window.innerWidth, vh = window.innerHeight;
       const width = Math.min(Math.max(rect.width, 240), vw - 24);

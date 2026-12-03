@@ -2597,6 +2597,26 @@
     0% { opacity: 0; transform: scale(0.95) translateY(-4px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
+  .c-popover-menu.centered {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    bottom: auto !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(440px, calc(100vw - 32px)) !important;
+    max-height: min(480px, calc(100dvh - 48px)) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(15, 28, 52, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.95) !important;
+    animation: popoverCenterZoom 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  @keyframes popoverCenterZoom {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  .psu-mode-badge {
+    transition: opacity 0.2s ease;
+  }
   .c-popover-head {
     display: flex;
     align-items: center;
@@ -2771,6 +2791,15 @@
       const val = psuFmt(item.k, isOnline ? data[item.k] : NaN);
       return `
         <g class="psu-row-${item.k}">
+          ${item.mode ? `<!-- Stabilization indicator: lights up on the left of voltage (CV) or current (CC) -->
+          <g id="psu-mode-${item.mode}" class="psu-mode-badge" visibility="${isOnline && data.on && data.mode === item.mode ? 'visible' : 'hidden'}">
+            <rect x="${S.x + 24}" y="${(rowY + rowH * 0.20).toFixed(1)}" width="86" height="56" rx="12"
+              fill="${item.color}" fill-opacity="0.16" stroke="${item.color}" stroke-opacity="0.75" stroke-width="2.5" />
+            <text x="${S.x + 67}" y="${(rowY + rowH * 0.67).toFixed(1)}" text-anchor="middle" font-size="38" font-weight="900" fill="${item.color}"
+              filter="url(#psu-glow-${item.k})" letter-spacing="1.5"
+              font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace">${item.mode.toUpperCase()}</text>
+          </g>` : ''}
+
           <!-- Digital 7-seg faint background ghost -->
           <text x="${S.x + S.w - 110}" y="${textY}" text-anchor="end" font-size="108" font-weight="900" fill="${item.color}" fill-opacity="0.04"
             font-family="'Roboto Mono','DejaVu Sans Mono',monospace" letter-spacing="-3">88.88</text>
@@ -2869,7 +2898,7 @@
     const get = id => (root.getElementById ? root.getElementById(id) : root.querySelector(`#${id}`));
     for (const m of ['cv', 'cc']) {
       const el = get(`psu-mode-${m}`);
-      const vis = isOnline && s.mode === m ? 'visible' : 'hidden';
+      const vis = isOnline && s.on && s.mode === m ? 'visible' : 'hidden';
       if (el && el.getAttribute('visibility') !== vis) el.setAttribute('visibility', vis);
     }
     const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
@@ -2878,6 +2907,11 @@
     if (layer) {
       layer.classList.toggle('offline', !isOnline);
     }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.renderPsu3D = renderPsu3D;
+    window.updatePsu3D = updatePsu3D;
   }
 
 
@@ -3768,7 +3802,7 @@
         i: s.i,  // Measured live current on PSU terminals
         p: s.p,  // Measured live power on PSU terminals
         espOnline: s.espOnline,
-        mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : '',
+        mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
         on: s.on
       });
 
@@ -4719,7 +4753,7 @@
       }
       this._openCustomDropdown(btn, items, cur?.id || '', id => {
         this._quickProfileSelect(id);
-      }, t('qp_label'));
+      }, t('qp_label'), true);
     }
     _quickProfileSelect(id) {
       if (!id) return;
@@ -4777,12 +4811,12 @@
         });
       }, name);
     }
-    _openCustomDropdown(triggerEl, items, selectedValue, onSelect, headerTitle) {
+    _openCustomDropdown(triggerEl, items, selectedValue, onSelect, headerTitle, centered = false) {
       const pop = this._r.dropPopover; if (!pop) return;
       this._closeCustomDropdown();
       const t = k => this._t(k);
       pop.innerHTML = `<div class="c-popover-backdrop" data-action="close-cpopover"></div>
-        <div class="c-popover-menu" data-r="cpopMenu" role="dialog" aria-modal="true">
+        <div class="c-popover-menu ${centered ? 'centered' : ''}" data-r="cpopMenu" role="dialog" aria-modal="true">
           <div class="c-popover-head">
             <span class="c-popover-title">${esc(headerTitle || t('choose_opt') || 'Виберіть')}</span>
             <button type="button" class="c-popover-close" data-action="close-cpopover" aria-label="${esc(t('cancel'))}">✕</button>
@@ -4800,7 +4834,7 @@
       pop.classList.add('show');
 
       const menu = pop.querySelector('[data-r="cpopMenu"]');
-      if (menu && triggerEl) {
+      if (menu && !centered && triggerEl) {
         const rect = triggerEl.getBoundingClientRect();
         const vw = window.innerWidth, vh = window.innerHeight;
         const width = Math.min(Math.max(rect.width, 240), vw - 24);

@@ -2137,6 +2137,26 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   0% { opacity: 0; transform: scale(0.95) translateY(-4px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
+.c-popover-menu.centered {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  bottom: auto !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(440px, calc(100vw - 32px)) !important;
+  max-height: min(480px, calc(100dvh - 48px)) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px rgba(15, 28, 52, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.95) !important;
+  animation: popoverCenterZoom 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+@keyframes popoverCenterZoom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.psu-mode-badge {
+  transition: opacity 0.2s ease;
+}
 .c-popover-head {
   display: flex;
   align-items: center;

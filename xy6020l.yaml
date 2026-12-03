@@ -33,6 +33,7 @@ esp32:
   board: esp32-c3-devkitm-1
   framework:
     type: esp-idf
+  cpu_frequency: 80MHz   # Зниження нагріву ESP32-C3 на 6-10°C; 80 МГц з запасом вистачає для Modbus та Native API
 
 logger:
   level: INFO
