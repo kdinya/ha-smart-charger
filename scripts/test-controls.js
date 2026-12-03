@@ -246,10 +246,8 @@ const requiredLayoutElements = [
   
   // Sub-row with stats and power button
   'dash-sub-row',
-  'dash-stats-col',
-  'pVal',
-  'eVal',
   'ahVal',
+  'ahCell',
   'pwr-cell',
   'pwrToggleBtn',
   'pwrStatusText',
@@ -443,6 +441,49 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.equal(c._lockedV, true, 'Voltage controls must lock when charging starts with a profile');
   assert.equal(c._lockedA, true, 'Current controls must lock when charging starts with a profile');
   assert.ok(calls.some(call => call.domain === 'switch' && call.service === 'turn_on' && call.data.entity_id === 'switch.xy6020l_key_lock'), 'Hardware key_lock switch must be activated');
+}
+
+// 18. Main tab layout: Ah cell between input voltage and on-time, quick settings in place of power/energy
+{
+  const vinAt = src.indexOf('data-r="vinCell"'), ahAt = src.indexOf('data-r="ahCell"'), onAt = src.indexOf('data-r="onTimeCell"');
+  assert.ok(vinAt > 0 && vinAt < ahAt && ahAt < onAt, 'Ah cell must sit between input voltage and on-time');
+  assert.ok(!src.includes('data-r="pVal"') && !src.includes('data-r="eVal"') && !src.includes('class="dash-stats-col"'), 'Power and energy tiles must be removed');
+  const subRow = src.indexOf('<div class="dash-sub-row">'), quickAt = src.indexOf('<div class="glass quick" data-r="quickPresets">'), pwrAt = src.indexOf('<div class="glass pwr-cell">');
+  assert.ok(subRow < quickAt && quickAt < pwrAt, 'Quick settings must take the place of power/energy next to the ON/OFF block');
+  const capAt = src.indexOf('class="psu-prof-caption" data-action'), alertAt = src.indexOf('<div class="alert" data-r="alert">'), ctlAt = src.indexOf('<div class="ctl-stack">');
+  assert.ok(capAt < alertAt && alertAt < ctlAt, 'Status line must live in the PSU cell next to the profile caption');
+  assert.ok(src.includes('class="keylock-lbl"'), 'Key lock button must carry a text label');
+}
+
+// 19. LCD units follow the language and the padlock appears on the ON/OFF button while keys are locked
+{
+  const renderPsu3D = ctx.window.renderPsu3D;
+  const uk = renderPsu3D({ espOnline: true, on: true, v: 12, i: 1, p: 12 });
+  for (const u of ['>В</text>', '>А</text>', '>Вт</text>']) assert.ok(uk.includes(u), `LCD must show unit ${u}`);
+  const en = renderPsu3D({ espOnline: true, units: { v: 'V', i: 'A', p: 'W' } });
+  assert.ok(en.includes('>W</text>'), 'LCD units must follow the given language');
+  assert.ok(uk.includes('id="psu-btn-lock" class="psu-btn-lock" visibility="hidden"'), 'Padlock hidden when keys are unlocked');
+  const locked = renderPsu3D({ espOnline: true, keyLocked: true });
+  assert.ok(locked.includes('id="psu-btn-lock" class="psu-btn-lock" visibility="visible"'), 'Padlock visible when keys are locked');
+  const lockEl = new MockElement('g'); lockEl.setAttribute('visibility', 'hidden');
+  const root = { getElementById: id => (id === 'psu-btn-lock' ? lockEl : null), querySelector: () => null };
+  ctx.window.updatePsu3D(root, { espOnline: true, keyLocked: true });
+  assert.equal(lockEl.getAttribute('visibility'), 'visible', 'updatePsu3D must show the padlock on lock');
+  ctx.window.updatePsu3D(root, { espOnline: true, keyLocked: false });
+  assert.equal(lockEl.getAttribute('visibility'), 'hidden', 'updatePsu3D must hide the padlock on unlock');
+}
+
+// 20. Status line replaces the profile caption while shown
+{
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._alertOpen = false;
+  const cap = new MockElement('button'), alert = new MockElement('div');
+  c._r = { alert, alertTxt: new MockElement('span'), alertMore: new MockElement('div'), alertBtn: new MockElement('button'), psuProfCaption: cap };
+  c._n = () => NaN; c._ok = () => false;
+  c._updateAlerts({ online: false, espOnline: false });
+  assert.ok(alert.classList.contains('show') && cap.classList.contains('hidden'), 'ESP offline: status line shown in place of the caption');
+  c._updateAlerts({ online: true, espOnline: true, fault: false, temp: NaN });
+  assert.ok(!alert.classList.contains('show') && !cap.classList.contains('hidden'), 'All good: caption back, status line hidden');
 }
 
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

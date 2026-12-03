@@ -118,6 +118,7 @@
       p_ohp_h: 'OHP, години', p_ohp_m: 'OHP, хвилини', p_cut_i: 'Відсічка, струм', p_cut_s: 'Відсічка, затримка', deg: '°C', sec: 'с',
       ah_unit: 'Ач',
       ahs: 'А·г', lbl_vin: 'Вхідна напруга', lbl_vin_s: 'Вхід', vin_head: 'запас', vin_head_t: 'Запас вхідної напруги над вихідною. XY6020L потрібно щонайменше ~1–2 В запасу, інакше вихід не зможе тримати уставку.',
+      lbl_ah: 'Ємність', lbl_ah_t: 'Заряд, переданий за сесію (ампер-години)', lbl_ontime_c: 'Час', key_lock_lbl: 'Кнопки',
       lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
       set_minus: 'Зменшити', set_plus: 'Збільшити',
       pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
@@ -227,6 +228,7 @@
       p_ohp_h: 'OHP, hours', p_ohp_m: 'OHP, minutes', p_cut_i: 'Cut-off current', p_cut_s: 'Cut-off delay', deg: '°C', sec: 's',
       ah_unit: 'Ah',
       ahs: 'Ah', lbl_vin: 'Input voltage', lbl_vin_s: 'Input', vin_head: 'headroom', vin_head_t: 'Input voltage headroom above the output. The XY6020L needs at least ~1–2 V of headroom, otherwise the output cannot hold the setpoint.',
+      lbl_ah: 'Capacity', lbl_ah_t: 'Charge delivered this session (amp-hours)', lbl_ontime_c: 'Time', key_lock_lbl: 'Keys',
       lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
       set_minus: 'Decrease', set_plus: 'Increase',
       pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
@@ -2878,6 +2880,65 @@
   }
 
 
+
+  /* Info row under the PSU: input voltage, charge counter (Ah), on-time */
+  .info-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .info-row > .info-cell{flex:1 1 0;min-width:0}
+  .ah-cell .info-icon{color:#d97706}
+  .info-row > .info-cell{padding:7px 9px;gap:5px}
+  .info-row > .info-cell .info-label{font-size:10px;letter-spacing:.02em}
+  .info-row > .info-cell .info-val{font-size:13.5px}
+
+  /* Profile caption sits between the front feet of the PSU picture
+     (feet centre is ~59% of the image width; the picture is at most 480px wide) */
+  .psu-prof-caption{left:calc(50% + min(9%, 43px));max-width:min(48%, 240px)}
+  .psu-prof-caption:hover{transform:translateX(-50%) translateY(-1px)}
+  .psu-prof-caption.hidden{display:none}
+
+  /* Status line (ESP offline, no PSU reply, fault, heat) takes the caption's place;
+     its head stays in that spot and the details open downwards over the blocks below */
+  .psu-cell-large > .alert{
+    position:absolute;top:calc(100% - 34px);bottom:auto;left:calc(50% + min(9%, 43px));right:auto;
+    transform:translateX(-50%);width:max-content;max-width:min(92%, 380px);min-width:0;
+    margin:0;z-index:40;order:initial;border-radius:14px;overflow:hidden;
+    background:#ffffff !important;border:1px solid #ef4444;
+    box-shadow:0 10px 25px -3px rgba(0,0,0,.18),0 4px 6px -2px rgba(0,0,0,.08)
+  }
+  .psu-cell-large > .alert.warn{border-color:#f59e0b}
+  .psu-cell-large > .alert .al-head{padding:5px 8px 5px 10px;gap:7px}
+  .psu-cell-large > .alert .al-txt{font-size:12px}
+  .psu-cell-large > .alert .al-info{width:20px;height:20px}
+  .psu-cell-large > .alert .al-info svg{width:13px;height:13px}
+  .psu-cell-large > .alert.open{width:min(92%, 380px);max-height:260px;overflow-y:auto}
+  .psu-cell-large > .alert .al-more{background:#ffffff;border-top:1px solid #fecaca;padding:8px 12px 10px;font-size:12px;line-height:1.45;color:#475569;white-space:normal}
+  .psu-cell-large > .alert.warn .al-more{border-top-color:#fde68a;color:#78350f}
+
+  /* Quick settings replace the power/energy tiles and match the ON/OFF block height */
+  .dash-sub-row > .quick[data-r="quickPresets"]{
+    height:140px;margin:0;align-self:center;display:flex;flex-direction:column;flex-wrap:nowrap;
+    align-items:stretch;justify-content:space-between;gap:8px;padding:10px 12px;overflow:visible;min-width:0
+  }
+  .dash-sub-row > .quick[data-r="quickPresets"]{order:0}
+  .dash-sub-row > .pwr-cell{order:1}
+  .dash-sub-row > .quick[data-r="quickPresets"] .qhead{flex:none;width:100%;justify-content:flex-start}
+  .dash-sub-row > .quick[data-r="quickPresets"] .qprof-wrap{flex:1 1 auto}
+  .dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{width:100%}
+  .dash-sub-row > .quick[data-r="quickPresets"] .qpres{flex:1 1 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;align-content:stretch}
+  .dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{height:100%;min-height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  /* left column ends with the V/A controls, their bottom aligned with the protections panel */
+  @media (min-width: 821px){.dash-col-left > .ctl-stack{margin-top:auto}}
+  @container (min-width: 761px){.dash-col-left > .ctl-stack{margin-top:auto}}
+  @media (max-width: 820px){.dash-sub-row > .quick[data-r="quickPresets"]{height:130px}}
+  @container (max-width: 760px){.dash-sub-row > .quick[data-r="quickPresets"]{height:130px}}
+  @media (max-width: 600px){.dash-sub-row > .quick[data-r="quickPresets"] .qt{font-size:0;gap:0}.dash-sub-row > .quick[data-r="quickPresets"] .qt svg{width:14px;height:14px}.dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{height:28px;font-size:12px}.dash-sub-row > .quick[data-r="quickPresets"]{height:116px;padding:7px 8px;gap:5px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{min-height:0;font-size:10.5px;padding:2px}}
+  @container (max-width: 560px){.dash-sub-row > .quick[data-r="quickPresets"] .qt{font-size:0;gap:0}.dash-sub-row > .quick[data-r="quickPresets"] .qt svg{width:14px;height:14px}.dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{height:28px;font-size:12px}.dash-sub-row > .quick[data-r="quickPresets"]{height:116px;padding:7px 8px;gap:5px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{min-height:0;font-size:10.5px;padding:2px}}
+
+  /* Module key lock: icon plus a "Keys" label so it is clear what is locked */
+  .keylock-btn{width:auto;padding:0 10px;gap:5px}
+  .keylock-btn .keylock-ico{display:inline-flex}
+  .keylock-lbl{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+  @media (max-width: 600px){.keylock-btn{width:auto;padding:0 7px;gap:3px}.keylock-lbl{font-size:10px}}
+
   `;
 
 
@@ -2896,12 +2957,30 @@
     return n.toFixed(2);
   }
 
+  function psuEsc(x) {
+    return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  /* Padlock drawn over the illustration's ON/OFF button while the module keys are locked */
+  function psuLockSvg(visible) {
+    const { cx, cy } = PSU_BTN;
+    return `<g id="psu-btn-lock" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
+            <circle cx="${cx}" cy="${cy}" r="${PSU_BTN.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
+            <path d="M ${cx - 16} ${cy - 4} v -12 a 16 16 0 0 1 32 0 v 12" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" filter="url(#psu-glow-p)"/>
+            <rect x="${cx - 26}" y="${cy - 6}" width="52" height="40" rx="7" fill="#f59e0b" filter="url(#psu-glow-p)"/>
+            <circle cx="${cx}" cy="${cy + 10}" r="5" fill="#0b1220"/>
+            <rect x="${cx - 2.5}" y="${cy + 12}" width="5" height="11" rx="2" fill="#0b1220"/>
+          </g>`;
+  }
+
   function renderPsu3D(data = {}) {
     const S = PSU_SCREEN;
     const padY = 16;
     const availH = S.h - padY * 2;
     const rowH = availH / 3;
     const isOnline = data.espOnline !== false;
+    /* units on the LCD follow the card language (В / А / Вт in Ukrainian) */
+    const U = Object.assign({ v: 'В', i: 'А', p: 'Вт' }, data.units || {});
 
     const rows = [
       { k: 'v', unit: 'V', mode: 'cv', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
@@ -2936,8 +3015,8 @@
             font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-3" style="font-variant-numeric:tabular-nums">${val}</text>
 
           <!-- Unit -->
-          <text x="${S.x + S.w - 92}" y="${textY}" font-size="64" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
-            font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.unit}</text>
+          <text class="psu-unit" x="${S.x + S.w - 92}" y="${textY}" font-size="${String(U[item.k]).length > 1 ? 52 : 64}" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
+            font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${psuEsc(U[item.k])}</text>
         </g>`;
     }).join('');
 
@@ -2998,6 +3077,7 @@
           <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
             <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
           </g>
+          ${psuLockSvg(data.keyLocked === true)}
           <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
             <!-- Screen Outer Bezel & Inset Shadow -->
             <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -3034,6 +3114,11 @@
     if (profBadge) {
       const vis = profSlot ? 'visible' : 'hidden';
       if (profBadge.getAttribute('visibility') !== vis) profBadge.setAttribute('visibility', vis);
+    }
+    const lock = get('psu-btn-lock');
+    if (lock) {
+      const vis = s.keyLocked === true ? 'visible' : 'hidden';
+      if (lock.getAttribute('visibility') !== vis) lock.setAttribute('visibility', vis);
     }
     const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
     if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
@@ -3380,7 +3465,7 @@
               </div>
               <div class="head-temp-wrap">
                 <button type="button" class="glass keylock-btn" data-action="toggle_key_lock" data-r="keyLockBtn" aria-label="${esc(t('key_lock_title_off'))}" title="${esc(t('key_lock_title_off'))}">
-                  <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span>
+                  <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span><span class="keylock-lbl">${esc(t('key_lock_lbl'))}</span>
                 </button>
                 <div class="head-temp-row">
                   <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
@@ -3391,33 +3476,37 @@
           </header>
 
           <div class="psu-cell psu-cell-large">
-            ${renderPsu3D({})}
+            ${renderPsu3D({ units: { v: t('v'), i: t('a'), p: t('w') } })}
             <button type="button" class="psu-prof-caption" data-action="open-qp-drop" data-r="psuProfCaption" title="${esc(t('qp_label'))}">
               <span class="psu-prof-ico">${ICON.profiles}</span>
               <span class="psu-prof-text" data-r="psuProfText">—</span>
             </button>
-          </div>
-
-          <div class="alert" data-r="alert">
-            <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
-              <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
-              <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
-              <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
+            <div class="alert" data-r="alert">
+              <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
+                <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
+                <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
+                <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
+              </div>
+              <div class="al-more" data-r="alertMore"></div>
             </div>
-            <div class="al-more" data-r="alertMore"></div>
           </div>
 
           <div class="ctl-stack">
             <div class="info-row">
             <div class="glass info-cell vin-cell" data-r="vinCell">
               <span class="info-icon">${ICON.plug}</span>
-              <span class="info-label">${esc(t('lbl_vin'))}</span>
+              <span class="info-label" title="${esc(t('lbl_vin'))}">${esc(t('lbl_vin_s'))}</span>
               <span class="info-main"><span class="info-val" data-r="vinVal">—</span><span class="info-unit">${esc(t('v'))}</span></span>
 
             </div>
+            <div class="glass info-cell ah-cell" data-r="ahCell">
+              <span class="info-icon">${ICON.battery}</span>
+              <span class="info-label" title="${esc(t('lbl_ah_t'))}">${esc(t('lbl_ah'))}</span>
+              <span class="info-main"><span class="info-val" data-r="ahVal">—</span><span class="info-unit">${esc(t('ahs'))}</span></span>
+            </div>
             <div class="glass info-cell ontime-cell" data-r="onTimeCell">
               <span class="info-icon">${ICON.timer}</span>
-              <span class="info-label">${esc(t('lbl_ontime'))}</span>
+              <span class="info-label" title="${esc(t('lbl_ontime'))}">${esc(t('lbl_ontime_c'))}</span>
               <span class="info-main"><span class="info-val" data-r="onTimeVal">—</span></span>
             </div>
           </div>
@@ -3444,9 +3533,6 @@
             </div>
           </div>
           </div>
-          <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
-            <div class="qprof-wrap"><button type="button" class="c-select-btn qprof-btn" data-action="open-qp-drop" data-r="qProfBtn" aria-label="${esc(t('qp_label'))}"><span class="c-select-val" data-r="qProfVal">${esc(t('qp_choose'))}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></div></div>
-            <div class="qpres">${presetBtns}</div></div>
         </div>
 
         <div class="dash-col dash-col-right">
@@ -3467,22 +3553,9 @@
           </div>
 
           <div class="dash-sub-row">
-            <div class="dash-stats-col">
-              <div class="glass stat p">
-                <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
-                <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
-                <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                  <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
-                  <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
-                </svg>
-              </div>
-
-              <div class="glass stat e">
-                <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-                <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small><i class="sv-sep" aria-hidden="true"></i><span data-r="ahVal">—</span><small>${esc(t('ahs'))}</small></div>
-                <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
-              </div>
-            </div>
+            <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
+              <div class="qprof-wrap"><button type="button" class="c-select-btn qprof-btn" data-action="open-qp-drop" data-r="qProfBtn" aria-label="${esc(t('qp_label'))}"><span class="c-select-val" data-r="qProfVal">${esc(t('qp_choose'))}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></div></div>
+              <div class="qpres">${presetBtns}</div></div>
 
             <div class="glass pwr-cell">
               <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
@@ -3775,10 +3848,13 @@
         this._update();
       }
     }
+    _moduleLocked() {
+      return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    }
     _updateKeyLock(s) {
       const btn = this._r.keyLockBtn;
       if (!btn) return;
-      const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+      const isModuleLocked = this._moduleLocked();
       btn.classList.toggle('locked', !!isModuleLocked);
       const title = this._t(isModuleLocked ? 'key_lock_title_on' : 'key_lock_title_off');
       btn.title = title;
@@ -4005,7 +4081,8 @@
         espOnline: s.espOnline,
         mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
         on: s.on,
-        profileSlot: profSlot
+        profileSlot: profSlot,
+        keyLocked: this._moduleLocked()
       });
 
       if (r.psuProfText) {
@@ -4050,22 +4127,9 @@
       r.gvSet?.classList.toggle('reg', mode === 'cv');
       r.gaSet?.classList.toggle('reg', mode === 'cc');
 
-      /* power / energy */
-      if (!s.espOnline) {
-        this._txt(r.pVal, '—'); this._txt(r.pUnit, t('w'));
-        this._txt(r.eVal, '—'); this._txt(r.ahVal, '—');
-      } else {
-        this._txt(r.pVal, this._f(s.p, 2)); this._txt(r.pUnit, t('w'));
-        let wh = this._n('session_wh');
-        if (!Number.isFinite(wh)) {
-          const e = this._n('energy'); const unit = String(this._attr('energy', 'unit_of_measurement') || 'kWh').toLowerCase();
-          wh = Number.isFinite(e) ? (unit === 'wh' ? e : e * 1000) : NaN;
-        }
-        if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
-        else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
-        const ah = this._n('session_ah');
-        this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(1) : '—');
-      }
+      /* charge counter (Ah) in the info row under the PSU */
+      const ah = s.espOnline ? this._n('session_ah') : NaN;
+      if (r.ahVal) this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(2) : '—');
 
       /* input voltage, output on-time and load */
       if (!s.espOnline) {
@@ -4079,10 +4143,6 @@
         const onRaw = this._raw('on_time');
         this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
       }
-      const maxP = Number(this._attr('power', 'max')) || maxV * maxI;
-      const lvl = Number.isFinite(s.p) ? Math.ceil(clamp(s.p / (maxP * 0.5), 0, 1) * 4) : 0;
-      r.ebars.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < Math.max(lvl, s.on ? 1 : 0)));
-      this._drawSpark();
 
       /* controls */
       for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
@@ -4155,6 +4215,8 @@
       }
       if (!msg && this._alertOpen) this._setAlertOpen(false);
       r.alert.classList.toggle('show', !!msg); r.alert.classList.toggle('warn', warn);
+      /* the status line takes the place of the profile caption under the PSU picture */
+      r.psuProfCaption?.classList.toggle('hidden', !!msg);
       this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); r.alertBtn.style.display = btn ? '' : 'none';
     }
     _setAlertOpen(open) {

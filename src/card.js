@@ -285,7 +285,7 @@ class HaSmartChargerCard extends HTMLElement {
             </div>
             <div class="head-temp-wrap">
               <button type="button" class="glass keylock-btn" data-action="toggle_key_lock" data-r="keyLockBtn" aria-label="${esc(t('key_lock_title_off'))}" title="${esc(t('key_lock_title_off'))}">
-                <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span>
+                <span class="keylock-ico" data-r="keyLockIco">${ICON.unlock}</span><span class="keylock-lbl">${esc(t('key_lock_lbl'))}</span>
               </button>
               <div class="head-temp-row">
                 <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
@@ -296,33 +296,37 @@ class HaSmartChargerCard extends HTMLElement {
         </header>
 
         <div class="psu-cell psu-cell-large">
-          ${renderPsu3D({})}
+          ${renderPsu3D({ units: { v: t('v'), i: t('a'), p: t('w') } })}
           <button type="button" class="psu-prof-caption" data-action="open-qp-drop" data-r="psuProfCaption" title="${esc(t('qp_label'))}">
             <span class="psu-prof-ico">${ICON.profiles}</span>
             <span class="psu-prof-text" data-r="psuProfText">—</span>
           </button>
-        </div>
-
-        <div class="alert" data-r="alert">
-          <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
-            <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
-            <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
-            <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
+          <div class="alert" data-r="alert">
+            <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
+              <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
+              <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
+              <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
+            </div>
+            <div class="al-more" data-r="alertMore"></div>
           </div>
-          <div class="al-more" data-r="alertMore"></div>
         </div>
 
         <div class="ctl-stack">
           <div class="info-row">
           <div class="glass info-cell vin-cell" data-r="vinCell">
             <span class="info-icon">${ICON.plug}</span>
-            <span class="info-label">${esc(t('lbl_vin'))}</span>
+            <span class="info-label" title="${esc(t('lbl_vin'))}">${esc(t('lbl_vin_s'))}</span>
             <span class="info-main"><span class="info-val" data-r="vinVal">—</span><span class="info-unit">${esc(t('v'))}</span></span>
 
           </div>
+          <div class="glass info-cell ah-cell" data-r="ahCell">
+            <span class="info-icon">${ICON.battery}</span>
+            <span class="info-label" title="${esc(t('lbl_ah_t'))}">${esc(t('lbl_ah'))}</span>
+            <span class="info-main"><span class="info-val" data-r="ahVal">—</span><span class="info-unit">${esc(t('ahs'))}</span></span>
+          </div>
           <div class="glass info-cell ontime-cell" data-r="onTimeCell">
             <span class="info-icon">${ICON.timer}</span>
-            <span class="info-label">${esc(t('lbl_ontime'))}</span>
+            <span class="info-label" title="${esc(t('lbl_ontime'))}">${esc(t('lbl_ontime_c'))}</span>
             <span class="info-main"><span class="info-val" data-r="onTimeVal">—</span></span>
           </div>
         </div>
@@ -349,9 +353,6 @@ class HaSmartChargerCard extends HTMLElement {
           </div>
         </div>
         </div>
-        <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
-          <div class="qprof-wrap"><button type="button" class="c-select-btn qprof-btn" data-action="open-qp-drop" data-r="qProfBtn" aria-label="${esc(t('qp_label'))}"><span class="c-select-val" data-r="qProfVal">${esc(t('qp_choose'))}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></div></div>
-          <div class="qpres">${presetBtns}</div></div>
       </div>
 
       <div class="dash-col dash-col-right">
@@ -372,22 +373,9 @@ class HaSmartChargerCard extends HTMLElement {
         </div>
 
         <div class="dash-sub-row">
-          <div class="dash-stats-col">
-            <div class="glass stat p">
-              <div class="sh">${ICON.bolt}${esc(t('power'))}</div>
-              <div class="sv"><span data-r="pVal">—</span><small data-r="pUnit">${esc(t('w'))}</small></div>
-              <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b78ff" stop-opacity=".55"/><stop offset="1" stop-color="#1b78ff" stop-opacity=".05"/></linearGradient></defs>
-                <path data-r="spArea" fill="url(#sp)" d=""/><path data-r="spLine" fill="none" stroke="#1b78ff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" d=""/>
-              </svg>
-            </div>
-
-            <div class="glass stat e">
-              <div class="sh">${ICON.battery}${esc(t('energy'))}</div>
-              <div class="sv"><span data-r="eVal">—</span><small data-r="eUnit">${esc(t('wh'))}</small><i class="sv-sep" aria-hidden="true"></i><span data-r="ahVal">—</span><small>${esc(t('ahs'))}</small></div>
-              <div class="ebars" data-r="ebars"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:40px"></i></div>
-            </div>
-          </div>
+          <div class="glass quick" data-r="quickPresets"><div class="qhead"><span class="qt">${ICON.bolt}${esc(t('quick'))}</span>
+            <div class="qprof-wrap"><button type="button" class="c-select-btn qprof-btn" data-action="open-qp-drop" data-r="qProfBtn" aria-label="${esc(t('qp_label'))}"><span class="c-select-val" data-r="qProfVal">${esc(t('qp_choose'))}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></div></div>
+            <div class="qpres">${presetBtns}</div></div>
 
           <div class="glass pwr-cell">
             <button class="real-pwr-btn" data-action="toggle-power" data-r="pwrToggleBtn" aria-label="${esc(t('on_btn'))}" title="${esc(t('on_btn'))}">
@@ -680,10 +668,13 @@ class HaSmartChargerCard extends HTMLElement {
       this._update();
     }
   }
+  _moduleLocked() {
+    return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+  }
   _updateKeyLock(s) {
     const btn = this._r.keyLockBtn;
     if (!btn) return;
-    const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    const isModuleLocked = this._moduleLocked();
     btn.classList.toggle('locked', !!isModuleLocked);
     const title = this._t(isModuleLocked ? 'key_lock_title_on' : 'key_lock_title_off');
     btn.title = title;
@@ -910,7 +901,8 @@ class HaSmartChargerCard extends HTMLElement {
       espOnline: s.espOnline,
       mode: !s.on ? '' : /^CC/i.test(String(this._raw('mode') || '')) ? 'cc' : /^CV/i.test(String(this._raw('mode') || '')) ? 'cv' : 'cv',
       on: s.on,
-      profileSlot: profSlot
+      profileSlot: profSlot,
+      keyLocked: this._moduleLocked()
     });
 
     if (r.psuProfText) {
@@ -955,22 +947,9 @@ class HaSmartChargerCard extends HTMLElement {
     r.gvSet?.classList.toggle('reg', mode === 'cv');
     r.gaSet?.classList.toggle('reg', mode === 'cc');
 
-    /* power / energy */
-    if (!s.espOnline) {
-      this._txt(r.pVal, '—'); this._txt(r.pUnit, t('w'));
-      this._txt(r.eVal, '—'); this._txt(r.ahVal, '—');
-    } else {
-      this._txt(r.pVal, this._f(s.p, 2)); this._txt(r.pUnit, t('w'));
-      let wh = this._n('session_wh');
-      if (!Number.isFinite(wh)) {
-        const e = this._n('energy'); const unit = String(this._attr('energy', 'unit_of_measurement') || 'kWh').toLowerCase();
-        wh = Number.isFinite(e) ? (unit === 'wh' ? e : e * 1000) : NaN;
-      }
-      if (Number.isFinite(wh) && wh >= 10000) { this._txt(r.eVal, (wh / 1000).toFixed(3)); this._txt(r.eUnit, t('kwh')); }
-      else { this._txt(r.eVal, this._f(wh, 2)); this._txt(r.eUnit, t('wh')); }
-      const ah = this._n('session_ah');
-      this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(1) : '—');
-    }
+    /* charge counter (Ah) in the info row under the PSU */
+    const ah = s.espOnline ? this._n('session_ah') : NaN;
+    if (r.ahVal) this._txt(r.ahVal, Number.isFinite(ah) ? ah.toFixed(2) : '—');
 
     /* input voltage, output on-time and load */
     if (!s.espOnline) {
@@ -984,10 +963,6 @@ class HaSmartChargerCard extends HTMLElement {
       const onRaw = this._raw('on_time');
       this._txt(r.onTimeVal, onRaw !== null ? onRaw : (s.on ? '—' : t('ontime_off')));
     }
-    const maxP = Number(this._attr('power', 'max')) || maxV * maxI;
-    const lvl = Number.isFinite(s.p) ? Math.ceil(clamp(s.p / (maxP * 0.5), 0, 1) * 4) : 0;
-    r.ebars.querySelectorAll('i').forEach((b, n) => b.classList.toggle('on', n < Math.max(lvl, s.on ? 1 : 0)));
-    this._drawSpark();
 
     /* controls */
     for (const [kind, key, max, step, dec, valEl, sl, m, p, u] of [
@@ -1060,6 +1035,8 @@ class HaSmartChargerCard extends HTMLElement {
     }
     if (!msg && this._alertOpen) this._setAlertOpen(false);
     r.alert.classList.toggle('show', !!msg); r.alert.classList.toggle('warn', warn);
+    /* the status line takes the place of the profile caption under the PSU picture */
+    r.psuProfCaption?.classList.toggle('hidden', !!msg);
     this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); r.alertBtn.style.display = btn ? '' : 'none';
   }
   _setAlertOpen(open) {

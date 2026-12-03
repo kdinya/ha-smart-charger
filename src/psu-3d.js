@@ -12,12 +12,30 @@ function psuFmt(kind, n) {
   return n.toFixed(2);
 }
 
+function psuEsc(x) {
+  return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/* Padlock drawn over the illustration's ON/OFF button while the module keys are locked */
+function psuLockSvg(visible) {
+  const { cx, cy } = PSU_BTN;
+  return `<g id="psu-btn-lock" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
+          <circle cx="${cx}" cy="${cy}" r="${PSU_BTN.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
+          <path d="M ${cx - 16} ${cy - 4} v -12 a 16 16 0 0 1 32 0 v 12" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" filter="url(#psu-glow-p)"/>
+          <rect x="${cx - 26}" y="${cy - 6}" width="52" height="40" rx="7" fill="#f59e0b" filter="url(#psu-glow-p)"/>
+          <circle cx="${cx}" cy="${cy + 10}" r="5" fill="#0b1220"/>
+          <rect x="${cx - 2.5}" y="${cy + 12}" width="5" height="11" rx="2" fill="#0b1220"/>
+        </g>`;
+}
+
 function renderPsu3D(data = {}) {
   const S = PSU_SCREEN;
   const padY = 16;
   const availH = S.h - padY * 2;
   const rowH = availH / 3;
   const isOnline = data.espOnline !== false;
+  /* units on the LCD follow the card language (В / А / Вт in Ukrainian) */
+  const U = Object.assign({ v: 'В', i: 'А', p: 'Вт' }, data.units || {});
 
   const rows = [
     { k: 'v', unit: 'V', mode: 'cv', color: '#60a5fa', glow: '#38bdf8', unitCol: '#38bdf8' },
@@ -52,8 +70,8 @@ function renderPsu3D(data = {}) {
           font-family="'Roboto Mono','DejaVu Sans Mono',ui-monospace,monospace" letter-spacing="-3" style="font-variant-numeric:tabular-nums">${val}</text>
 
         <!-- Unit -->
-        <text x="${S.x + S.w - 92}" y="${textY}" font-size="64" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
-          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${item.unit}</text>
+        <text class="psu-unit" x="${S.x + S.w - 92}" y="${textY}" font-size="${String(U[item.k]).length > 1 ? 52 : 64}" font-weight="800" fill="${item.unitCol}" fill-opacity="0.92"
+          font-family="-apple-system,'Segoe UI',Roboto,sans-serif">${psuEsc(U[item.k])}</text>
       </g>`;
   }).join('');
 
@@ -114,6 +132,7 @@ function renderPsu3D(data = {}) {
         <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
           <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
         </g>
+        ${psuLockSvg(data.keyLocked === true)}
         <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
           <!-- Screen Outer Bezel & Inset Shadow -->
           <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -150,6 +169,11 @@ function updatePsu3D(root, s) {
   if (profBadge) {
     const vis = profSlot ? 'visible' : 'hidden';
     if (profBadge.getAttribute('visibility') !== vis) profBadge.setAttribute('visibility', vis);
+  }
+  const lock = get('psu-btn-lock');
+  if (lock) {
+    const vis = s.keyLocked === true ? 'visible' : 'hidden';
+    if (lock.getAttribute('visibility') !== vis) lock.setAttribute('visibility', vis);
   }
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
   if (btn) btn.style.display = isOnline && s.on ? 'none' : '';

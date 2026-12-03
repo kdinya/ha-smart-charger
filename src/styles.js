@@ -2406,4 +2406,63 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 }
 
 
+
+/* Info row under the PSU: input voltage, charge counter (Ah), on-time */
+.info-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.info-row > .info-cell{flex:1 1 0;min-width:0}
+.ah-cell .info-icon{color:#d97706}
+.info-row > .info-cell{padding:7px 9px;gap:5px}
+.info-row > .info-cell .info-label{font-size:10px;letter-spacing:.02em}
+.info-row > .info-cell .info-val{font-size:13.5px}
+
+/* Profile caption sits between the front feet of the PSU picture
+   (feet centre is ~59% of the image width; the picture is at most 480px wide) */
+.psu-prof-caption{left:calc(50% + min(9%, 43px));max-width:min(48%, 240px)}
+.psu-prof-caption:hover{transform:translateX(-50%) translateY(-1px)}
+.psu-prof-caption.hidden{display:none}
+
+/* Status line (ESP offline, no PSU reply, fault, heat) takes the caption's place;
+   its head stays in that spot and the details open downwards over the blocks below */
+.psu-cell-large > .alert{
+  position:absolute;top:calc(100% - 34px);bottom:auto;left:calc(50% + min(9%, 43px));right:auto;
+  transform:translateX(-50%);width:max-content;max-width:min(92%, 380px);min-width:0;
+  margin:0;z-index:40;order:initial;border-radius:14px;overflow:hidden;
+  background:#ffffff !important;border:1px solid #ef4444;
+  box-shadow:0 10px 25px -3px rgba(0,0,0,.18),0 4px 6px -2px rgba(0,0,0,.08)
+}
+.psu-cell-large > .alert.warn{border-color:#f59e0b}
+.psu-cell-large > .alert .al-head{padding:5px 8px 5px 10px;gap:7px}
+.psu-cell-large > .alert .al-txt{font-size:12px}
+.psu-cell-large > .alert .al-info{width:20px;height:20px}
+.psu-cell-large > .alert .al-info svg{width:13px;height:13px}
+.psu-cell-large > .alert.open{width:min(92%, 380px);max-height:260px;overflow-y:auto}
+.psu-cell-large > .alert .al-more{background:#ffffff;border-top:1px solid #fecaca;padding:8px 12px 10px;font-size:12px;line-height:1.45;color:#475569;white-space:normal}
+.psu-cell-large > .alert.warn .al-more{border-top-color:#fde68a;color:#78350f}
+
+/* Quick settings replace the power/energy tiles and match the ON/OFF block height */
+.dash-sub-row > .quick[data-r="quickPresets"]{
+  height:140px;margin:0;align-self:center;display:flex;flex-direction:column;flex-wrap:nowrap;
+  align-items:stretch;justify-content:space-between;gap:8px;padding:10px 12px;overflow:visible;min-width:0
+}
+.dash-sub-row > .quick[data-r="quickPresets"]{order:0}
+.dash-sub-row > .pwr-cell{order:1}
+.dash-sub-row > .quick[data-r="quickPresets"] .qhead{flex:none;width:100%;justify-content:flex-start}
+.dash-sub-row > .quick[data-r="quickPresets"] .qprof-wrap{flex:1 1 auto}
+.dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{width:100%}
+.dash-sub-row > .quick[data-r="quickPresets"] .qpres{flex:1 1 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;align-content:stretch}
+.dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{height:100%;min-height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* left column ends with the V/A controls, their bottom aligned with the protections panel */
+@media (min-width: 821px){.dash-col-left > .ctl-stack{margin-top:auto}}
+@container (min-width: 761px){.dash-col-left > .ctl-stack{margin-top:auto}}
+@media (max-width: 820px){.dash-sub-row > .quick[data-r="quickPresets"]{height:130px}}
+@container (max-width: 760px){.dash-sub-row > .quick[data-r="quickPresets"]{height:130px}}
+@media (max-width: 600px){.dash-sub-row > .quick[data-r="quickPresets"] .qt{font-size:0;gap:0}.dash-sub-row > .quick[data-r="quickPresets"] .qt svg{width:14px;height:14px}.dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{height:28px;font-size:12px}.dash-sub-row > .quick[data-r="quickPresets"]{height:116px;padding:7px 8px;gap:5px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{min-height:0;font-size:10.5px;padding:2px}}
+@container (max-width: 560px){.dash-sub-row > .quick[data-r="quickPresets"] .qt{font-size:0;gap:0}.dash-sub-row > .quick[data-r="quickPresets"] .qt svg{width:14px;height:14px}.dash-sub-row > .quick[data-r="quickPresets"] .qprof-btn{height:28px;font-size:12px}.dash-sub-row > .quick[data-r="quickPresets"]{height:116px;padding:7px 8px;gap:5px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.dash-sub-row > .quick[data-r="quickPresets"] .qpres .pre{min-height:0;font-size:10.5px;padding:2px}}
+
+/* Module key lock: icon plus a "Keys" label so it is clear what is locked */
+.keylock-btn{width:auto;padding:0 10px;gap:5px}
+.keylock-btn .keylock-ico{display:inline-flex}
+.keylock-lbl{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+@media (max-width: 600px){.keylock-btn{width:auto;padding:0 7px;gap:3px}.keylock-lbl{font-size:10px}}
+
 `;

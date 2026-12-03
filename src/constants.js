@@ -110,6 +110,7 @@ const I18N = {
     p_ohp_h: 'OHP, години', p_ohp_m: 'OHP, хвилини', p_cut_i: 'Відсічка, струм', p_cut_s: 'Відсічка, затримка', deg: '°C', sec: 'с',
     ah_unit: 'Ач',
     ahs: 'А·г', lbl_vin: 'Вхідна напруга', lbl_vin_s: 'Вхід', vin_head: 'запас', vin_head_t: 'Запас вхідної напруги над вихідною. XY6020L потрібно щонайменше ~1–2 В запасу, інакше вихід не зможе тримати уставку.',
+    lbl_ah: 'Ємність', lbl_ah_t: 'Заряд, переданий за сесію (ампер-години)', lbl_ontime_c: 'Час', key_lock_lbl: 'Кнопки',
     lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
     set_minus: 'Зменшити', set_plus: 'Збільшити',
     pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
@@ -219,6 +220,7 @@ const I18N = {
     p_ohp_h: 'OHP, hours', p_ohp_m: 'OHP, minutes', p_cut_i: 'Cut-off current', p_cut_s: 'Cut-off delay', deg: '°C', sec: 's',
     ah_unit: 'Ah',
     ahs: 'Ah', lbl_vin: 'Input voltage', lbl_vin_s: 'Input', vin_head: 'headroom', vin_head_t: 'Input voltage headroom above the output. The XY6020L needs at least ~1–2 V of headroom, otherwise the output cannot hold the setpoint.',
+    lbl_ah: 'Capacity', lbl_ah_t: 'Charge delivered this session (amp-hours)', lbl_ontime_c: 'Time', key_lock_lbl: 'Keys',
     lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
     set_minus: 'Decrease', set_plus: 'Increase',
     pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
