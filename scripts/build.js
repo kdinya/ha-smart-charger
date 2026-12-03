@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -16,7 +17,7 @@ const modules = [
 
 console.log('Building ha-smart-charger.js from src/ modules...');
 
-let bundle = '/**\n * XY6020L Smart Charger Card\n * HACS Custom Card for Home Assistant\n */\n(function() {\n  "use strict";\n\n';
+let bundle = '/**\n * AI NOTICE: Read AGENTS.md before making any changes.\n *\n * XY6020L Smart Charger Card\n * HACS Custom Card for Home Assistant\n */\n(function() {\n  "use strict";\n\n';
 
 for (const mod of modules) {
   const filePath = path.join(srcDir, mod);

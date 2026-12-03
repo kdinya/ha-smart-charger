@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/card.js ===
 /* ------------------------------------------------------------------ */
 /*  Card                                                               */

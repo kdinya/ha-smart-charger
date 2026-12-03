@@ -1,3 +1,4 @@
+# AI NOTICE: Read AGENTS.md before making any changes.
 # =====================================================================
 #  XY6020L  <->  ESP32-C3  <->  Home Assistant  (ESPHome)
 #  Modbus-RTU по TTL UART, 115200 8N1, адреса 1

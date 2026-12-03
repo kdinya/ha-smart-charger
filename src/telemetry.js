@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/telemetry.js ===
 function gaugeSvg(id, c1, c2) {
   /* 220° arc, open at the bottom; dash length is a fraction of ARC_LEN */

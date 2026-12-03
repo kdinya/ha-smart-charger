@@ -1,3 +1,4 @@
+# AI NOTICE: Read AGENTS.md before making any changes.
 # Add this file under your Home Assistant `script:` configuration,
 # or copy these entries into scripts.yaml.
 # The card calls these scripts from its quick preset buttons.

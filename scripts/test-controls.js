@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');

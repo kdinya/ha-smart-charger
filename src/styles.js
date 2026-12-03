@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/styles.js ===
 const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;container-type:inline-size;
   background:#d4e0f0;

@@ -1,3 +1,4 @@
+// AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/constants.js ===
 const CARD_VERSION = '2026.12.1-beta';
 

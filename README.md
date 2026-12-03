@@ -1,3 +1,4 @@
+<!-- AI NOTICE: Read AGENTS.md before making any changes. -->
 # XY6020L Smart Charger Card
 
 Standalone Lovelace-картка для XY6020L + ESP32-C3 + Home Assistant (ESPHome).
