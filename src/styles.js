@@ -2473,4 +2473,30 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 
 /* Narrow layouts: PSU picture and everything under it sit closer to the header */
 @container (max-width: 760px){.dash-col-left > .psu-cell-large{margin-top:-14px}}
+
+/* "Auto" cell under the temperatures: same size as a temperature cell, switch-like state */
+.head-temp-row .auto-cell{cursor:pointer;font:inherit;text-align:left;color:#334155;transition:background .2s,border-color .2s}
+.head-temp-row .auto-cell .temp-icon{color:#64748b}
+.auto-cell .auto-sw{margin-left:auto;position:relative;flex:none;width:22px;height:12px;border-radius:7px;background:rgba(100,116,139,.35);transition:background .2s}
+.auto-cell .auto-knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .2s}
+.head-temp-row .auto-cell.on{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45)}
+.head-temp-row .auto-cell.on .temp-icon,.head-temp-row .auto-cell.on .temp-label{color:#15803d}
+.auto-cell.on .auto-sw{background:#22c55e}
+.auto-cell.on .auto-knob{transform:translateX(10px)}
+.head-temp-row .auto-cell.na{opacity:.55}
+.shell.ro .auto-cell{pointer-events:none}
+
+/* Narrow layouts: values in the cells under the PSU picture are centred and stay inside the cell */
+@media (max-width: 600px){
+  .info-row > .info-cell{justify-content:center;padding:6px 6px}
+  .info-row > .info-cell .info-label{flex:0 1 auto}
+  .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
+  .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@container (max-width: 560px){
+  .info-row > .info-cell{flex-wrap:wrap;row-gap:2px;justify-content:center;padding:6px 6px}
+  .info-row > .info-cell .info-label{flex:0 1 auto}
+  .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
+  .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 `;

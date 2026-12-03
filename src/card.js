@@ -291,6 +291,7 @@ class HaSmartChargerCard extends HTMLElement {
               <div class="head-temp-row">
                 <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
                 <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+                <button type="button" class="glass temp-mini-cell auto-cell" data-action="toggle_auto_on" data-r="autoCell" aria-pressed="false" title="${esc(t('auto_title_off'))}"><span class="temp-icon">${ICON.autoOn}</span><span class="temp-label">${esc(t('auto_lbl'))}</span><span class="auto-sw" aria-hidden="true"><span class="auto-knob"></span></span></button>
               </div>
             </div>
           </div>
@@ -540,6 +541,7 @@ class HaSmartChargerCard extends HTMLElement {
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
       case 'toggle_key_lock': return this._toggleKeyLock();
+      case 'toggle_auto_on': return this._toggleAutoOn();
       case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
       case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
       case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -668,6 +670,31 @@ class HaSmartChargerCard extends HTMLElement {
       this._toast(this._t('toast_module_locked'));
       this._update();
     }
+  }
+  /* "Auto": the PSU's own Power-on output setting. When on, the output starts with the stored
+     setpoints as soon as the PSU gets input power. Turning it on asks for confirmation. */
+  _autoOn() { return this._raw('power_on_output') === 'on'; }
+  _toggleAutoOn() {
+    const id = this._ent('power_on_output');
+    if (!id || !this._ok('power_on_output')) return this._toast(this._t('auto_na'));
+    if (this._autoOn()) {
+      this._call('switch', 'turn_off', { entity_id: id }).then(() => this._toast(this._t('toast_auto_off'))).catch(() => this._toast(this._t('toast_err')));
+      return undefined;
+    }
+    return this._confirmAsk(this._t('confirm_auto_msg'), this._t('confirm_auto_btn'), () => {
+      this._call('switch', 'turn_on', { entity_id: id }).then(() => this._toast(this._t('toast_auto_on'))).catch(() => this._toast(this._t('toast_err')));
+    }, false);
+  }
+  _updateAutoOn() {
+    const el = this._r.autoCell;
+    if (!el) return;
+    const ok = this._ok('power_on_output');
+    const on = ok && this._autoOn();
+    el.classList.toggle('on', on);
+    el.classList.toggle('na', !ok);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const title = this._t(!ok ? 'auto_na' : on ? 'auto_title_on' : 'auto_title_off');
+    if (el.title !== title) el.title = title;
   }
   _moduleLocked() {
     return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
@@ -912,6 +939,7 @@ class HaSmartChargerCard extends HTMLElement {
       this._txt(r.psuProfText, txt);
     }
     this._updateKeyLock(s);
+    this._updateAutoOn();
 
     /* Live temperatures under PSU */
     const tempPsu = this._n('temperature');

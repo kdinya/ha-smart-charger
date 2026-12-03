@@ -122,6 +122,11 @@
       ah_unit: 'Ач',
       ahs: 'А·г', lbl_vin: 'Вхідна напруга', lbl_vin_s: 'Вхід', vin_head: 'запас', vin_head_t: 'Запас вхідної напруги над вихідною. XY6020L потрібно щонайменше ~1–2 В запасу, інакше вихід не зможе тримати уставку.',
       lbl_ah: 'Ємність', lbl_ah_t: 'Заряд, переданий за сесію (ампер-години)', lbl_ontime_c: 'Час', key_lock_lbl: 'Кнопки',
+      auto_lbl: 'Авто', auto_title_on: 'Авто увімкнено: щойно на БЖ подадуть живлення, вихід увімкнеться з поточними уставками напруги та струму. Натисни, щоб вимкнути.',
+      auto_title_off: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
+      auto_na: 'Перемикач «Power-on output» недоступний',
+      confirm_auto_msg: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідну напругу, вихід увімкнеться з поточними уставками напруги та струму, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
+      confirm_auto_btn: 'Увімкнути', toast_auto_on: 'Авто увімкнено', toast_auto_off: 'Авто вимкнено',
       lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
       set_minus: 'Зменшити', set_plus: 'Збільшити',
       pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
@@ -232,6 +237,11 @@
       ah_unit: 'Ah',
       ahs: 'Ah', lbl_vin: 'Input voltage', lbl_vin_s: 'Input', vin_head: 'headroom', vin_head_t: 'Input voltage headroom above the output. The XY6020L needs at least ~1–2 V of headroom, otherwise the output cannot hold the setpoint.',
       lbl_ah: 'Capacity', lbl_ah_t: 'Charge delivered this session (amp-hours)', lbl_ontime_c: 'Time', key_lock_lbl: 'Keys',
+      auto_lbl: 'Auto', auto_title_on: 'Auto is on: as soon as the PSU gets input power, the output turns on with the current voltage and current setpoints. Tap to turn off.',
+      auto_title_off: 'Auto is off: the output stays off when the PSU gets input power. Tap to turn on.',
+      auto_na: 'The "Power-on output" switch is unavailable',
+      confirm_auto_msg: 'Turn on "Auto"? As soon as the PSU gets input voltage, the output turns on with the current voltage and current setpoints and the battery starts charging, even if the output is off now.',
+      confirm_auto_btn: 'Turn on', toast_auto_on: 'Auto turned on', toast_auto_off: 'Auto turned off',
       lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
       set_minus: 'Decrease', set_plus: 'Increase',
       pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
@@ -355,7 +365,7 @@
     output: 'switch.xy6020l_output', protection: 'sensor.xy6020l_protection', mode: 'sensor.xy6020l_mode',
     temperature: 'sensor.xy6020l_t_in', temp_esp: 'sensor.xy6020l_esp_temperature', link: 'binary_sensor.xy6020l_xy6020l_link',
     soft_start: 'button.xy6020l_soft_start', clear_protection: 'button.xy6020l_clear_protection',
-    wifi: 'sensor.xy6020l_wifi_signal', fan: null, key_lock: 'switch.xy6020l_key_lock',
+    wifi: 'sensor.xy6020l_wifi_signal', fan: null, key_lock: 'switch.xy6020l_key_lock', power_on_output: 'switch.xy6020l_power_on_output',
     lvp: 'number.xy6020l_lvp', ovp: 'number.xy6020l_ovp', ocp: 'number.xy6020l_ocp', otp: 'number.xy6020l_otp', opp: 'number.xy6020l_opp',
     oah: 'number.xy6020l_oah', ohp_h: 'number.xy6020l_ohp_h', ohp_m: 'number.xy6020l_ohp_m',
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
@@ -375,6 +385,7 @@
     wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
     output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
+    power_on_output: ['switch', ['power-on output'], ['power_on_output']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
     oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
@@ -441,6 +452,7 @@
     power: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2v10M18.36 5.64A9 9 0 1 1 5.64 5.64"/></svg>',
     stop: '<svg viewBox="0 0 24 24" class="ic"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>',
     lock: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"/></svg>',
+    autoOn: '<svg viewBox="0 0 24 24" class="ic"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/><path fill="currentColor" d="M12.6 7 9 13h2.6l-.9 4 3.9-6.2H12l.6-3.8z"/></svg>',
     unlock: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>',
     home: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
     chart: '<svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>',
@@ -2950,6 +2962,32 @@
 
   /* Narrow layouts: PSU picture and everything under it sit closer to the header */
   @container (max-width: 760px){.dash-col-left > .psu-cell-large{margin-top:-14px}}
+
+  /* "Auto" cell under the temperatures: same size as a temperature cell, switch-like state */
+  .head-temp-row .auto-cell{cursor:pointer;font:inherit;text-align:left;color:#334155;transition:background .2s,border-color .2s}
+  .head-temp-row .auto-cell .temp-icon{color:#64748b}
+  .auto-cell .auto-sw{margin-left:auto;position:relative;flex:none;width:22px;height:12px;border-radius:7px;background:rgba(100,116,139,.35);transition:background .2s}
+  .auto-cell .auto-knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .2s}
+  .head-temp-row .auto-cell.on{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45)}
+  .head-temp-row .auto-cell.on .temp-icon,.head-temp-row .auto-cell.on .temp-label{color:#15803d}
+  .auto-cell.on .auto-sw{background:#22c55e}
+  .auto-cell.on .auto-knob{transform:translateX(10px)}
+  .head-temp-row .auto-cell.na{opacity:.55}
+  .shell.ro .auto-cell{pointer-events:none}
+
+  /* Narrow layouts: values in the cells under the PSU picture are centred and stay inside the cell */
+  @media (max-width: 600px){
+    .info-row > .info-cell{justify-content:center;padding:6px 6px}
+    .info-row > .info-cell .info-label{flex:0 1 auto}
+    .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
+    .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+  @container (max-width: 560px){
+    .info-row > .info-cell{flex-wrap:wrap;row-gap:2px;justify-content:center;padding:6px 6px}
+    .info-row > .info-cell .info-label{flex:0 1 auto}
+    .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
+    .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
   `;
 
 
@@ -2975,13 +3013,14 @@
 
   /* V/I knob of the illustration: centre and radius of the knob face */
   const PSU_KNOB = { cx: 1170, cy: 214, r: 92 };
+  /* The knob face is drawn in perspective: its centre sits right of the hit-area centre */
+  const PSU_KNOB_LOCK_DX = 26;
 
   /* Padlock drawn over a control of the illustration while the module keys are locked */
-  function psuLockSvg(visible, id = 'psu-btn-lock', c = PSU_BTN, k = 1) {
-    const { cx, cy } = c;
+  function psuLockSvg(visible, id = 'psu-btn-lock', c = PSU_BTN, k = 1, dx = 0) {
+    const cx = c.cx + dx, cy = c.cy;
     const v = n => +(n * k).toFixed(1);
     return `<g id="${id}" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
-            <circle cx="${cx}" cy="${cy}" r="${c.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
             <path d="M ${cx - v(16)} ${cy - v(4)} v -${v(12)} a ${v(16)} ${v(16)} 0 0 1 ${v(32)} 0 v ${v(12)}" fill="none" stroke="#f59e0b" stroke-width="${v(8)}" stroke-linecap="round" filter="url(#psu-glow-p)"/>
             <rect x="${cx - v(26)}" y="${cy - v(6)}" width="${v(52)}" height="${v(40)}" rx="${v(7)}" fill="#f59e0b" filter="url(#psu-glow-p)"/>
             <circle cx="${cx}" cy="${cy + v(10)}" r="${v(5)}" fill="#0b1220"/>
@@ -3102,7 +3141,7 @@
             <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
           </g>
           ${psuLockSvg(data.keyLocked === true)}
-          ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5)}
+          ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5, PSU_KNOB_LOCK_DX)}
           <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
             <!-- Screen Outer Bezel & Inset Shadow -->
             <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>
@@ -3508,6 +3547,7 @@
                 <div class="head-temp-row">
                   <span class="glass temp-mini-cell" title="${esc(t('s_tesp'))}"><span class="temp-icon">${ICON.chip}</span><span class="temp-label">${esc(t('lbl_temp_esp'))}</span><span class="temp-val" data-r="espTempVal">—</span><span class="temp-unit">°C</span></span>
                   <span class="glass temp-mini-cell" title="${esc(t('s_tin'))}"><span class="temp-icon">${ICON.thermo}</span><span class="temp-label">${esc(t('lbl_temp_psu'))}</span><span class="temp-val" data-r="psuTempVal">—</span><span class="temp-unit">°C</span></span>
+                  <button type="button" class="glass temp-mini-cell auto-cell" data-action="toggle_auto_on" data-r="autoCell" aria-pressed="false" title="${esc(t('auto_title_off'))}"><span class="temp-icon">${ICON.autoOn}</span><span class="temp-label">${esc(t('auto_lbl'))}</span><span class="auto-sw" aria-hidden="true"><span class="auto-knob"></span></span></button>
                 </div>
               </div>
             </div>
@@ -3757,6 +3797,7 @@
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
         case 'toggle_key_lock': return this._toggleKeyLock();
+        case 'toggle_auto_on': return this._toggleAutoOn();
         case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
         case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
         case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -3885,6 +3926,31 @@
         this._toast(this._t('toast_module_locked'));
         this._update();
       }
+    }
+    /* "Auto": the PSU's own Power-on output setting. When on, the output starts with the stored
+       setpoints as soon as the PSU gets input power. Turning it on asks for confirmation. */
+    _autoOn() { return this._raw('power_on_output') === 'on'; }
+    _toggleAutoOn() {
+      const id = this._ent('power_on_output');
+      if (!id || !this._ok('power_on_output')) return this._toast(this._t('auto_na'));
+      if (this._autoOn()) {
+        this._call('switch', 'turn_off', { entity_id: id }).then(() => this._toast(this._t('toast_auto_off'))).catch(() => this._toast(this._t('toast_err')));
+        return undefined;
+      }
+      return this._confirmAsk(this._t('confirm_auto_msg'), this._t('confirm_auto_btn'), () => {
+        this._call('switch', 'turn_on', { entity_id: id }).then(() => this._toast(this._t('toast_auto_on'))).catch(() => this._toast(this._t('toast_err')));
+      }, false);
+    }
+    _updateAutoOn() {
+      const el = this._r.autoCell;
+      if (!el) return;
+      const ok = this._ok('power_on_output');
+      const on = ok && this._autoOn();
+      el.classList.toggle('on', on);
+      el.classList.toggle('na', !ok);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const title = this._t(!ok ? 'auto_na' : on ? 'auto_title_on' : 'auto_title_off');
+      if (el.title !== title) el.title = title;
     }
     _moduleLocked() {
       return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
@@ -4129,6 +4195,7 @@
         this._txt(r.psuProfText, txt);
       }
       this._updateKeyLock(s);
+      this._updateAutoOn();
 
       /* Live temperatures under PSU */
       const tempPsu = this._n('temperature');

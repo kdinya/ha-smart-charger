@@ -19,13 +19,14 @@ function psuEsc(x) {
 
 /* V/I knob of the illustration: centre and radius of the knob face */
 const PSU_KNOB = { cx: 1170, cy: 214, r: 92 };
+/* The knob face is drawn in perspective: its centre sits right of the hit-area centre */
+const PSU_KNOB_LOCK_DX = 26;
 
 /* Padlock drawn over a control of the illustration while the module keys are locked */
-function psuLockSvg(visible, id = 'psu-btn-lock', c = PSU_BTN, k = 1) {
-  const { cx, cy } = c;
+function psuLockSvg(visible, id = 'psu-btn-lock', c = PSU_BTN, k = 1, dx = 0) {
+  const cx = c.cx + dx, cy = c.cy;
   const v = n => +(n * k).toFixed(1);
   return `<g id="${id}" class="psu-btn-lock" visibility="${visible ? 'visible' : 'hidden'}" pointer-events="none">
-          <circle cx="${cx}" cy="${cy}" r="${c.r - 6}" fill="#0b1220" fill-opacity="0.72"/>
           <path d="M ${cx - v(16)} ${cy - v(4)} v -${v(12)} a ${v(16)} ${v(16)} 0 0 1 ${v(32)} 0 v ${v(12)}" fill="none" stroke="#f59e0b" stroke-width="${v(8)}" stroke-linecap="round" filter="url(#psu-glow-p)"/>
           <rect x="${cx - v(26)}" y="${cy - v(6)}" width="${v(52)}" height="${v(40)}" rx="${v(7)}" fill="#f59e0b" filter="url(#psu-glow-p)"/>
           <circle cx="${cx}" cy="${cy + v(10)}" r="${v(5)}" fill="#0b1220"/>
@@ -146,7 +147,7 @@ function renderPsu3D(data = {}) {
           <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
         </g>
         ${psuLockSvg(data.keyLocked === true)}
-        ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5)}
+        ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5, PSU_KNOB_LOCK_DX)}
         <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
           <!-- Screen Outer Bezel & Inset Shadow -->
           <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="12" fill="#020610" stroke="#172b48" stroke-width="2.5"/>

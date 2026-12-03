@@ -532,4 +532,46 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.ok(calls.some(x => x.domain === 'switch' && x.service === 'turn_off' && x.data.entity_id === 'switch.xy6020l_key_lock'), 'Confirmed click unlocks the module keys');
 }
 
+// 22. Padlocks without darkening, knob padlock on the knob face; "Auto" cell drives the Power-on output switch
+{
+  const renderPsu3D = ctx.window.renderPsu3D;
+  const html = renderPsu3D({ espOnline: true, keyLocked: true, lockTitle: 'Lock keys' });
+  for (const id of ['psu-btn-lock', 'psu-knob-lock']) {
+    const g = html.slice(html.indexOf(`id="${id}"`), html.indexOf('</g>', html.indexOf(`id="${id}"`)));
+    assert.ok(!g.includes('fill-opacity'), `${id} must not darken the control`);
+  }
+  assert.ok(src.includes('data-action="toggle_auto_on"') && src.includes('data-r="autoCell"'), 'Auto cell must be rendered with a stable action');
+
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._ro = false;
+  const toasts = []; c._toast = m => toasts.push(m);
+  const calls = [];
+  c._call = (domain, service, data) => { calls.push({ domain, service, data }); return Promise.resolve(); };
+  let st = 'off';
+  c._ent = k => (k === 'power_on_output' ? 'switch.xy6020l_power_on_output' : null);
+  c._ok = k => k === 'power_on_output' && st !== 'unavailable';
+  c._raw = k => (c._ok(k) ? st : null);
+  let confirmed = null;
+  c._confirmAsk = (msg, btn, onOk) => { confirmed = onOk; };
+  c._action('toggle_auto_on', { dataset: { action: 'toggle_auto_on' } });
+  assert.equal(calls.length, 0, 'Turning Auto on waits for confirmation');
+  assert.equal(typeof confirmed, 'function', 'Turning Auto on asks for confirmation');
+  confirmed();
+  assert.ok(calls.some(x => x.service === 'turn_on' && x.data.entity_id === 'switch.xy6020l_power_on_output'), 'Confirmed Auto turns the Power-on output on');
+  st = 'on'; calls.length = 0;
+  c._action('toggle_auto_on', { dataset: { action: 'toggle_auto_on' } });
+  assert.ok(calls.some(x => x.service === 'turn_off' && x.data.entity_id === 'switch.xy6020l_power_on_output'), 'Auto turns off without confirmation');
+
+  const cell = new MockElement('button');
+  c._r = { autoCell: cell };
+  c._updateAutoOn();
+  assert.ok(cell.classList.contains('on') && cell.getAttribute('aria-pressed') === 'true', 'Auto cell shows the on state');
+  st = 'off'; c._updateAutoOn();
+  assert.ok(!cell.classList.contains('on') && cell.getAttribute('aria-pressed') === 'false', 'Auto cell shows the off state');
+  st = 'unavailable'; c._updateAutoOn();
+  assert.ok(cell.classList.contains('na') && !cell.classList.contains('on'), 'Unavailable switch renders as inactive');
+  calls.length = 0; c._action('toggle_auto_on', { dataset: { action: 'toggle_auto_on' } });
+  assert.equal(calls.length, 0, 'No service call while the switch is unavailable');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
