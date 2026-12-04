@@ -34,7 +34,7 @@ svg{display:inline-block;vertical-align:middle}
   background:radial-gradient(circle at 50% 10%,rgba(255,255,255,.35) 0%,transparent 70%)}
 
 /* ---- Glassmorphism card base ---- */
-.glass{background:rgba(255,255,255,.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+.glass{background:rgba(255,255,255,.52);
   border:1px solid rgba(255,255,255,.85);border-radius:24px;
   box-shadow:0 6px 20px rgba(50,70,110,.08),inset 0 1px 1px rgba(255,255,255,.95)}
 
@@ -44,7 +44,7 @@ svg{display:inline-block;vertical-align:middle}
 .head .title p{font-size:13px;font-weight:500;color:#64748b;margin:1px 0 0}
 .chips{display:flex;align-items:center;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;
-  background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);
   box-shadow:0 2px 8px rgba(50,70,110,.06);font-size:12.5px;font-weight:600;color:#334155}
 .chip svg{width:16px;height:16px;color:#64748b}
 .chip.online .dot{width:8px;height:8px;border-radius:50%;background:#00c853;box-shadow:0 0 8px #00c853}
@@ -235,8 +235,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   font-weight: 700;
   color: #475569;
   background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   padding: 2px 10px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.85);
@@ -532,15 +530,10 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .real-pwr-btn.is-on .btn-icon {
   color: #ffffff;
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px #38bdf8);
-  animation: pwrIconPulse 2s infinite ease-in-out;
 }
 .real-pwr-btn:active .btn-face {
   transform: scale(0.93);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
-}
-@keyframes pwrIconPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.08); opacity: 0.92; }
 }
 
 /* Modal Styling - Centered in viewport screen, never overflow outside */
@@ -551,9 +544,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(15, 23, 42, 0.72);
   display: none;
   align-items: center;
   justify-content: center;
@@ -635,8 +626,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   z-index: 10001;
   max-width: calc(100vw - 32px);
   text-align: center;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 .toast.show {
   opacity: 1;
@@ -935,8 +924,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
     font-size: 11px;
     gap: 4px;
     background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
   }
   .temp-mini-cell .temp-icon svg {
@@ -1133,8 +1120,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
     font-size: 11px;
     gap: 4px;
     background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
   }
   .temp-mini-cell .temp-icon svg {
@@ -1955,33 +1940,9 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   border-color: rgba(245, 158, 11, 0.55);
   color: #d97706;
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 3px 8px rgba(245, 158, 11, 0.25);
-  animation: keylock-glow 3s infinite ease-in-out;
 }
 .keylock-btn.locked svg {
   color: #d97706;
-  animation: keylock-wiggle 4s infinite ease-in-out;
-}
-@keyframes keylock-glow {
-  0%, 100% {
-    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 2px 6px rgba(245, 158, 11, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(245, 158, 11, 0.4);
-  }
-}
-@keyframes keylock-wiggle {
-  0%, 90%, 100% {
-    transform: rotate(0deg) scale(1);
-  }
-  92% {
-    transform: rotate(-8deg) scale(1.08);
-  }
-  95% {
-    transform: rotate(8deg) scale(1.08);
-  }
-  98% {
-    transform: rotate(-4deg) scale(1.05);
-  }
 }
 .head-temp-row {
   display: flex;
@@ -2245,16 +2206,12 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .c-popover-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.35);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.45);
 }
 .c-popover-menu {
   position: fixed;
   z-index: 100006;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 248, 254, 0.98) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 16px 36px rgba(15, 30, 60, 0.22), 0 0 0 1px rgba(200, 220, 245, 0.6);
   border-radius: 18px;
@@ -2692,4 +2649,7 @@ ${(() => { let k = ''; for (let m = 1; m <= 10; m++) for (let i = 0; i < m; i++)
 /* Card content keeps its own stacking order, so nothing on the dashboard scrolls over the
    Home Assistant top bar; dialogs, menus and toasts live outside .wrap and stay on top */
 .wrap{isolation:isolate}
+
+/* the card is hidden (background tab, scrolled away): every animation stops */
+ha-card.anim-paused *,ha-card.anim-paused *::before,ha-card.anim-paused *::after{animation-play-state:paused!important}
 `;

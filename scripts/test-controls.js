@@ -724,4 +724,53 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.ok(src.includes('data-action="prot-reset"') && src.includes('data-r="protResetBtn"'), 'Protections card has the reset button');
 }
 
+// Performance: no infinite pulses on the key-lock and ON/OFF buttons, no glass blur, and a hidden card stays idle
+{
+  assert.ok(!/backdrop-filter/.test(src), 'No backdrop-filter blur anywhere in the card');
+  const block = sel => { const i = src.indexOf(sel + ' {'); assert.ok(i >= 0, `${sel} exists`); return src.slice(i, src.indexOf('}', i)); };
+  assert.ok(!/animation/.test(block('.keylock-btn.locked')), 'Key-lock button has no animation');
+  assert.ok(!/animation/.test(block('.keylock-btn.locked svg')), 'Key-lock icon has no animation');
+  assert.ok(!/animation/.test(block('.real-pwr-btn.is-on .btn-icon')), 'ON/OFF icon has no animation');
+  assert.ok(!/pwrIconPulse|keylock-glow|keylock-wiggle/.test(src), 'Removed keyframes are gone');
+  assert.ok(src.includes('ha-card.anim-paused *') && src.includes('animation-play-state:paused!important'), 'Paused state stops all animations');
+
+  /* write-only-if-changed helpers */
+  const c = Object.create(Card.prototype);
+  let htmlWrites = 0, clsWrites = 0, cssWrites = 0, attrWrites = 0;
+  const el = new MockElement('div');
+  let html = '', cls = '';
+  Object.defineProperty(el, 'innerHTML', { get: () => html, set: v => { htmlWrites++; html = v; } });
+  Object.defineProperty(el, 'className', { get: () => cls, set: v => { clsWrites++; cls = v; } });
+  el.style.setProperty = () => { cssWrites++; };
+  const setAttr = el.setAttribute.bind(el); el.setAttribute = (k, v) => { attrWrites++; setAttr(k, v); };
+  for (let n = 0; n < 3; n++) { c._html(el, '<b>1</b>'); c._cls(el, 'a b'); c._css(el, '--p', '10%'); c._setAttr(el, 'd', 'M0 0'); }
+  assert.deepEqual([htmlWrites, clsWrites, cssWrites, attrWrites], [1, 1, 1, 1], 'Unchanged values are not written again');
+  c._html(el, '<b>2</b>'); c._css(el, '--p', '20%');
+  assert.deepEqual([htmlWrites, cssWrites], [2, 2], 'Changed values are written');
+
+  /* hidden tab: hass updates are deferred, animations paused, applied once visible */
+  const h = Object.create(Card.prototype);
+  let updates = 0; const haCard = new MockElement('ha-card');
+  Object.assign(h, { _built: true, _r: { haCard }, _page: 'charts', _ensureBatUser() {}, _changed: () => true, _update() { updates++; }, _loadHistory() {} });
+  h._hass = { states: {} };
+  ctx.document.hidden = true;
+  h.hass = { states: { x: 1 } };
+  assert.equal(updates, 0, 'No redraw while the tab is hidden');
+  h._applyActive();
+  assert.ok(haCard.classList.contains('anim-paused'), 'Animations paused while hidden');
+  ctx.document.hidden = false;
+  h._applyActive();
+  assert.equal(updates, 1, 'Deferred state applied once the tab is visible');
+  assert.ok(!haCard.classList.contains('anim-paused'), 'Animations resume when visible');
+  h._applyActive();
+  assert.equal(updates, 1, 'No extra redraw without new state');
+  h._inView = false; h.hass = { states: { x: 2 } };
+  assert.equal(updates, 1, 'No redraw while the card is scrolled out of view');
+  h._inView = true; h._applyActive();
+  assert.equal(updates, 2, 'Applied when the card is back in view');
+  h.hass = { states: { x: 3 } };
+  assert.equal(updates, 3, 'Visible card updates immediately');
+  delete ctx.document.hidden;
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

@@ -360,7 +360,8 @@ function updatePsu3D(root, s) {
   }
   updatePsuBattery(get, s.battery);
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
-  if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
+  const disp = isOnline && s.on ? 'none' : '';
+  if (btn && btn.__disp !== disp) { btn.__disp = disp; btn.style.display = disp; }
   const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
   if (layer) {
     layer.classList.toggle('offline', !isOnline);

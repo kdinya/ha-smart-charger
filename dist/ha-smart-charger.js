@@ -615,7 +615,7 @@
     background:radial-gradient(circle at 50% 10%,rgba(255,255,255,.35) 0%,transparent 70%)}
 
   /* ---- Glassmorphism card base ---- */
-  .glass{background:rgba(255,255,255,.52);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  .glass{background:rgba(255,255,255,.52);
     border:1px solid rgba(255,255,255,.85);border-radius:24px;
     box-shadow:0 6px 20px rgba(50,70,110,.08),inset 0 1px 1px rgba(255,255,255,.95)}
 
@@ -625,7 +625,7 @@
   .head .title p{font-size:13px;font-weight:500;color:#64748b;margin:1px 0 0}
   .chips{display:flex;align-items:center;gap:8px}
   .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;
-    background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);
+    background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);
     box-shadow:0 2px 8px rgba(50,70,110,.06);font-size:12.5px;font-weight:600;color:#334155}
   .chip svg{width:16px;height:16px;color:#64748b}
   .chip.online .dot{width:8px;height:8px;border-radius:50%;background:#00c853;box-shadow:0 0 8px #00c853}
@@ -816,8 +816,6 @@
     font-weight: 700;
     color: #475569;
     background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     padding: 2px 10px;
     border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.85);
@@ -1113,15 +1111,10 @@
   .real-pwr-btn.is-on .btn-icon {
     color: #ffffff;
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px #38bdf8);
-    animation: pwrIconPulse 2s infinite ease-in-out;
   }
   .real-pwr-btn:active .btn-face {
     transform: scale(0.93);
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
-  }
-  @keyframes pwrIconPulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.08); opacity: 0.92; }
   }
 
   /* Modal Styling - Centered in viewport screen, never overflow outside */
@@ -1132,9 +1125,7 @@
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(15, 23, 42, 0.72);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1216,8 +1207,6 @@
     z-index: 10001;
     max-width: calc(100vw - 32px);
     text-align: center;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
   .toast.show {
     opacity: 1;
@@ -1516,8 +1505,6 @@
       font-size: 11px;
       gap: 4px;
       background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
     }
     .temp-mini-cell .temp-icon svg {
@@ -1714,8 +1701,6 @@
       font-size: 11px;
       gap: 4px;
       background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 1px 4px rgba(30, 50, 90, 0.08);
     }
     .temp-mini-cell .temp-icon svg {
@@ -2536,33 +2521,9 @@
     border-color: rgba(245, 158, 11, 0.55);
     color: #d97706;
     box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 3px 8px rgba(245, 158, 11, 0.25);
-    animation: keylock-glow 3s infinite ease-in-out;
   }
   .keylock-btn.locked svg {
     color: #d97706;
-    animation: keylock-wiggle 4s infinite ease-in-out;
-  }
-  @keyframes keylock-glow {
-    0%, 100% {
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 2px 6px rgba(245, 158, 11, 0.2);
-    }
-    50% {
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(245, 158, 11, 0.4);
-    }
-  }
-  @keyframes keylock-wiggle {
-    0%, 90%, 100% {
-      transform: rotate(0deg) scale(1);
-    }
-    92% {
-      transform: rotate(-8deg) scale(1.08);
-    }
-    95% {
-      transform: rotate(8deg) scale(1.08);
-    }
-    98% {
-      transform: rotate(-4deg) scale(1.05);
-    }
   }
   .head-temp-row {
     display: flex;
@@ -2826,16 +2787,12 @@
   .c-popover-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.35);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.45);
   }
   .c-popover-menu {
     position: fixed;
     z-index: 100006;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 248, 254, 0.98) 100%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.95);
     box-shadow: 0 16px 36px rgba(15, 30, 60, 0.22), 0 0 0 1px rgba(200, 220, 245, 0.6);
     border-radius: 18px;
@@ -3273,6 +3230,9 @@
   /* Card content keeps its own stacking order, so nothing on the dashboard scrolls over the
      Home Assistant top bar; dialogs, menus and toasts live outside .wrap and stay on top */
   .wrap{isolation:isolate}
+
+  /* the card is hidden (background tab, scrolled away): every animation stops */
+  ha-card.anim-paused *,ha-card.anim-paused *::before,ha-card.anim-paused *::after{animation-play-state:paused!important}
   `;
 
 
@@ -3639,7 +3599,8 @@
     }
     updatePsuBattery(get, s.battery);
     const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
-    if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
+    const disp = isOnline && s.on ? 'none' : '';
+    if (btn && btn.__disp !== disp) { btn.__disp = disp; btn.style.display = disp; }
     const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
     if (layer) {
       layer.classList.toggle('offline', !isOnline);
@@ -4075,7 +4036,26 @@
       this._ensureBatUser();
       if (!this._built) return;
       if (prev && !this._changed(prev, hass)) return;
+      /* a hidden card (closed/background tab, scrolled away) is not redrawn: the newest state is
+         applied once it becomes visible again */
+      if (!this._active()) { this._dirty = true; return; }
       this._update(); this._loadHistory();
+    }
+    /* visible = the browser tab is shown and the card is on screen */
+    _active() {
+      const hidden = typeof document !== 'undefined' && document.hidden === true;
+      return !hidden && this._inView !== false;
+    }
+    _applyActive() {
+      const on = this._active();
+      /* every CSS animation of the card stops while it is not visible */
+      const card = this._r?.haCard || (this._r && (this._r.haCard = this.shadowRoot.querySelector('ha-card')));
+      card?.classList?.toggle('anim-paused', !on);
+      if (on && this._dirty && this._built && this._hass) {
+        this._dirty = false;
+        this._update(); this._loadHistory();
+        if (this._page === 'home') this._drawChart(true);
+      }
     }
     _watchIds() {
       const now = Date.now();
@@ -4104,7 +4084,20 @@
     connectedCallback() {
       /* time-based parts (samples, session timer, offline grace) refresh even when no entity changes */
       clearInterval(this._timer);
-      this._timer = setInterval(() => { this._update(); if (Date.now() - this._lastChart > 9000) this._drawChart(true); }, 5000);
+      this._timer = setInterval(() => {
+        if (!this._active()) { this._dirty = true; return; }
+        this._update(); if (Date.now() - this._lastChart > 9000) this._drawChart(true);
+      }, 5000);
+      this._visFn = () => this._applyActive();
+      document.addEventListener('visibilitychange', this._visFn);
+      this._io?.disconnect(); this._io = null;
+      if (typeof IntersectionObserver !== 'undefined') {
+        this._io = new IntersectionObserver(es => {
+          const e = es[es.length - 1]; if (!e) return;
+          this._inView = e.isIntersecting; this._applyActive();
+        });
+        this._io.observe(this);
+      }
       /* an expanded alert collapses on any tap, inside or outside the card */
       this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
       document.addEventListener('pointerdown', this._docDown, true);
@@ -4117,6 +4110,8 @@
     disconnectedCallback() {
       clearInterval(this._timer);
       document.removeEventListener('pointerdown', this._docDown, true);
+      if (this._visFn) document.removeEventListener('visibilitychange', this._visFn);
+      this._io?.disconnect(); this._io = null; this._inView = undefined;
       this._ro_obs?.disconnect(); this._ro_obs = null;
     }
 
@@ -4212,6 +4207,17 @@
     _attr(k, a) { return this._st(k)?.attributes?.[a]; }
     _f(n, d = 2) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
     _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+    /* write-only-if-changed DOM helpers: an update touches only what really changed,
+       so the browser does not restyle or repaint untouched parts of the card */
+    _prop(el, k, v) { if (el && el[k] !== v) el[k] = v; }
+    _cls(el, c) { if (el && el.className !== c) el.className = c; }
+    _setAttr(el, k, v) { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); }
+    _css(el, k, v) {
+      if (!el) return;
+      const c = el.__css || (el.__css = {});
+      if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); }
+    }
+    _html(el, h) { if (el && el.__html !== h) { el.__html = h; el.innerHTML = h; } }
     _call(domain, service, data) {
       if (!this._hass) return Promise.reject(new Error('no hass'));
       if (this._stale) { this._toast(this._t('esp_off')); return Promise.reject(new Error('esp offline')); }
@@ -4530,6 +4536,7 @@
 
       this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
       this.shadowRoot.querySelectorAll('[data-r]').forEach(el => { this._r[el.dataset.r] = el; });
+      this._r.haCard = this.shadowRoot.querySelector('ha-card');
       this._r.gvArc = this.shadowRoot.querySelector('[data-r="gvArc"]');
       this._r.gaArc = this.shadowRoot.querySelector('[data-r="gaArc"]');
       this._bind();
@@ -4538,6 +4545,7 @@
       this._showPage(this._page);
       this._drawEvents();
       this._observeLayout();
+      if (!this._active()) this._r.haCard?.classList?.add('anim-paused');
     }
 
     /* Wide layout: the top edge of the gauges block follows the top edge of the ESP32 badge */
@@ -4786,7 +4794,7 @@
       const on = ok && this._autoOn();
       el.classList.toggle('on', on);
       el.classList.toggle('na', !ok);
-      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      this._setAttr(el, 'aria-pressed', on ? 'true' : 'false');
       const title = this._t(!ok ? 'auto_na' : on ? 'auto_title_on' : 'auto_title_off');
       if (el.title !== title) el.title = title;
     }
@@ -4799,8 +4807,8 @@
       const isModuleLocked = this._moduleLocked();
       btn.classList.toggle('locked', !!isModuleLocked);
       const title = this._t(isModuleLocked ? 'key_lock_title_on' : 'key_lock_title_off');
-      btn.title = title;
-      btn.setAttribute('aria-label', title);
+      this._prop(btn, 'title', title);
+      this._setAttr(btn, 'aria-label', title);
       if (this._keyLockIcoSig !== isModuleLocked) {
         this._keyLockIcoSig = isModuleLocked;
         const icoEl = this._r.keyLockIco || btn.querySelector('.keylock-ico');
@@ -4949,7 +4957,7 @@
       const stale = !s.espOnline && this._seenOnline && grace > 0 && tNow - this._offSince < grace;
       if (this._stale !== stale) { this._stale = stale; r.shell.classList.toggle('stale', stale); }
       if (stale) {
-        r.espBadge.classList.add('off'); r.espBadge.title = t('esp_off');
+        r.espBadge.classList.add('off'); this._prop(r.espBadge, 'title', t('esp_off'));
         return;
       }
       this._trackTransitions(s);
@@ -4965,28 +4973,28 @@
 
       /* classes */
       r.shell.classList.toggle('is-on', s.on);
-      this.shadowRoot.querySelector('.wrap').classList.toggle('is-on', s.on);
+      (r.wrap || (r.wrap = this.shadowRoot.querySelector('.wrap')))?.classList.toggle('is-on', s.on);
       if (r.ctlV) r.ctlV.classList.toggle('locked', this._lockedV);
       if (r.ctlA) r.ctlA.classList.toggle('locked', this._lockedA);
 
       /* header: ESP32 badge with network icon */
       r.espBadge.classList.toggle('off', !s.espOnline);
-      r.espBadge.title = t(s.espOnline ? 'esp_on' : 'esp_off');
+      this._prop(r.espBadge, 'title', t(s.espOnline ? 'esp_on' : 'esp_off'));
       if (r.srcBadge) {
         r.srcBadge.classList.toggle('off', !s.espOnline);
         if (!s.espOnline) {
           if (r.srcLbl) this._txt(r.srcLbl, '—');
-          if (r.srcIco) r.srcIco.innerHTML = ICON.plug;
-          r.srcBadge.className = 'srcb off';
-          r.srcBadge.title = t('src_offline');
+          this._html(r.srcIco, ICON.plug);
+          this._cls(r.srcBadge, 'srcb off');
+          this._prop(r.srcBadge, 'title', t('src_offline'));
         } else {
           const isBoth = s.source === 'both';
           const isBat = s.source === 'battery';
           const srcKey = isBoth ? 'src_both' : (isBat ? 'src_battery' : 'src_mains');
           if (r.srcLbl) this._txt(r.srcLbl, t(srcKey));
-          if (r.srcIco) r.srcIco.innerHTML = isBoth ? ICON.plug : (isBat ? ICON.battery : ICON.plug);
-          r.srcBadge.className = `srcb ${isBoth ? 'both' : (isBat ? 'battery' : 'mains')}`;
-          r.srcBadge.title = `${t('src_title')}: ${t(srcKey)}`;
+          this._html(r.srcIco, isBoth ? ICON.plug : (isBat ? ICON.battery : ICON.plug));
+          this._cls(r.srcBadge, `srcb ${isBoth ? 'both' : (isBat ? 'battery' : 'mains')}`);
+          this._prop(r.srcBadge, 'title', `${t('src_title')}: ${t(srcKey)}`);
         }
       }
       const fanState = this._raw('fan');
@@ -4994,17 +5002,17 @@
       if (r.lockVBtn) {
         r.lockVBtn.classList.toggle('unlocked', !this._lockedV);
         const lockVHtml = `${this._lockedV ? ICON.lock : ICON.unlock}<span class="lockb-lbl"><span class="lockb-unit">V</span><span class="lockb-txt"> ${esc(t(this._lockedV ? 'lock_on' : 'lock_off'))}</span></span>`;
-        if (r.lockVBtn.innerHTML !== lockVHtml) r.lockVBtn.innerHTML = lockVHtml;
-        r.lockVBtn.title = t(this._lockedV ? 'lock_v_title_on' : 'lock_v_title_off');
+        this._html(r.lockVBtn, lockVHtml);
+        this._prop(r.lockVBtn, 'title', t(this._lockedV ? 'lock_v_title_on' : 'lock_v_title_off'));
       }
       if (r.lockABtn) {
         r.lockABtn.classList.toggle('unlocked', !this._lockedA);
         const lockAHtml = `${this._lockedA ? ICON.lock : ICON.unlock}<span class="lockb-lbl"><span class="lockb-unit">A</span><span class="lockb-txt"> ${esc(t(this._lockedA ? 'lock_on' : 'lock_off'))}</span></span>`;
-        if (r.lockABtn.innerHTML !== lockAHtml) r.lockABtn.innerHTML = lockAHtml;
-        r.lockABtn.title = t(this._lockedA ? 'lock_a_title_on' : 'lock_a_title_off');
+        this._html(r.lockABtn, lockAHtml);
+        this._prop(r.lockABtn, 'title', t(this._lockedA ? 'lock_a_title_on' : 'lock_a_title_off'));
       }
       const spd = !Number.isFinite(s.temp) || s.temp < 35 ? 4 : s.temp < 50 ? 2 : 1;
-      if (r.fanRot) r.fanRot.style.setProperty('--fs', `${spd}s`);
+      this._css(r.fanRot, '--fs', `${spd}s`);
 
       /* Active profile resolution */
       const activeProf = this._profile;
@@ -5062,12 +5070,12 @@
       if (r.gMode) {
         if (!s.espOnline) {
           const html = `<span class="dot"></span>—`;
-          if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
-          r.gMode.className = 'gmode off';
+          this._html(r.gMode, html);
+          this._cls(r.gMode, 'gmode off');
         } else {
           const html = mode ? `<span class="dot"></span>${esc(t('reg_' + mode))}` : '';
-          if (r.gMode.innerHTML !== html) r.gMode.innerHTML = html;
-          r.gMode.className = `gmode ${mode}`;
+          this._html(r.gMode, html);
+          this._cls(r.gMode, `gmode ${mode}`);
         }
       }
       r.gvSet?.classList.toggle('reg', mode === 'cv');
@@ -5096,18 +5104,19 @@
         ['i', 'current_set', maxI, 0.05, 2, r.aVal, r.aSlider, r.im, r.ip, t('a')]]) {
         const dis = (kind === 'v' ? this._lockedV : this._lockedA) || !s.espOnline;
         const val = s[kind === 'v' ? 'vs' : 'is'];
-        sl.max = String(max); sl.step = String(step); sl.disabled = dis; m.disabled = dis; p.disabled = dis;
+        this._prop(sl, 'max', String(max)); this._prop(sl, 'step', String(step));
+        this._prop(sl, 'disabled', dis); this._prop(m, 'disabled', dis); this._prop(p, 'disabled', dis);
         if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
           if (!s.espOnline) {
-            sl.value = '0';
-            sl.style.setProperty('--p', '0%');
+            this._prop(sl, 'value', '0');
+            this._css(sl, '--p', '0%');
             this._txt(valEl, '—');
           } else {
             let shown = Number.isFinite(val) ? val : 0;
             if (kind === 'v') shown = clamp(Math.round(shown * 10) / 10, 0, max);
             else shown = clamp(Math.round(shown * 20) / 20, 0, max);
             if (Number(sl.value) !== shown || force) sl.value = String(shown);
-            sl.style.setProperty('--p', `${clamp(shown / max * 100, 0, 100)}%`);
+            this._css(sl, '--p', `${clamp(shown / max * 100, 0, 100)}%`);
             this._txt(valEl, `${shown.toFixed(dec)} ${u}`);
           }
         }
@@ -5115,21 +5124,21 @@
       /* Realistic single power pushbutton with backlight */
       if (r.pwrToggleBtn) {
         r.pwrToggleBtn.classList.toggle('is-on', s.on);
-        r.pwrToggleBtn.disabled = (!s.on && (!s.espOnline || s.fault));
+        this._prop(r.pwrToggleBtn, 'disabled', !s.on && (!s.espOnline || s.fault));
         const lbl = s.on ? t('off_btn') : t('on_btn');
         if (r.pwrToggleBtn.title !== lbl) { r.pwrToggleBtn.title = lbl; r.pwrToggleBtn.setAttribute('aria-label', lbl); }
       }
       if (r.pwrStatusText) {
         this._txt(r.pwrStatusText, !s.espOnline ? '—' : (s.on ? t('psu_is_on') : t('psu_is_off')));
-        r.pwrStatusText.className = `pwr-status-text ${!s.espOnline ? 'offline' : (s.on ? 'is-on' : 'is-off')}`;
+        this._cls(r.pwrStatusText, `pwr-status-text ${!s.espOnline ? 'offline' : (s.on ? 'is-on' : 'is-off')}`);
       }
-      if (r.onBtn) r.onBtn.disabled = s.on || !s.espOnline || s.fault;
-      if (r.offBtn) r.offBtn.disabled = !s.on;
-      if (r.softChk) { r.softChk.checked = this._soft; r.softChk.disabled = !this._ok("soft_start"); }
+      this._prop(r.onBtn, 'disabled', s.on || !s.espOnline || s.fault);
+      this._prop(r.offBtn, 'disabled', !s.on);
+      this._prop(r.softChk, 'checked', this._soft); this._prop(r.softChk, 'disabled', !this._ok("soft_start"));
       this.shadowRoot.querySelectorAll('.pre').forEach(b => {
         const x = presets[Number(b.dataset.preset)];
         b.classList.toggle('act', !!x && Math.abs(s.vs - x.voltage) < 0.005 && Math.abs(s.is - x.currentValue) < 0.005);
-        b.disabled = this._lockedV || this._lockedA || !s.espOnline;
+        this._prop(b, 'disabled', this._lockedV || this._lockedA || !s.espOnline);
       });
 
       this._updateQuickProfiles(s);
@@ -5146,7 +5155,7 @@
     _arc(el, f) {
       if (!el) return;
       const v = clamp(Number.isFinite(f) ? f : 0, 0, 1) * ARC_LEN;
-      el.setAttribute('stroke-dasharray', `${v.toFixed(1)} 1000`); el.style.opacity = v > 1 ? '1' : '0';
+      this._setAttr(el, 'stroke-dasharray', `${v.toFixed(1)} 1000`); this._css(el, 'opacity', v > 1 ? '1' : '0');
     }
 
     _updateAlerts(s) {
@@ -5164,7 +5173,7 @@
       r.alert.classList.toggle('show', !!msg); r.alert.classList.toggle('warn', warn);
       /* the status line takes the place of the profile caption under the PSU picture */
       r.psuProfCaption?.classList.toggle('hidden', !!msg);
-      this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); r.alertBtn.style.display = btn ? '' : 'none';
+      this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); this._css(r.alertBtn, 'display', btn ? '' : 'none');
     }
     _setAlertOpen(open) {
       this._alertOpen = !!open;
@@ -5175,11 +5184,11 @@
 
     _updateProtections(s) {
       const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
-      if (r.protResetBtn) r.protResetBtn.hidden = !(s.espOnline && s.fault && this._btnOk('clear_protection')) || !!this._ro;
+      this._prop(r.protResetBtn, 'hidden', !(s.espOnline && s.fault && this._btnOk('clear_protection')) || !!this._ro);
       if (!s.espOnline) {
         for (const el of [r.pvOvp, r.pvOcp, r.pvOpp, r.pvOtp, r.pvLvp, r.pvOhp]) { if (el) this._txt(el, '—'); }
         for (const el of [r.pcOvp, r.pcOcp, r.pcOpp, r.pcOtp, r.pcLvp, r.pcOhp]) { if (el) this._txt(el, ''); }
-        if (r.protCardStatus) { r.protCardStatus.className = 'prot-card-status off'; this._txt(r.protCardStatus, '—'); }
+        if (r.protCardStatus) { this._cls(r.protCardStatus, 'prot-card-status off'); this._txt(r.protCardStatus, '—'); }
         return;
       }
       const ovp = this._n('ovp'), ocp = this._n('ocp'), opp = this._n('opp'), otp = this._n('otp'), lvp = this._n('lvp');
@@ -5214,8 +5223,8 @@
 
       if (r.pstat) {
         r.pstat.classList.toggle("bad", s.fault || !s.protKnown);
-        r.pstat.innerHTML = s.fault ? `${esc(this._stateText(s.prot))}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
-          : esc(this._t(s.protKnown ? "prot_ok" : "prot_unknown"));
+        this._html(r.pstat, s.fault ? `${esc(this._stateText(s.prot))}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
+          : esc(this._t(s.protKnown ? "prot_ok" : "prot_unknown")));
       }
     }
 
@@ -5243,8 +5252,8 @@
         p += ` T ${xy[xy.length - 1][0].toFixed(1)} ${xy[xy.length - 1][1].toFixed(1)}`;
         dLine = p;
       }
-      r.spLine.setAttribute("d", dLine);
-      r.spArea.setAttribute("d", `${dLine} L ${W} ${H} L 0 ${H} Z`);
+      this._setAttr(r.spLine, "d", dLine);
+      this._setAttr(r.spArea, "d", `${dLine} L ${W} ${H} L 0 ${H} Z`);
     }
     _drawChart(force) {
       if (!this._built || this._tab !== 'chart' || !this._r.chart) return;
@@ -5275,8 +5284,8 @@
           g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
         }
       }
-      this._r.chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      this._r.chart.innerHTML = g;
+      this._setAttr(this._r.chart, 'viewBox', `0 0 ${W} ${H}`);
+      this._html(this._r.chart, g);
     }
 
     /* ---- charts page: all parameters on one chart ---- */
@@ -5842,17 +5851,17 @@
       const avg = pts.length ? pts.reduce((a, x) => a + x.p, 0) / pts.length : NaN;
       let wh = 0; for (let n = 1; n < pts.length; n++) wh += pts[n - 1].p * (pts[n].t - pts[n - 1].t) / 3600000;
       const cell = (l, v) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
-      el.innerHTML = cell(t('st_vmax'), `${this._f(mx('v'), 2)} ${t('v')}`) + cell(t('st_imax'), `${this._f(mx('i'), 2)} ${t('a')}`) +
+      this._html(el, cell(t('st_vmax'), `${this._f(mx('v'), 2)} ${t('v')}`) + cell(t('st_imax'), `${this._f(mx('i'), 2)} ${t('a')}`) +
         cell(t('st_pmax'), `${this._f(mx('p'), 1)} ${t('w')}`) + cell(t('st_pavg'), `${this._f(avg, 1)} ${t('w')}`) +
-        cell(t('st_wh'), `${this._f(wh, 2)} ${t('wh')}`) + cell(t('st_win'), String(this._minutes));
+        cell(t('st_wh'), `${this._f(wh, 2)} ${t('wh')}`) + cell(t('st_win'), String(this._minutes)));
     }
     _drawEvents() {
       const el = this._r.events; if (!el) return;
-      if (!this._events.length) { el.innerHTML = `<li class="none">${esc(this._t('no_events'))}</li>`; return; }
-      el.innerHTML = this._events.map(e => {
+      if (!this._events.length) { this._html(el, `<li class="none">${esc(this._t('no_events'))}</li>`); return; }
+      this._html(el, this._events.map(e => {
         const d = new Date(e.t);
         return `<li class="${esc(e.level)}"><time>${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}</time><span>${esc(e.text)}</span></li>`;
-      }).join('');
+      }).join(''));
     }
     async _loadHistory() {
       if (this._histLoaded || !this._hass?.callApi) return;
@@ -6159,7 +6168,7 @@
       const label = cur ? `${cur.slot} · ${cur.name}` : (list.length ? t('qp_choose') : t('qp_none'));
       if (valEl.textContent !== label) this._txt(valEl, label);
       btn.classList.toggle('act', !!cur);
-      btn.disabled = this._ro || !s.espOnline;
+      this._prop(btn, 'disabled', !!this._ro || !s.espOnline);
     }
     _openQuickProfileDropdown(btn) {
       const s = this._state();
