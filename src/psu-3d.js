@@ -42,21 +42,34 @@ function psuKeyLockHits(title) {
   ).join('\n        ');
 }
 
-/* Battery drawn over the left side wall of the illustration, as tall as the PSU (terminal tops to feet);
-   it lives inside the SVG, so showing or hiding it never moves anything around the picture */
-const PSU_BAT = { x: 52, y: 84, w: 272, h: 520 };
+/* Battery module attached to the left of the PSU front: its front face continues the PSU front plane
+   (top at the PSU front edge, feet on the same floor line) and its left side recedes towards the same
+   vanishing point as the PSU side wall, so the pair reads as one device. It lives inside the SVG; when it is
+   shown the viewBox grows to the left and the picture is aligned to the left edge of its cell. */
+const PSU_BAT = { x: 40, y: 40, w: 312, h: 558 };
 const PSU_BAT_SEGS = 10;
-/* depth of the box seen from the upper left, like the PSU in the picture */
-const PSU_BAT_D = { x: -26, y: -18 };
+/* floor line of the PSU feet and vanishing point of the PSU side wall (image pixels) */
+const PSU_BAT_FLOOR = 644;
+const PSU_BAT_VP = { x: -734, y: 448 };
+/* depth of the battery as a share of the distance to the vanishing point */
+const PSU_BAT_DEPTH = 0.085;
 /* glass screen inside the pack and the segment column inside the screen */
-const PSU_BAT_WIN = { x: PSU_BAT.x + 24, y: PSU_BAT.y + 72, w: PSU_BAT.w - 48, h: PSU_BAT.h - 138 };
-const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 26, y: PSU_BAT_WIN.y + 150, w: PSU_BAT_WIN.w - 52, h: PSU_BAT_WIN.h - 206 };
+const PSU_BAT_WIN = { x: PSU_BAT.x + 28, y: PSU_BAT.y + 104, w: PSU_BAT.w - 56, h: PSU_BAT.h - 176 };
+const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 30, y: PSU_BAT_WIN.y + 150, w: PSU_BAT_WIN.w - 60, h: PSU_BAT_WIN.h - 206 };
+/* viewBox of the picture with and without the battery */
+const PSU_VIEW = '0 0 1400 700';
+const PSU_VIEW_BAT = '-30 0 1430 700';
 
-/* Realistic LiFePO4 pack: moulded case with lid, side and top faces, metal terminal posts,
-   a smart glass screen with a glowing segment column and a contact shadow */
+function psuBatBack(x, y) {
+  const f = PSU_BAT_DEPTH;
+  return { x: x + (PSU_BAT_VP.x - x) * f, y: y + (PSU_BAT_VP.y - y) * f };
+}
+
+/* LiFePO4 module in the style of the PSU case: gunmetal front with chamfered frame, front terminals
+   (minus black on the left, plus red on the right), a smart glass screen with a glowing segment column */
 function psuBatterySvg(data = {}) {
-  const B = PSU_BAT, D = PSU_BAT_D, W = PSU_BAT_WIN, C = PSU_BAT_COL, cx = B.x + B.w / 2;
-  const x0 = B.x, y0 = B.y, x1 = B.x + B.w, y1 = B.y + B.h, lid = 56;
+  const B = PSU_BAT, W = PSU_BAT_WIN, C = PSU_BAT_COL, cx = B.x + B.w / 2;
+  const x0 = B.x, y0 = B.y, x1 = B.x + B.w, y1 = B.y + B.h, fl = PSU_BAT_FLOOR;
   const font = "-apple-system,'Segoe UI',Roboto,sans-serif";
   const txt = (id, y, size, weight, fill = '#ffffff') =>
     `<text id="${id}" x="${cx}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${font}" style="font-variant-numeric:tabular-nums"></text>`;
@@ -64,40 +77,35 @@ function psuBatterySvg(data = {}) {
   /* segment 0 is the bottom one */
   const segs = Array.from({ length: PSU_BAT_SEGS }, (_, n) =>
     `<rect class="psu-bat-seg" data-seg="${n}" x="${C.x}" y="${(C.y + C.h - segH - n * (segH + gap)).toFixed(1)}" width="${C.w}" height="${segH.toFixed(1)}" rx="5"/>`).join('');
-  const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
-  /* terminal post standing on the top face: hex nut, coloured collar, lead post */
-  const post = (px, py, collar, collarTop, sign) => `
-            <ellipse cx="${px}" cy="${py + 8}" rx="34" ry="11" fill="#05080e" opacity="0.55"/>
-            <polygon points="${[[-30, 0], [-15, -9], [15, -9], [30, 0], [15, 9], [-15, 9]].map(([dx, dy]) => pt(px + dx, py + dy)).join(' ')}" fill="#4b5563"/>
-            <rect x="${px - 30}" y="${py - 14}" width="60" height="14" fill="url(#psu-bat-nut)"/>
-            <ellipse cx="${px}" cy="${py - 14}" rx="30" ry="9" fill="#9ca3af"/>
-            <rect x="${px - 22}" y="${py - 36}" width="44" height="22" fill="${collar}"/>
-            <ellipse cx="${px}" cy="${py - 36}" rx="22" ry="7" fill="${collarTop}"/>
-            <rect x="${px - 12}" y="${py - 50}" width="24" height="16" fill="url(#psu-bat-lead)"/>
-            <ellipse cx="${px}" cy="${py - 50}" rx="12" ry="4.5" fill="#e5e7eb"/>
-`;
-  const screw = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#0b1220" stroke="#5b6b82" stroke-width="1.6"/><path d="M ${x - 3} ${y} H ${x + 3}" stroke="#5b6b82" stroke-width="1.6"/>`;
+  const pt = p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  const bt = psuBatBack(x0, y0 + 14), bb = psuBatBack(x0, y1 - 6);
+  /* front terminal like the PSU output jacks: knurled collar, coloured cap and a contact hole */
+  const jack = (jx, jy, cap, capHi, ring) => `
+            <circle cx="${jx}" cy="${jy + 3}" r="31" fill="#05080e" opacity="0.6"/>
+            <circle cx="${jx}" cy="${jy}" r="29" fill="url(#psu-bat-nut)" stroke="#05080e" stroke-width="2"/>
+            <circle cx="${jx}" cy="${jy}" r="22" fill="${cap}" stroke="${ring}" stroke-width="2"/>
+            <path d="M ${jx - 15} ${jy - 9} a 18 18 0 0 1 22 -8" fill="none" stroke="${capHi}" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="${jx}" cy="${jy}" r="9" fill="#0b0f15" stroke="#9ca3af" stroke-width="2.5"/>
+            <circle cx="${jx}" cy="${jy}" r="3.5" fill="#d1a14a"/>`;
+  const foot = (fx, w) => `<path d="M ${fx} ${y1 - 2} H ${fx + w} V ${fl - 12} q 0 12 -12 12 H ${fx + 12} q -12 0 -12 -12 Z" fill="url(#psu-bat-foot)" stroke="#05080e" stroke-width="2"/>`;
   return `
         <g id="psu-bat" class="psu-bat lvl-na" visibility="${data.show ? 'visible' : 'hidden'}" data-action="nav" data-go="battery" role="button" cursor="pointer">
           <defs>
-            <linearGradient id="psu-bat-body" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#3a4453"/><stop offset="10%" stop-color="#2a323e"/>
-              <stop offset="55%" stop-color="#1d242e"/><stop offset="92%" stop-color="#141a22"/><stop offset="100%" stop-color="#0c1016"/>
+            <linearGradient id="psu-bat-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4a5368"/><stop offset="12%" stop-color="#3a4256"/>
+              <stop offset="70%" stop-color="#2b3242"/><stop offset="100%" stop-color="#1f2531"/>
             </linearGradient>
-            <linearGradient id="psu-bat-lid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#4b5563"/><stop offset="35%" stop-color="#323b48"/><stop offset="100%" stop-color="#1c232d"/>
-            </linearGradient>
-            <linearGradient id="psu-bat-top" x1="0" y1="1" x2="0.3" y2="0">
-              <stop offset="0%" stop-color="#4f5a69"/><stop offset="100%" stop-color="#3a4452"/>
+            <linearGradient id="psu-bat-bevel" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8e97ae"/><stop offset="30%" stop-color="#5f687e"/><stop offset="100%" stop-color="#3b4356"/>
             </linearGradient>
             <linearGradient id="psu-bat-side" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#0b0f15"/><stop offset="100%" stop-color="#1b222c"/>
+              <stop offset="0%" stop-color="#3f4d6e"/><stop offset="100%" stop-color="#5a6a90"/>
             </linearGradient>
-            <linearGradient id="psu-bat-lead" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#6b7280"/><stop offset="35%" stop-color="#f3f4f6"/><stop offset="70%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#4b5563"/>
+            <linearGradient id="psu-bat-foot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1a1d22"/><stop offset="100%" stop-color="#050607"/>
             </linearGradient>
-            <linearGradient id="psu-bat-nut" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#374151"/><stop offset="40%" stop-color="#d1d5db"/><stop offset="100%" stop-color="#4b5563"/>
+            <linearGradient id="psu-bat-nut" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d1d5db"/><stop offset="50%" stop-color="#6b7280"/><stop offset="100%" stop-color="#374151"/>
             </linearGradient>
             <linearGradient id="psu-bat-glass" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#103a7e"/><stop offset="55%" stop-color="#08214f"/><stop offset="100%" stop-color="#04112c"/>
@@ -105,76 +113,71 @@ function psuBatterySvg(data = {}) {
             <linearGradient id="psu-bat-sheen" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="42%" stop-color="#ffffff" stop-opacity="0.04"/><stop offset="43%" stop-color="#ffffff" stop-opacity="0"/>
             </linearGradient>
-            <linearGradient id="psu-bat-spec" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-            </linearGradient>
             <radialGradient id="psu-bat-floor" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stop-color="#020617" stop-opacity="0.55"/><stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#020617" stop-opacity="0.5"/><stop offset="100%" stop-color="#020617" stop-opacity="0"/>
             </radialGradient>
             <filter id="psu-bat-glow" x="-40%" y="-40%" width="180%" height="180%">
               <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
           <!-- contact shadow on the floor -->
-          <ellipse cx="${cx - 8}" cy="${y1 + 6}" rx="${B.w * 0.62}" ry="20" fill="url(#psu-bat-floor)"/>
-          <!-- left side and top faces give the case its depth -->
-          <polygon points="${pt(x0, y0)} ${pt(x0 + D.x, y0 + D.y)} ${pt(x0 + D.x, y1 + D.y)} ${pt(x0, y1)}" fill="url(#psu-bat-side)" stroke="#05080e" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M ${x0 + D.x + 2} ${y0 + D.y + lid} L ${x0 - 2} ${y0 + lid}" stroke="#05080e" stroke-width="3"/>
-          <polygon points="${pt(x0, y0)} ${pt(x1, y0)} ${pt(x1 + D.x, y0 + D.y)} ${pt(x0 + D.x, y0 + D.y)}" fill="url(#psu-bat-top)" stroke="#05080e" stroke-width="2" stroke-linejoin="round"/>
-          ${post(x0 + 62 + D.x / 2, y0 + D.y / 2, '#b91c1c', '#ef4444', '+')}
-          ${post(x1 - 62 + D.x / 2, y0 + D.y / 2, '#111827', '#374151', '-')}
-          <!-- front: lid band and main case -->
-          <rect x="${x0}" y="${y0}" width="${B.w}" height="${B.h}" rx="10" fill="url(#psu-bat-body)" stroke="#05080e" stroke-width="2.5"/>
-          <rect x="${x0}" y="${y0}" width="${B.w}" height="${lid}" rx="10" fill="url(#psu-bat-lid)" stroke="#05080e" stroke-width="2.5"/>
-          <path d="M ${x0 + 4} ${y0 + lid + 2} H ${x1 - 4}" stroke="#6b7280" stroke-opacity="0.45" stroke-width="1.5"/>
-          <path d="M ${x0 + 3} ${y0 + 3} H ${x1 - 3}" stroke="#9ca3af" stroke-opacity="0.55" stroke-width="2"/>
-          <text x="${x0 + 44}" y="${y0 + 40}" text-anchor="middle" font-size="30" font-weight="900" fill="#ef4444" font-family="${font}">+</text>
-          <text x="${x1 - 44}" y="${y0 + 40}" text-anchor="middle" font-size="30" font-weight="900" fill="#cbd5e1" font-family="${font}">−</text>
-          ${[0, 1, 2, 3].map(n => `<rect x="${cx - 42 + n * 22}" y="${y0 + 22}" width="12" height="14" rx="3" fill="#0f141b" stroke="#475569" stroke-opacity="0.5"/>`).join('')}
-          ${screw(x0 + 16, y0 + 16)}${screw(x1 - 16, y0 + 16)}
-          <rect x="${x0 + 8}" y="${y0 + lid + 8}" width="34" height="${B.h - lid - 30}" fill="url(#psu-bat-spec)" pointer-events="none"/>
-          <!-- moulded base with feet -->
-          <path d="M ${x0 + 4} ${y1 - 44} H ${x1 - 4}" stroke="#05080e" stroke-width="2.5"/>
-          <path d="M ${x0 + 4} ${y1 - 42} H ${x1 - 4}" stroke="#6b7280" stroke-opacity="0.35" stroke-width="1.2"/>
-          <text x="${cx}" y="${y1 - 17}" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="3" fill="#64748b" font-family="${font}">LiFePO4 · BMS</text>
-          <rect x="${x0 + 14}" y="${y1 - 3}" width="44" height="8" rx="3" fill="#05080e"/>
-          <rect x="${x1 - 58}" y="${y1 - 3}" width="44" height="8" rx="3" fill="#05080e"/>
+          <ellipse cx="${cx - 14}" cy="${fl + 2}" rx="${B.w * 0.62}" ry="14" fill="url(#psu-bat-floor)"/>
+          <!-- left side wall receding to the PSU vanishing point, with its rear foot -->
+          <path d="M ${(bb.x + 2).toFixed(1)} ${(bb.y - 4).toFixed(1)} h 40 v ${(fl - 30 - bb.y).toFixed(1)} q 0 10 -10 10 h -20 q -10 0 -10 -10 Z" fill="url(#psu-bat-foot)" stroke="#05080e" stroke-width="1.5"/>
+          <polygon points="${pt({ x: x0, y: y0 + 14 })} ${pt(bt)} ${pt(bb)} ${pt({ x: x0, y: y1 - 6 })}" fill="url(#psu-bat-side)" stroke="#0b1020" stroke-width="2" stroke-linejoin="round"/>
+          ${[0.3, 0.42, 0.54, 0.66].map(k => { const fy = y0 + 14 + (y1 - y0 - 20) * k, by = bt.y + (bb.y - bt.y) * k; return `<path d="M ${(x0 - 9).toFixed(1)} ${(fy - 2).toFixed(1)} L ${(bt.x + 9).toFixed(1)} ${(by + 1).toFixed(1)}" stroke="#25304a" stroke-width="7" stroke-linecap="round"/>`; }).join('')}
+          ${foot(x0 + 26, 96)}${foot(x1 - 122, 96)}
+          <!-- front: chamfered gunmetal frame like the PSU front -->
+          <path d="M ${x0 + 22} ${y0} H ${x1} V ${y1} H ${x0 + 22} L ${x0} ${y1 - 22} V ${y0 + 22} Z" fill="url(#psu-bat-bevel)" stroke="#0b1020" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M ${x0 + 30} ${y0 + 12} H ${x1 - 4} V ${y1 - 12} H ${x0 + 30} L ${x0 + 14} ${y1 - 28} V ${y0 + 28} Z" fill="url(#psu-bat-body)"/>
+          <path d="M ${x0 + 24} ${y0 + 3} H ${x1 - 2}" stroke="#d6dcea" stroke-opacity="0.7" stroke-width="2"/>
+          <!-- seam where the module meets the PSU -->
+          <path d="M ${x1 - 1} ${y0 + 2} V ${y1}" stroke="#0b1020" stroke-width="4"/>
+          <!-- terminals: minus black on the left, plus red on the right -->
+          ${jack(x0 + 92, y0 + 56, '#16181d', '#6b7280', '#05080e')}
+          ${jack(x1 - 76, y0 + 56, '#c81e1e', '#fca5a5', '#7f1d1d')}
+          <text x="${x0 + 44}" y="${y0 + 68}" text-anchor="middle" font-size="34" font-weight="700" fill="#e2e8f0" font-family="${font}">−</text>
+          <text x="${x1 - 124}" y="${y0 + 68}" text-anchor="middle" font-size="34" font-weight="700" fill="#e2e8f0" font-family="${font}">+</text>
           <!-- smart glass screen -->
-          <rect x="${W.x - 7}" y="${W.y - 7}" width="${W.w + 14}" height="${W.h + 14}" rx="18" fill="#05080e" stroke="#2a3442" stroke-width="2"/>
+          <rect x="${W.x - 7}" y="${W.y - 7}" width="${W.w + 14}" height="${W.h + 14}" rx="18" fill="#05080e" stroke="#4b5568" stroke-width="2"/>
           <rect class="psu-bat-rim" x="${W.x - 2}" y="${W.y - 2}" width="${W.w + 4}" height="${W.h + 4}" rx="14" fill="none" stroke="#3b9bff" stroke-width="3" filter="url(#psu-bat-glow)"/>
           <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="12" fill="url(#psu-bat-glass)"/>
           <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 10} l -15 21 h 10 l -5 17 l 17 -24 h -10 z" fill="#facc15" stroke="#713f12" stroke-width="2" stroke-linejoin="round"/>
+          <path class="psu-bat-down" d="M ${cx} ${W.y + 12} v 26 M ${cx - 11} ${W.y + 28} l 11 11 l 11 -11" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
           ${txt('psu-bat-soc', W.y + 106, 76, 900)}
           ${txt('psu-bat-ah', W.y + 138, 25, 800, '#bfdbfe')}
           <g class="psu-bat-segs" filter="url(#psu-bat-glow)">${segs}</g>
           ${txt('psu-bat-sub', W.y + W.h - 20, 25, 800, '#e0f2fe')}
           <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="12" fill="url(#psu-bat-sheen)" pointer-events="none"/>
+          <text x="${cx + 8}" y="${y1 - 26}" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="#94a3b8" font-family="${font}">LiFePO4 · BMS</text>
         </g>`;
 }
 
 function psuBatFmt(n, d) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
 
-/* Battery overlay update: b = { show, soc, ah, ahTotal, v, i, charging, units } */
+/* Battery overlay update: b = { show, soc, ah, ahTotal, v, i, charging, discharging, units } */
 function updatePsuBattery(get, b) {
   const g = get('psu-bat');
   if (!g) return;
   const show = !!(b && b.show);
   const vis = show ? 'visible' : 'hidden';
   if (g.getAttribute('visibility') !== vis) g.setAttribute('visibility', vis);
+  const svg = g.ownerSVGElement;
+  if (svg && svg.getAttribute) {
+    const vb = show ? PSU_VIEW_BAT : PSU_VIEW, par = show ? 'xMinYMid meet' : 'xMidYMid meet';
+    if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
+    if (svg.getAttribute('preserveAspectRatio') !== par) svg.setAttribute('preserveAspectRatio', par);
+    if (svg.classList) svg.classList.toggle('with-bat', show);
+  }
   if (!show) return;
   const U = b.units || {};
   const soc = Number.isFinite(b.soc) ? clamp(b.soc, 0, 100) : NaN;
   const lvl = !Number.isFinite(soc) ? 'na' : soc <= 20 ? 'low' : soc <= 50 ? 'mid' : 'ok';
+  const discharging = !b.charging && (b.discharging || (Number.isFinite(b.i) && b.i < -BAT_IDLE_A));
+  const mode = b.charging ? ' charging' : discharging ? ' discharging' : Number.isFinite(soc) ? ' idle' : '';
   const set = (el, k, v) => { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
-  set(g, 'class', `psu-bat lvl-${lvl}${b.charging ? ' charging' : ''}`);
-  const lit = Number.isFinite(soc) ? Math.max(soc > 0 ? 1 : 0, Math.round(soc / (100 / PSU_BAT_SEGS))) : 0;
-  const nx = b.charging ? Math.min(lit, PSU_BAT_SEGS - 1) : -1;
-  if (typeof g.querySelectorAll === 'function') {
-    g.querySelectorAll('.psu-bat-seg').forEach(el => {
-      const n = +el.getAttribute('data-seg');
-      set(el, 'class', `psu-bat-seg${n < lit ? ' on' : ''}${n === nx ? ' nx' : ''}`);
-    });
-  }
+  set(g, 'class', `psu-bat lvl-${lvl}${mode}`);
+  if (typeof g.querySelectorAll === 'function') batSegStates(g.querySelectorAll('.psu-bat-seg'), 'psu-bat-seg', PSU_BAT_SEGS, soc, !!b.charging, discharging);
   const text = (id, s) => { const el = get(id); if (el && el.textContent !== s) el.textContent = s; };
   text('psu-bat-soc', Number.isFinite(soc) ? `${Math.round(soc)}%` : '--%');
   const ah = psuBatFmt(b.ah, Number.isFinite(b.ah) && b.ah >= 100 ? 0 : 1);
@@ -239,7 +242,7 @@ function renderPsu3D(data = {}) {
 
   return `
     <div class="psu-wrapper">
-      <svg class="psu-svg-element psusvg" viewBox="0 0 1400 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XY6020L">
+      <svg class="psu-svg-element psusvg${data.battery && data.battery.show ? ' with-bat' : ''}" viewBox="${data.battery && data.battery.show ? PSU_VIEW_BAT : PSU_VIEW}" preserveAspectRatio="${data.battery && data.battery.show ? 'xMinYMid' : 'xMidYMid'} meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XY6020L">
         <defs>
           <linearGradient id="psu-lcd-bg" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#081426"/>

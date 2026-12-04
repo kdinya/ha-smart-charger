@@ -1362,7 +1362,7 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _batOverlay() {
     const b = this._batInfo();
-    return { show: b.show, soc: b.soc, ah: b.ah, ahTotal: b.ahTotal, v: b.v, i: b.i, charging: b.charging,
+    return { show: b.show, soc: b.soc, ah: b.ah, ahTotal: b.ahTotal, v: b.v, i: b.i, charging: b.charging, discharging: b.discharging,
       units: { v: this._t('v'), i: this._t('a'), ah: this._t('ahs') } };
   }
   _setBattery(patch) {
@@ -1405,6 +1405,7 @@ class HaSmartChargerCard extends HTMLElement {
       <div class="glass bh-card" data-r="batHero">
         <div class="prot-card-head bh-head">
           <div class="prot-card-title-row bh-title"><span class="prot-card-icon">${ICON.battery}</span><span class="prot-card-title">${esc(t('nav_battery_s'))}</span><span class="bh-sub" data-bv="sub">—</span></div>
+          <span class="bh-mode" data-bv-mode><span class="bh-mode-ico" data-bv-mode-ico></span><span data-bv="mode">—</span></span>
           <button type="button" class="prot-card-status off bh-pill" data-action="bat-sel" data-bv-pill><i></i><span data-bv="health">—</span></button>
         </div>
         <div class="bh-hero">
@@ -1441,12 +1442,15 @@ class HaSmartChargerCard extends HTMLElement {
     const chem = batteryChem(b, this._cfg?.battery?.chemistry);
     const n = (x, d) => ok && Number.isFinite(x) ? x.toFixed(d) : '—';
     const has = x => ok && Number.isFinite(x);
+    /* voltage arc scale: up to 15 V for a 12 V pack, rounded up for higher-voltage packs */
+    const gMax = chem.vmax > 0 ? (chem.vmax <= 15 ? 15 : Math.ceil(chem.vmax)) : 0;
     const run = ok ? batFmtHours(b.runH, t('bat_h'), t('bat_min')) : '—';
     const runM = /^(\S+)\s+(.+)$/.exec(run);
     const vals = {
       sub: [chem.name, b.name].filter(Boolean).join(' · '),
       health: !ok ? t('bat_unavail') : b.problem ? t('bat_problem') : t('bat_ok'),
-      v: n(b.v, 2), vrange: chem.vmax > chem.vmin ? `${chem.vmin.toFixed(1)}–${chem.vmax.toFixed(1)} ${t('v')}` : '—',
+      mode: !ok ? '—' : b.charging ? t('bat_charging') : b.discharging ? t('bat_discharging') : t('bat_idle'),
+      v: n(b.v, 2), vrange: gMax > chem.vmin ? `${chem.vmin.toFixed(1)}–${gMax.toFixed(1)} ${t('v')}` : '—',
       p: n(Number.isFinite(b.p) ? Math.abs(b.p) : NaN, 0),
       i: n(Number.isFinite(b.i) ? Math.abs(b.i) : NaN, 1),
       run: runM ? runM[1] : run,
@@ -1463,10 +1467,18 @@ class HaSmartChargerCard extends HTMLElement {
     const hero = body.querySelector('.bh-card');
     if (hero) {
       hero.classList.toggle('off', !ok); hero.classList.toggle('chg', ok && b.charging); hero.classList.toggle('dis', ok && b.discharging);
+      hero.classList.toggle('idle', ok && !b.charging && !b.discharging);
+      const mode = !ok ? 'na' : b.charging ? 'chg' : b.discharging ? 'dis' : 'idle';
+      const modeEl = hero.querySelector('[data-bv-mode]');
+      if (modeEl && modeEl.dataset.m !== mode) {
+        modeEl.dataset.m = mode; modeEl.className = `bh-mode m-${mode}`;
+        const ico = modeEl.querySelector('[data-bv-mode-ico]');
+        if (ico) ico.innerHTML = BAT_MODE_ICON[mode] || '';
+      }
       const pill = hero.querySelector('[data-bv-pill]');
       if (pill) pill.className = `prot-card-status bh-pill${!ok ? ' off' : b.problem ? ' bad' : ''}`;
       const arc = hero.querySelector('[data-r="gbvArc"]');
-      const frac = ok && Number.isFinite(b.v) && chem.vmax > chem.vmin ? clamp((b.v - chem.vmin) / (chem.vmax - chem.vmin), 0, 1)
+      const frac = ok && Number.isFinite(b.v) && gMax > chem.vmin ? clamp((b.v - chem.vmin) / (gMax - chem.vmin), 0, 1)
         : (ok && Number.isFinite(b.soc) ? b.soc / 100 : 0);
       const da = `${(frac * ARC_LEN).toFixed(1)} 1000`;
       if (arc && arc.getAttribute('stroke-dasharray') !== da) arc.setAttribute('stroke-dasharray', da);
@@ -1497,7 +1509,7 @@ class HaSmartChargerCard extends HTMLElement {
         bal.className = !Number.isFinite(d) ? '' : d > 0.15 ? 'bad' : d > 0.06 ? 'warn' : '';
       }
       updateBatteryArt(hero, b, {
-        v: t('v'), a: t('a'), soc: t('bat_soc'), charging: t('bat_charging'), discharging: t('bat_discharging'), na: t('bat_unavail'),
+        v: t('v'), a: t('a'), soc: t('bat_soc'), charging: t('bat_charging'), discharging: t('bat_discharging'), idle: t('bat_idle'), na: t('bat_unavail'),
         lv: t('bat_v'), li: t('bat_i'), lt: t('bat_temp')
       });
     }

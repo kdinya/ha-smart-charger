@@ -130,7 +130,7 @@ const I18N = {
     bat_saved: 'Акумулятор: {x}', bat_cleared: 'Акумулятор прибрано', bat_save_err: 'Не вдалося зберегти в Home Assistant',
     bat_hint: 'Вибір зберігається в Home Assistant для твого користувача й не скидається після перевстановлення картки.',
     bat_soc: 'Заряд', bat_ah: 'Ємність', bat_v: 'Напруга', bat_i: 'Струм', bat_p: 'Потужність', bat_temp: 'Температура',
-    bat_cycles: 'Цикли', bat_status: 'Стан', bat_charging: 'Заряджається', bat_discharging: 'Розряджається', bat_idle: 'Очікування',
+    bat_cycles: 'Цикли', bat_status: 'Стан', bat_charging: 'Заряджається', bat_discharging: 'Розряджається', bat_idle: 'Простій',
     bat_unavail: 'Немає даних', bat_open: 'Акумулятор',
     bat_run: 'Час роботи', bat_stored: 'Накопичено', bat_cells: 'Баланс комірок', bat_choose: 'Вибір акумулятора',
     bat_ok: 'В нормі', bat_problem: 'Проблема', bat_h: 'год', bat_min: 'хв', bat_kwh: 'кВт·г',
@@ -535,6 +535,13 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* Battery tab icons (colored, used by the hero panel) */
+/* Battery state chip icons: charging (bolt with up arrow), discharging (down arrow), idle (pause) */
+const BAT_MODE_ICON = {
+  chg: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M13 2 5 13h6l-1 9 9-12h-6z" fill="currentColor"/></svg>',
+  dis: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 4v13M6 12l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  idle: '<svg viewBox="0 0 24 24" width="14" height="14"><rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg>',
+  na: ''
+};
 const BAT_ICON = {
   pack: '<svg viewBox="0 0 40 48" class="bic"><defs><linearGradient id="bic-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b9bff"/><stop offset="1" stop-color="#0a5bd8"/></linearGradient></defs><rect x="13" y="1" width="14" height="6" rx="2" fill="#0f2a55"/><rect x="3" y="5" width="34" height="42" rx="8" fill="#0f2a55"/><rect x="6" y="8" width="28" height="36" rx="6" fill="url(#bic-g)"/><path d="M22 13l-8 13h6l-2 10 9-14h-6z" fill="#fff"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" class="bic"><path d="M13.5 2 4 14h7l-1.5 8L20 9.5h-7z" fill="#1d8bff"/></svg>',

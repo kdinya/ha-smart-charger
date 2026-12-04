@@ -2501,6 +2501,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 }
 /* Battery over the PSU illustration */
 .psu-bat{cursor:pointer}
+.psusvg.with-bat{margin-left:-4px;width:calc(100% + 4px)}
 .psu-bat-seg{fill:#9fb4d6;fill-opacity:.12;transition:fill .4s,fill-opacity .4s}
 .psu-bat.lvl-ok .psu-bat-seg.on{fill:#6ef53b;fill-opacity:1}
 .psu-bat.lvl-mid .psu-bat-seg.on{fill:#fbbf24;fill-opacity:1}
@@ -2508,10 +2509,16 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .psu-bat.lvl-na .psu-bat-seg.on{fill:#94a3b8;fill-opacity:.6}
 .psu-bat .psu-bat-bolt{display:none}
 .psu-bat.charging .psu-bat-bolt{display:inline;animation:psuBatBolt 1.2s ease-in-out infinite}
-.psu-bat.charging .psu-bat-seg.nx{animation:psuBatNext 1.1s ease-in-out infinite}
-.psu-bat.lvl-ok.charging .psu-bat-seg.nx{fill:#6ef53b}
-.psu-bat.lvl-mid.charging .psu-bat-seg.nx{fill:#fbbf24}
-.psu-bat.lvl-low.charging .psu-bat-seg.nx{fill:#f87171}
+.psu-bat .psu-bat-seg.chg,.psu-bat .psu-bat-seg.wave{fill:#6ef53b}
+.psu-bat.lvl-mid .psu-bat-seg.chg,.psu-bat.lvl-mid .psu-bat-seg.wave{fill:#fbbf24}
+.psu-bat.lvl-low .psu-bat-seg.chg,.psu-bat.lvl-low .psu-bat-seg.wave{fill:#f87171}
+.psu-bat.charging .psu-bat-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
+.psu-bat.charging .psu-bat-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
+.psu-bat.discharging .psu-bat-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
+.psu-bat .psu-bat-down{display:none}
+.psu-bat.discharging .psu-bat-down{display:inline;animation:batDown 1.4s ease-in-out infinite}
+.psu-bat.discharging .psu-bat-rim{stroke:#f59e0b}
+.psu-bat.charging .psu-bat-rim{stroke:#4ade80}
 .psu-bat.charging .psu-bat-rim{animation:psuBatRim 2.4s ease-in-out infinite}
 .psu-bat.lvl-low:not(.charging) #psu-bat-soc{animation:psuBatBolt 1.6s ease-in-out infinite;fill:#fecaca}
 @keyframes psuBatNext{0%,100%{fill-opacity:.15}50%{fill-opacity:1}}
@@ -2519,7 +2526,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 @keyframes psuBatBolt{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.psu-bat *{animation:none!important}}
 /* Battery page */
-.bpage{display:flex;flex-direction:column;gap:14px;max-width:860px;width:100%;margin:0 auto}
+.bpage{display:flex;flex-direction:column;gap:14px;width:100%}
 .bh-card{padding:12px 16px 14px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
 .bh-head{margin-bottom:0;gap:10px;min-width:0}
 .bh-title{min-width:0;flex:1 1 auto}
@@ -2587,9 +2594,35 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .ba-screen.lvl-na .ba-bar,.ba-screen.lvl-na .ba-cell-body{stroke:#64748b}.ba-screen.lvl-na .ba-cell-cap{fill:#64748b}
 .ba-screen.off .ba-soc,.ba-screen.off .ba-val,.ba-screen.off .ba-soc-l{fill:#64748b}
 .ba-screen.off .ba-ico,.ba-screen.off .ba-ico-t{fill:#475569}.ba-screen.off .ba-ico-o{stroke:#475569}
-.ba-screen.charging .ba-seg.nx{animation:psuBatNext 1.1s ease-in-out infinite}
-.ba-screen.lvl-ok.charging .ba-seg.nx{fill:#7cf545}.ba-screen.lvl-mid.charging .ba-seg.nx{fill:#fbbf24}.ba-screen.lvl-low.charging .ba-seg.nx{fill:#f87171}
-.ba-screen.charging .ba-bolt{animation:psuBatBolt 1.2s ease-in-out infinite}
+.ba-screen .ba-seg.chg,.ba-screen .ba-seg.wave{fill:#7cf545}
+.ba-screen.lvl-mid .ba-seg.chg,.ba-screen.lvl-mid .ba-seg.wave{fill:#fbbf24}.ba-screen.lvl-low .ba-seg.chg,.ba-screen.lvl-low .ba-seg.wave{fill:#f87171}
+.ba-screen.charging .ba-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
+.ba-screen.charging .ba-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
+.ba-screen.discharging .ba-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
+.ba-screen .ba-bolt{opacity:0;transition:opacity .3s}
+.ba-screen.charging .ba-bolt{opacity:1;animation:psuBatBolt 1.2s ease-in-out infinite}
+.ba-screen.discharging .ba-soc-l{fill:#fde68a}.ba-screen.charging .ba-soc-l{fill:#bbf7d0}.ba-screen.idle .ba-soc-l{fill:#cbd5e1}
+@keyframes batSegBlink{0%,100%{fill-opacity:1}50%{fill-opacity:.15}}
+@keyframes batSegWave{0%{fill-opacity:.08}25%,55%{fill-opacity:.85}80%,100%{fill-opacity:.08}}
+@keyframes batSegDrain{0%,100%{fill-opacity:1}50%{fill-opacity:.3}}
+.bh-card.dis .ba-svg{filter:drop-shadow(0 0 22px rgba(245,158,11,.32))}
+.bh-card.idle .ba-svg{filter:drop-shadow(0 0 16px rgba(59,130,246,.18))}
+.bh-mode{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap;flex-shrink:0;border:1px solid transparent}
+.bh-mode-ico{display:inline-flex}.bh-mode-ico:empty{display:none}
+.bh-mode.m-chg{color:#15803d;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
+.bh-mode.m-chg .bh-mode-ico{animation:bhBlink 1.2s ease-in-out infinite}
+.bh-mode.m-dis{color:#b45309;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.38)}
+.bh-mode.m-dis .bh-mode-ico{animation:batDown 1.4s ease-in-out infinite}
+.bh-mode.m-idle{color:#475569;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.28)}
+.bh-mode.m-na{display:none}
+@keyframes batDown{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+@container (min-width:1000px){
+  .bh-card{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);column-gap:16px;row-gap:10px;align-items:center}
+  .bh-card > .bh-head,.bh-card > .bh-cells{grid-column:1 / -1}
+  .bh-tiles{grid-template-columns:repeat(2,minmax(0,1fr));align-self:center}
+  .bh-tile{padding:12px 14px}
+  .bh-tv span{font-size:22px}
+}
 @keyframes bhBlink{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes bhGlow{0%,100%{box-shadow:0 6px 18px rgba(15,40,90,.14)}50%{box-shadow:0 0 0 6px rgba(74,222,128,.25),0 6px 22px rgba(34,197,94,.35)}}
 @media (prefers-reduced-motion:reduce){.bh-card *,.ba-screen *{animation:none!important}}
