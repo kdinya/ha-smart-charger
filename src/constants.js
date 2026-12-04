@@ -119,7 +119,21 @@ const I18N = {
     confirm_auto_btn: 'Увімкнути', toast_auto_on: 'Авто увімкнено', toast_auto_off: 'Авто вимкнено',
     lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
     set_minus: 'Зменшити', set_plus: 'Збільшити',
-    pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
+    pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад',
+    nav_battery: 'Акумулятор', nav_battery_s: 'АКБ', nav_settings_s: 'Налашт.',
+    bat_title: 'Акумулятор', bat_live: 'Стан акумулятора',
+    bat_no_plugin: 'Не знайдено картку BMS BLE Battery Card (ha-bms-ble-card). Встанови її через HACS і онови сторінку: акумулятори беруться саме звідти.',
+    bat_install: 'Відкрити ha-bms-ble-card',
+    bat_no_devices: 'Акумуляторів не знайдено. Підключи батарею через інтеграцію BMS_BLE-HA, яку використовує ha-bms-ble-card.',
+    bat_show: 'Показувати АКБ на зображенні БЖ', bat_remove_lbl: 'Прибрати акумулятор з картки', bat_remove: 'Прибрати',
+    bat_from_cfg: 'Акумулятор вибрано в редакторі картки. Щоб змінити його, відкрий редагування картки.',
+    bat_saved: 'Акумулятор: {x}', bat_cleared: 'Акумулятор прибрано', bat_save_err: 'Не вдалося зберегти в Home Assistant',
+    bat_hint: 'Вибір зберігається в Home Assistant для твого користувача й не скидається після перевстановлення картки.',
+    bat_soc: 'Заряд', bat_ah: 'Ємність', bat_v: 'Напруга', bat_i: 'Струм', bat_p: 'Потужність', bat_temp: 'Температура',
+    bat_cycles: 'Цикли', bat_status: 'Стан', bat_charging: 'Заряджається', bat_discharging: 'Розряджається', bat_idle: 'Очікування',
+    bat_unavail: 'Немає даних', bat_open: 'Акумулятор',
+    ed_name: 'Назва картки', ed_lang: 'Мова', ed_battery: 'Акумулятор (з ha-bms-ble-card)', ed_bat_none: '— Не вибрано —',
+    ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
   },
   en: {
     esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -234,7 +248,21 @@ const I18N = {
     confirm_auto_btn: 'Turn on', toast_auto_on: 'Auto turned on', toast_auto_off: 'Auto turned off',
     lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
     set_minus: 'Decrease', set_plus: 'Increase',
-    pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
+    pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example',
+    nav_battery: 'Battery', nav_battery_s: 'Battery', nav_settings_s: 'Settings',
+    bat_title: 'Battery', bat_live: 'Battery status',
+    bat_no_plugin: 'BMS BLE Battery Card (ha-bms-ble-card) was not found. Install it from HACS and reload the page: batteries come from it.',
+    bat_install: 'Open ha-bms-ble-card',
+    bat_no_devices: 'No batteries found. Connect the battery through the BMS_BLE-HA integration used by ha-bms-ble-card.',
+    bat_show: 'Show the battery on the PSU picture', bat_remove_lbl: 'Remove the battery from the card', bat_remove: 'Remove',
+    bat_from_cfg: 'The battery is selected in the card editor. Open the card editor to change it.',
+    bat_saved: 'Battery: {x}', bat_cleared: 'Battery removed', bat_save_err: 'Could not save to Home Assistant',
+    bat_hint: 'The choice is stored in Home Assistant for your user and survives a card reinstall.',
+    bat_soc: 'Charge', bat_ah: 'Capacity', bat_v: 'Voltage', bat_i: 'Current', bat_p: 'Power', bat_temp: 'Temperature',
+    bat_cycles: 'Cycles', bat_status: 'Status', bat_charging: 'Charging', bat_discharging: 'Discharging', bat_idle: 'Idle',
+    bat_unavail: 'No data', bat_open: 'Battery',
+    ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
+    ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
   }
 };
 

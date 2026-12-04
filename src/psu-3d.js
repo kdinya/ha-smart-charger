@@ -42,6 +42,112 @@ function psuKeyLockHits(title) {
   ).join('\n        ');
 }
 
+/* Battery drawn over the left side wall of the illustration (full PSU height); it lives inside
+   the SVG, so showing or hiding it never moves anything around the picture */
+const PSU_BAT = { x: 52, y: 84, w: 268, h: 522 };
+const PSU_BAT_WIN = { x: PSU_BAT.x + 22, y: PSU_BAT.y + 92, w: PSU_BAT.w - 44, h: PSU_BAT.h - 158 };
+
+function psuBatterySvg(data = {}) {
+  const B = PSU_BAT, W = PSU_BAT_WIN, cx = B.x + B.w / 2;
+  const font = "-apple-system,'Segoe UI',Roboto,sans-serif";
+  const txt = (id, y, size, weight, extra = '') =>
+    `<text id="${id}" x="${cx}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="#ffffff" stroke="#020617" stroke-opacity="0.55" stroke-width="${Math.max(3, size / 14).toFixed(1)}" paint-order="stroke" font-family="${font}" style="font-variant-numeric:tabular-nums"${extra}></text>`;
+  const bubbles = [[0.22, 0], [0.5, 0.9], [0.74, 0.4], [0.36, 1.5], [0.62, 2.1]].map(([fx, d], n) =>
+    `<circle class="psu-bat-bub" cx="${(W.x + W.w * fx).toFixed(1)}" cy="${W.y + W.h - 10}" r="${5 + (n % 3) * 2}" fill="#ffffff" fill-opacity="0.55" style="animation-delay:${d}s"/>`).join('');
+  return `
+        <g id="psu-bat" class="psu-bat lvl-na" visibility="${data.show ? 'visible' : 'hidden'}" data-action="nav" data-go="battery" role="button" cursor="pointer">
+          <defs>
+            <linearGradient id="psu-bat-body" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0b1220"/><stop offset="12%" stop-color="#334155"/>
+              <stop offset="30%" stop-color="#1e293b"/><stop offset="85%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-lid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-g-ok" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+            <linearGradient id="psu-bat-g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+            <linearGradient id="psu-bat-g-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#991b1b"/></linearGradient>
+            <linearGradient id="psu-bat-g-na" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+            <linearGradient id="psu-bat-shine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="45%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="psu-bat-stripes" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+              <rect width="48" height="20" fill="#ffffff" fill-opacity="0.16"/>
+            </pattern>
+            <clipPath id="psu-bat-win-clip"><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="14"/></clipPath>
+            <clipPath id="psu-bat-fill-clip"><rect id="psu-bat-fill-r" x="${W.x}" y="${W.y + W.h}" width="${W.w}" height="0"/></clipPath>
+            <filter id="psu-bat-shadow" x="-20%" y="-10%" width="140%" height="125%">
+              <feDropShadow dx="6" dy="12" stdDeviation="10" flood-color="#020617" flood-opacity="0.45"/>
+            </filter>
+          </defs>
+          <g filter="url(#psu-bat-shadow)">
+            <!-- terminals: + red, - black -->
+            <rect x="${B.x + 46}" y="${B.y - 30}" width="52" height="36" rx="7" fill="#b91c1c" stroke="#7f1d1d" stroke-width="3"/>
+            <rect x="${B.x + 54}" y="${B.y - 38}" width="36" height="14" rx="5" fill="#ef4444"/>
+            <rect x="${B.x + B.w - 98}" y="${B.y - 30}" width="52" height="36" rx="7" fill="#111827" stroke="#020617" stroke-width="3"/>
+            <rect x="${B.x + B.w - 90}" y="${B.y - 38}" width="36" height="14" rx="5" fill="#374151"/>
+            <!-- body -->
+            <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="26" fill="url(#psu-bat-body)" stroke="#020617" stroke-width="3"/>
+            <rect x="${B.x + 4}" y="${B.y + 4}" width="${B.w - 8}" height="64" rx="22" fill="url(#psu-bat-lid)"/>
+            <text x="${B.x + 72}" y="${B.y + 50}" text-anchor="middle" font-size="40" font-weight="900" fill="#fca5a5" font-family="${font}">+</text>
+            <text x="${B.x + B.w - 72}" y="${B.y + 50}" text-anchor="middle" font-size="44" font-weight="900" fill="#cbd5e1" font-family="${font}">−</text>
+            <!-- charge window -->
+            <rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="17" fill="#020617" stroke="#475569" stroke-width="2"/>
+            <g clip-path="url(#psu-bat-win-clip)">
+              <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" fill="#0b1324"/>
+              <g clip-path="url(#psu-bat-fill-clip)">
+                <rect id="psu-bat-fill" x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" fill="url(#psu-bat-g-na)"/>
+                <g class="psu-bat-anim">
+                  <rect class="psu-bat-flow" x="${W.x - 60}" y="${W.y - 60}" width="${W.w + 120}" height="${W.h + 180}" fill="url(#psu-bat-stripes)"/>
+                  ${bubbles}
+                </g>
+                <rect id="psu-bat-surf" class="psu-bat-surf" x="${W.x}" y="${W.y + W.h}" width="${W.w}" height="6" fill="#ffffff" fill-opacity="0.5"/>
+              </g>
+              ${[0.25, 0.5, 0.75].map(f => `<line x1="${W.x}" x2="${W.x + 18}" y1="${(W.y + W.h * f).toFixed(1)}" y2="${(W.y + W.h * f).toFixed(1)}" stroke="#94a3b8" stroke-opacity="0.5" stroke-width="2"/>`).join('')}
+              <rect x="${W.x + 14}" y="${W.y}" width="40" height="${W.h}" fill="url(#psu-bat-shine)"/>
+            </g>
+            <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 14} l -26 44 h 20 l -8 34 l 30 -48 h -20 z" fill="#fde047" stroke="#713f12" stroke-width="2.5" stroke-linejoin="round"/>
+            ${txt('psu-bat-soc', W.y + W.h * 0.5 + 20, 104, 900)}
+            ${txt('psu-bat-ah', W.y + W.h * 0.5 + 92, 58, 800)}
+            ${txt('psu-bat-ahu', W.y + W.h * 0.5 + 128, 26, 700)}
+            ${txt('psu-bat-sub', B.y + B.h - 26, 30, 800)}
+            <!-- body edge highlight -->
+            <rect x="${B.x + 10}" y="${B.y + 74}" width="10" height="${B.h - 100}" rx="5" fill="#ffffff" fill-opacity="0.10"/>
+          </g>
+        </g>`;
+}
+
+function psuBatFmt(n, d) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+
+/* Battery overlay update: b = { show, soc, ah, ahTotal, v, i, charging, units } */
+function updatePsuBattery(get, b) {
+  const g = get('psu-bat');
+  if (!g) return;
+  const show = !!(b && b.show);
+  const vis = show ? 'visible' : 'hidden';
+  if (g.getAttribute('visibility') !== vis) g.setAttribute('visibility', vis);
+  if (!show) return;
+  const W = PSU_BAT_WIN, U = b.units || {};
+  const soc = Number.isFinite(b.soc) ? clamp(b.soc, 0, 100) : NaN;
+  const lvl = !Number.isFinite(soc) ? 'na' : soc <= 20 ? 'low' : soc <= 50 ? 'mid' : 'ok';
+  const h = Number.isFinite(soc) ? W.h * soc / 100 : 0;
+  const set = (el, k, v) => { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
+  const fr = get('psu-bat-fill-r');
+  set(fr, 'y', (W.y + W.h - h).toFixed(1)); set(fr, 'height', h.toFixed(1));
+  set(get('psu-bat-surf'), 'y', (W.y + W.h - h - 3).toFixed(1));
+  set(get('psu-bat-fill'), 'fill', `url(#psu-bat-g-${lvl})`);
+  const cls = `psu-bat lvl-${lvl}${b.charging ? ' charging' : ''}`;
+  set(g, 'class', cls);
+  const text = (id, s) => { const el = get(id); if (el && el.textContent !== s) el.textContent = s; };
+  text('psu-bat-soc', Number.isFinite(soc) ? `${Math.round(soc)}%` : '--%');
+  text('psu-bat-ah', psuBatFmt(b.ah, Number.isFinite(b.ah) && b.ah >= 100 ? 0 : 1));
+  text('psu-bat-ahu', Number.isFinite(b.ahTotal) ? `/ ${psuBatFmt(b.ahTotal, b.ahTotal >= 100 ? 0 : 1)} ${U.ah || 'Ah'}` : (U.ah || 'Ah'));
+  const parts = [];
+  if (Number.isFinite(b.v)) parts.push(`${b.v.toFixed(2)} ${U.v || 'V'}`);
+  if (Number.isFinite(b.i)) parts.push(`${b.i > 0 ? '+' : ''}${b.i.toFixed(1)} ${U.i || 'A'}`);
+  text('psu-bat-sub', parts.join('  '));
+}
+
 function renderPsu3D(data = {}) {
   const S = PSU_SCREEN;
   const padY = 16;
@@ -146,6 +252,7 @@ function renderPsu3D(data = {}) {
         <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
           <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
         </g>
+        ${psuBatterySvg({ show: !!(data.battery && data.battery.show) })}
         ${psuLockSvg(data.keyLocked === true)}
         ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5, PSU_KNOB_LOCK_DX)}
         <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
@@ -201,6 +308,7 @@ function updatePsu3D(root, s) {
       if (tEl && tEl.textContent !== s.lockTitle) tEl.textContent = s.lockTitle;
     }
   }
+  updatePsuBattery(get, s.battery);
   const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
   if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
   const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;

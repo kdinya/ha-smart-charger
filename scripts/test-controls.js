@@ -574,4 +574,60 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.equal(calls.length, 0, 'No service call while the switch is unavailable');
 }
 
+{
+  /* Battery from ha-bms-ble-card / BMS_BLE-HA */
+  const w = ctx.window;
+  assert.ok(typeof registry.get('ha-smart-charger-editor') === 'function', 'Visual editor must be registered');
+  assert.ok(typeof Card.getConfigElement === 'function', 'Card must expose its visual editor');
+  const states = {
+    'sensor.b_soc': { state: '64', attributes: { device_class: 'battery', unit_of_measurement: '%' } },
+    'sensor.b_voltage': { state: '13.2', attributes: { device_class: 'voltage' } },
+    'sensor.b_delta_voltage': { state: '0.01', attributes: { device_class: 'voltage' } },
+    'sensor.b_current': { state: '5', attributes: { device_class: 'current' } },
+    'sensor.b_stored_charge': { state: '64', attributes: { unit_of_measurement: 'Ah' } },
+    'sensor.b_design_capacity': { state: '100', attributes: { unit_of_measurement: 'Ah' } },
+    'sensor.other': { state: '1', attributes: {} }
+  };
+  const entities = {};
+  for (const id of Object.keys(states)) entities[id] = { entity_id: id, device_id: id === 'sensor.other' ? 'x' : 'd1', platform: id === 'sensor.other' ? 'demo' : 'bms_ble' };
+  entities['sensor.b_soc'].translation_key = 'battery_level';
+  const hass = { states, entities, devices: { d1: { name: 'Battery A' }, x: { name: 'Other' } } };
+  const Editor = registry.get('ha-smart-charger-editor');
+  const ed = new Editor();
+  ed.setConfig({ type: 'custom:ha-smart-charger', name: 'XY6020L' }); ed.hass = hass;
+  assert.ok(ed.shadowRoot.innerHTML.includes('Battery A') && !ed.shadowRoot.innerHTML.includes('>Other<'), 'Editor offers only BMS_BLE-HA devices');
+  assert.ok(ed.shadowRoot.innerHTML.includes('https://github.com/kdinya/ha-bms-ble-card'), 'Editor asks to install ha-bms-ble-card when it is missing');
+  const bc = Object.create(Card.prototype);
+  bc._hass = hass; bc._batEntsCache = null; bc._batUser = null;
+  bc._cfg = { battery: { device_id: 'd1' } };
+  const ents = bc._batEnts();
+  assert.equal(ents.soc, 'sensor.b_soc'); assert.equal(ents.voltage, 'sensor.b_voltage', 'Cell delta voltage is not the pack voltage');
+  assert.equal(ents.stored_ah, 'sensor.b_stored_charge'); assert.equal(ents.design_ah, 'sensor.b_design_capacity');
+  const b = bc._batInfo();
+  assert.equal(b.soc, 64); assert.equal(b.ah, 64); assert.ok(b.charging, 'Positive current means charging'); assert.ok(b.show);
+  bc._cfg = { battery: { device_id: 'd1', entities: { soc: 'sensor.other' } } }; bc._batEntsCache = null;
+  assert.equal(bc._batEnts().soc, 'sensor.other', 'Manual override wins');
+  const render = w.renderPsu3D;
+  const hidden = render({ espOnline: true });
+  assert.ok(hidden.includes('id="psu-bat"') && /id="psu-bat"[^>]*visibility="hidden"/.test(hidden), 'Battery overlay hidden without a battery');
+  assert.ok(/id="psu-bat"[^>]*visibility="visible"/.test(render({ espOnline: true, battery: { show: true } })), 'Battery overlay shown when chosen');
+
+  const c = Object.create(Card.prototype);
+  c._hass = hass; c._batEntsCache = null;
+  c._cfg = { name: 'XY6020L', battery: { device_id: 'd1' } }; c._batUser = { device_id: 'zzz' };
+  assert.equal(c._batCfg().device_id, 'd1', 'Card configuration (visual editor) wins');
+  assert.equal(c._batCfg().source, 'config');
+  c._cfg = { name: 'XY6020L' };
+  assert.equal(c._batCfg().device_id, 'zzz', 'Battery tab choice is used without a configured battery');
+  const saved = []; const toasts = [];
+  c._hass = { ...hass, callWS: m => { saved.push(m); return Promise.resolve(); } };
+  c._toast = m => toasts.push(m); c._save = () => {}; c._update = () => {}; c._renderBattery = () => {};
+  c._cfg = { name: 'XY6020L', language: 'uk' }; c._lang = 'uk'; c._batUser = null;
+  c._setBattery({ device_id: 'd1' });
+  assert.equal(saved[0].type, 'frontend/set_user_data', 'Battery tab choice is stored in Home Assistant user data');
+  assert.equal(saved[0].key, 'ha-smart-charger:battery:XY6020L');
+  assert.equal(saved[0].value.device_id, 'd1');
+  assert.ok(src.includes('data-go="${go}"') && src.includes("'battery', 'nav_battery', 'battery'"), 'Battery tab follows Settings in the navigation');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

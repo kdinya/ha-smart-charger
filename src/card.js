@@ -20,6 +20,7 @@ class HaSmartChargerCard extends HTMLElement {
     this._samples = []; this._events = []; this._tab = 'chart'; this._lockedV = true; this._lockedA = true;
     this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
     this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._autoLockTimer = null; this._resolvedEntities = {};
+    this._batUser = null; this._batUserLoaded = false; this._batSig = ''; this._batEntsCache = null;
     this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
   }
 
@@ -39,6 +40,8 @@ class HaSmartChargerCard extends HTMLElement {
     this._events = this._load('events', []);
     this._cSel = this._load('csel', ['voltage', 'current', 'power']);
     this._cWin = [15, 60, 360, 1440].includes(this._load('cwin', 60)) ? this._load('cwin', 60) : 60;
+    /* battery choice from the Battery tab: local copy for an instant first paint, Home Assistant user data is the source */
+    this._batUser = this._load('battery', null); this._batUserLoaded = false; this._batEntsCache = null; this._batSig = '';
     this._build();
     this._update();
   }
@@ -46,6 +49,7 @@ class HaSmartChargerCard extends HTMLElement {
      state object of an entity only when that entity changes, so a reference check is enough. */
   set hass(hass) {
     const prev = this._hass; this._hass = hass;
+    this._ensureBatUser();
     if (!this._built) return;
     if (prev && !this._changed(prev, hass)) return;
     this._update(); this._loadHistory();
@@ -58,6 +62,8 @@ class HaSmartChargerCard extends HTMLElement {
       const id = this._ent(k); if (id) ids.add(id);
     }
     if (this._page === 'settings') for (const id of this._deviceEntities()) ids.add(id);
+    for (const id of Object.values(this._batEnts())) if (id) ids.add(id);
+    if (this._page === 'battery') for (const d of bmsDevices(this._hass)) { const id = bmsEntities(this._hass, d.id).soc; if (id) ids.add(id); }
     this._watch = [...ids]; this._watchT = now; this._watchPage = this._page;
     return this._watch;
   }
@@ -71,6 +77,7 @@ class HaSmartChargerCard extends HTMLElement {
   getCardSize() { return 12; }
   getGridOptions() { return { columns: 12, rows: 'auto', min_columns: 6 }; }
   static getStubConfig() { return { type: 'custom:ha-smart-charger', name: 'XY6020L' }; }
+  static getConfigElement() { return document.createElement('ha-smart-charger-editor'); }
   connectedCallback() {
     /* time-based parts (samples, session timer, offline grace) refresh even when no entity changes */
     clearInterval(this._timer);
@@ -79,6 +86,10 @@ class HaSmartChargerCard extends HTMLElement {
     this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
     document.addEventListener('pointerdown', this._docDown, true);
     if (this._built) this._observeLayout();
+    /* ha-bms-ble-card may be loaded after this card: refresh the Battery tab once it is defined */
+    if (typeof customElements !== 'undefined' && customElements.whenDefined) {
+      customElements.whenDefined(BMS_CARD_TAG).then(() => { this._batSig = ''; if (this._page === 'battery') this._renderBattery(); }).catch(() => {});
+    }
   }
   disconnectedCallback() {
     clearInterval(this._timer);
@@ -254,10 +265,12 @@ class HaSmartChargerCard extends HTMLElement {
     }).join('');
     const nav = [
       ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
-      ['gear', 'nav_settings', 'settings']
+      ['gear', 'nav_settings', 'settings'], ['battery', 'nav_battery', 'battery']
     ];
+    /* narrow screens hide the icons and use short labels where the full one does not fit */
+    const navShort = { settings: 'nav_settings_s', battery: 'nav_battery_s' };
     const navHtml = nav.map(([ic, lb, go]) =>
-      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl">${esc(t(lb))}</span></button>`).join('');
+      `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl${navShort[go] ? ' has-s' : ''}">${esc(t(lb))}</span>${navShort[go] ? `<span class="nl-s">${esc(t(navShort[go]))}</span>` : ''}</button>`).join('');
     const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
       `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
     const name = this._cfg.name || 'XY6020L';
@@ -444,6 +457,10 @@ class HaSmartChargerCard extends HTMLElement {
   <div class="page" data-page="settings">
     <section class="spage" data-r="setBody"></section>
   </div>
+
+  <div class="page" data-page="battery">
+    <section class="bpage" data-r="batBody"></section>
+  </div>
   </main></div></div>
   <div class="modal" data-r="modal"></div><div class="c-dropdown-popover" data-r="dropPopover"></div><div class="toast" data-r="toast" role="status"></div>
 </ha-card>`;
@@ -534,7 +551,7 @@ class HaSmartChargerCard extends HTMLElement {
 
   /* ---- actions ---- */
   _action(a, el) {
-    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle'].includes(a)) return undefined; /* read-only: no service calls */
+    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show'].includes(a)) return undefined; /* read-only: no service calls */
     switch (a) {
       case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
@@ -542,6 +559,9 @@ class HaSmartChargerCard extends HTMLElement {
       case 'clear': return this._press('clear_protection');
       case 'toggle_key_lock': return this._toggleKeyLock();
       case 'toggle_auto_on': return this._toggleAutoOn();
+      case 'bat-pick': return this._setBattery({ device_id: el.dataset.dev });
+      case 'bat-clear': return this._setBattery({ device_id: '' });
+      case 'bat-show': return this._setBattery({ show: !this._batCfg().show });
       case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
       case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
       case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -798,12 +818,13 @@ class HaSmartChargerCard extends HTMLElement {
     return this._showPage(go);
   }
   _showPage(page) {
-    this._page = ['home', 'charts', 'profiles', 'settings'].includes(page) ? page : 'home';
+    this._page = ['home', 'charts', 'profiles', 'settings', 'battery'].includes(page) ? page : 'home';
     this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
     this.shadowRoot.querySelectorAll('.nav button, .mnav button').forEach(b => b.classList.toggle('active', b.dataset.go === this._page));
     if (this._page === 'charts') { this._renderSeriesPicker(); this._loadChartHistory(); this._drawBig(true); }
     if (this._page === 'settings') { this._setSig = ''; this._updateSettings(); }
     if (this._page === 'profiles') { this._profSig = ''; this._renderProfiles(); }
+    if (this._page === 'battery') { this._batSig = ''; this._watch = null; this._renderBattery(); }
     if (this._page === 'home') { this._drawChart(true); requestAnimationFrame(() => this._alignTop()); }
   }
 
@@ -931,7 +952,8 @@ class HaSmartChargerCard extends HTMLElement {
       on: s.on,
       profileSlot: profSlot,
       keyLocked: this._moduleLocked(),
-      lockTitle: this._t(this._moduleLocked() ? 'key_lock_title_on' : 'key_lock_title_off')
+      lockTitle: this._t(this._moduleLocked() ? 'key_lock_title_on' : 'key_lock_title_off'),
+      battery: this._batOverlay()
     });
 
     if (r.psuProfText) {
@@ -1043,6 +1065,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (this._page === 'charts') this._drawBig();
     if (this._page === 'settings') this._updateSettings();
     if (this._page === 'profiles') this._renderProfiles();
+    if (this._page === 'battery') this._renderBattery();
     if (this._pm) this._pmRefresh();
   }
 
@@ -1296,6 +1319,112 @@ class HaSmartChargerCard extends HTMLElement {
   }
 
   /* ---- settings page: every ESPHome entity of the device ---- */
+  /* ---- battery (ha-bms-ble-card / BMS_BLE-HA) ---- */
+  _batKey() { return `${BAT_STORE_PREFIX}${this._cfg?.name || 'XY6020L'}`; }
+  /* Loads the Battery tab choice from Home Assistant user data once per configuration */
+  _ensureBatUser() {
+    if (this._batUserLoaded || !this._cfg || !this._hass?.callWS) return;
+    this._batUserLoaded = true;
+    const key = this._batKey(), hass = this._hass;
+    batLoadUser(hass, key).then(v => {
+      if (key !== this._batKey()) return;
+      if (v) { this._batUser = v; this._save('battery', v); }
+      else if (this._batUser && this._batUser.device_id) batSaveUser(hass, key, this._batUser).catch(() => {});
+      this._batEntsCache = null; this._watch = null; this._batSig = '';
+      this._update();
+      if (this._page === 'battery') this._renderBattery();
+    });
+  }
+  /* The card configuration (visual editor / YAML) wins over the Battery tab choice */
+  _batCfg() {
+    const c = this._cfg?.battery;
+    if (c && typeof c === 'object' && c.device_id) {
+      return { device_id: String(c.device_id), show: c.show !== false, entities: c.entities || {}, source: 'config' };
+    }
+    const u = this._batUser || {};
+    return { device_id: u.device_id ? String(u.device_id) : '', show: u.show !== false, entities: c && typeof c === 'object' ? (c.entities || {}) : {}, source: 'user' };
+  }
+  _batEnts() {
+    const cfg = this._batCfg(), hass = this._hass;
+    if (!cfg.device_id || !hass) return {};
+    const c = this._batEntsCache;
+    /* rebuilt when the registry changes; an incomplete match is retried every ENT_RETRY_MS */
+    if (c && c.dev === cfg.device_id && c.reg === hass.entities && (c.full || Date.now() - c.t < ENT_RETRY_MS)) return c.ents;
+    const ents = bmsEntities(hass, cfg.device_id, cfg.entities);
+    this._batEntsCache = { dev: cfg.device_id, reg: hass.entities, t: Date.now(), full: !!(ents.soc && ents.voltage && ents.current), ents };
+    return ents;
+  }
+  _batInfo() {
+    const cfg = this._batCfg();
+    const st = batteryState(this._hass, this._batEnts());
+    return { ...st, configured: !!cfg.device_id, show: !!cfg.device_id && cfg.show, name: cfg.device_id ? bmsDeviceName(this._hass, cfg.device_id) : '', cfg };
+  }
+  _batOverlay() {
+    const b = this._batInfo();
+    return { show: b.show, soc: b.soc, ah: b.ah, ahTotal: b.ahTotal, v: b.v, i: b.i, charging: b.charging,
+      units: { v: this._t('v'), i: this._t('a'), ah: this._t('ahs') } };
+  }
+  _setBattery(patch) {
+    const cfg = this._batCfg();
+    if (cfg.source === 'config') { this._toast(this._t('bat_from_cfg')); return; }
+    const next = { ...(this._batUser || {}), ...patch };
+    if (!next.device_id) delete next.device_id;
+    this._batUser = next; this._save('battery', next);
+    this._batEntsCache = null; this._watch = null; this._batSig = '';
+    const msg = patch.device_id ? this._t('bat_saved', { x: bmsDeviceName(this._hass, patch.device_id) })
+      : ('device_id' in patch ? this._t('bat_cleared') : '');
+    batSaveUser(this._hass, this._batKey(), next).then(() => { if (msg) this._toast(msg); })
+      .catch(() => this._toast(this._t('bat_save_err')));
+    this._update();
+    this._renderBattery();
+  }
+  _renderBattery() {
+    const body = this._r.batBody; if (!body || !this._hass) return;
+    const t = (k, p) => this._t(k, p);
+    const cfg = this._batCfg(), plugin = bmsPluginInstalled();
+    const devices = bmsDevices(this._hass);
+    if (cfg.device_id && !devices.some(d => d.id === cfg.device_id)) devices.push({ id: cfg.device_id, name: bmsDeviceName(this._hass, cfg.device_id) });
+    const locked = cfg.source === 'config';
+    const sig = JSON.stringify([plugin, devices, cfg.device_id, cfg.show, cfg.source, this._lang]);
+    if (sig !== this._batSig) {
+      this._batSig = sig;
+      const list = devices.length ? `<div class="bat-list">${devices.map(d => {
+        const sel = d.id === cfg.device_id;
+        return `<button type="button" class="bat-item${sel ? ' act' : ''}" data-action="bat-pick" data-dev="${esc(d.id)}" aria-pressed="${sel}"${locked ? ' disabled' : ''}>` +
+          `<span class="bat-item-ico">${ICON.battery}</span><span class="bat-item-name">${esc(d.name)}</span>` +
+          `<span class="bat-item-soc" data-bsoc="${esc(d.id)}">—</span><span class="bat-item-chk">${sel ? ICON.check : ''}</span></button>`;
+      }).join('')}</div>` : `<p class="sempty">${esc(t('bat_no_devices'))}</p>`;
+      const opts = cfg.device_id ? `
+        <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
+        `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
+        (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
+      const tiles = cfg.device_id ? `<div class="glass sgrp"><h3 data-bv="name">${esc(bmsDeviceName(this._hass, cfg.device_id))}</h3><div class="bat-tiles">` +
+        [['soc', 'bat_soc', ' big'], ['ah', 'bat_ah', ' big'], ['v', 'bat_v', ''], ['i', 'bat_i', ''], ['p', 'bat_p', ''], ['temp', 'bat_temp', ''], ['cycles', 'bat_cycles', ''], ['status', 'bat_status', '']]
+          .map(([k, l, c]) => `<div class="bat-tile${c}"><span>${esc(t(l))}</span><b data-bv="${k}">—</b></div>`).join('') + '</div></div>' : '';
+      body.innerHTML = `<div class="glass sgrp"><h3>${esc(t('bat_title'))}</h3>` +
+        (plugin ? '' : `<div class="bat-note warn"><span>${esc(t('bat_no_plugin'))}</span><a class="bat-link" href="${BMS_REPO_URL}" target="_blank" rel="noopener noreferrer">${ICON.battery}${esc(t('bat_install'))}</a></div>`) +
+        (locked ? `<p class="bat-note">${esc(t('bat_from_cfg'))}</p>` : '') +
+        list + opts + `<p class="bat-hint">${esc(t('bat_hint'))}</p></div>` + tiles;
+    }
+    /* live values */
+    body.querySelectorAll('[data-bsoc]').forEach(el => {
+      const soc = bmsNum(this._hass, bmsEntities(this._hass, el.dataset.bsoc).soc);
+      this._txt(el, Number.isFinite(soc) ? `${Math.round(soc)}%` : '—');
+    });
+    if (!cfg.device_id) return;
+    const b = this._batInfo(), f = (n, d, u) => Number.isFinite(n) ? `${n.toFixed(d)}${u ? ` ${u}` : ''}` : '—';
+    const vals = {
+      soc: Number.isFinite(b.soc) ? `${Math.round(b.soc)}%` : '—',
+      ah: Number.isFinite(b.ah) ? `${b.ah.toFixed(1)}${Number.isFinite(b.ahTotal) ? ` / ${b.ahTotal.toFixed(0)}` : ''} ${t('ahs')}` : '—',
+      v: f(b.v, 2, t('v')), i: Number.isFinite(b.i) ? `${b.i > 0 ? '+' : ''}${b.i.toFixed(2)} ${t('a')}` : '—',
+      p: f(b.p, 1, t('w')), temp: f(b.temp, 1, '°C'), cycles: f(b.cycles, 0, ''),
+      status: !b.available ? t('bat_unavail') : t(b.charging ? 'bat_charging' : b.discharging ? 'bat_discharging' : 'bat_idle')
+    };
+    body.querySelectorAll('b[data-bv]').forEach(el => this._txt(el, vals[el.dataset.bv] ?? '—'));
+    const stEl = body.querySelector('b[data-bv="status"]');
+    if (stEl) { stEl.classList.toggle('chg', b.available && b.charging); stEl.classList.toggle('dis', b.available && b.discharging); }
+  }
+
   _deviceEntities() {
     const states = this._hass?.states || {}, reg = this._hass?.entities;
     const anchor = ['voltage', 'output', 'voltage_set', 'link', 'esp_status'].map(k => this._ent(k)).find(id => id && states[id]);
@@ -2180,7 +2309,89 @@ class HaSmartChargerCard extends HTMLElement {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/*  Visual editor                                                      */
+/* ------------------------------------------------------------------ */
+/* Everything chosen here is written to the card configuration of the dashboard, so it
+   survives a reinstall or update of the plugin. */
+class HaSmartChargerCardEditor extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: 'open' }); this._config = null; this._hass = null; this._sig = ''; this._sent = ''; }
+  setConfig(config) {
+    this._config = { ...(config || {}) };
+    if (JSON.stringify(this._config) === this._sent) return; /* our own change coming back */
+    this._render();
+  }
+  set hass(hass) {
+    this._hass = hass;
+    const sig = JSON.stringify([bmsPluginInstalled(), bmsDevices(hass)]);
+    if (sig !== this._sig) this._render();
+  }
+  connectedCallback() {
+    if (typeof customElements !== 'undefined' && customElements.whenDefined) {
+      customElements.whenDefined(BMS_CARD_TAG).then(() => this._render()).catch(() => {});
+    }
+  }
+  _t(k) {
+    const lang = I18N[this._config?.language] ? this._config.language : 'uk';
+    return (I18N[lang] || I18N.uk)[k] ?? I18N.uk[k] ?? k;
+  }
+  _render() {
+    if (!this._config) return;
+    const t = k => this._t(k), c = this._config;
+    const plugin = bmsPluginInstalled(), devices = bmsDevices(this._hass);
+    this._sig = JSON.stringify([plugin, devices]);
+    const bat = c.battery && typeof c.battery === 'object' ? c.battery : {};
+    const dev = bat.device_id ? String(bat.device_id) : '';
+    if (dev && !devices.some(d => d.id === dev)) devices.push({ id: dev, name: bmsDeviceName(this._hass, dev) });
+    const lang = I18N[c.language] ? c.language : 'uk';
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:block}
+      .ed{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+      label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--primary-text-color)}
+      input[type=text],select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--divider-color,#c7d2e0);background:var(--card-background-color,#fff);color:var(--primary-text-color)}
+      .chk{flex-direction:row;align-items:center;gap:10px}
+      .sec{border-top:1px solid var(--divider-color,#e2e8f0);padding-top:12px;display:flex;flex-direction:column;gap:12px}
+      .sec h4{margin:0;font-size:15px}
+      .warn{padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;line-height:1.45}
+      .warn a{color:#0a7cff;font-weight:600}
+      .hint{margin:0;font-size:12px;line-height:1.45;color:var(--secondary-text-color,#64748b)}
+    </style>
+    <div class="ed">
+      <label>${esc(t('ed_name'))}<input type="text" data-k="name" value="${esc(c.name ?? 'XY6020L')}"></label>
+      <label>${esc(t('ed_lang'))}<select data-k="language">
+        <option value="uk"${lang === 'uk' ? ' selected' : ''}>Українська</option><option value="en"${lang === 'en' ? ' selected' : ''}>English</option>
+      </select></label>
+      <div class="sec">
+        <h4>${esc(t('ed_battery'))}</h4>
+        ${plugin ? '' : `<div class="warn">${esc(t('bat_no_plugin'))} <a href="${BMS_REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(t('bat_install'))}</a></div>`}
+        ${devices.length ? `<select data-k="battery">
+          <option value="">${esc(t('ed_bat_none'))}</option>
+          ${devices.map(d => `<option value="${esc(d.id)}"${d.id === dev ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}
+        </select>` : `<p class="hint">${esc(t('bat_no_devices'))}</p>`}
+        ${dev ? `<label class="chk"><input type="checkbox" data-k="battery_show"${bat.show !== false ? ' checked' : ''}>${esc(t('bat_show'))}</label>` : ''}
+        <p class="hint">${esc(t('ed_bat_hint'))}</p>
+      </div>
+    </div>`;
+    this.shadowRoot.querySelectorAll('[data-k]').forEach(el => el.addEventListener('change', () => this._change(el)));
+  }
+  _change(el) {
+    const c = { ...this._config }, k = el.dataset.k;
+    if (k === 'name') { const v = el.value.trim(); if (v) c.name = v; else delete c.name; }
+    else if (k === 'language') c.language = el.value;
+    else if (k === 'battery' || k === 'battery_show') {
+      const bat = { ...(c.battery && typeof c.battery === 'object' ? c.battery : {}) };
+      if (k === 'battery') { if (el.value) bat.device_id = el.value; else { delete bat.device_id; delete bat.show; } }
+      else if (el.checked) delete bat.show; else bat.show = false;
+      if (Object.keys(bat).length) c.battery = bat; else delete c.battery;
+    }
+    this._config = c; this._sent = JSON.stringify(c);
+    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: c }, bubbles: true, composed: true }));
+    if (k === 'battery' || k === 'language') this._render();
+  }
+}
+
 if (!customElements.get('ha-smart-charger')) customElements.define('ha-smart-charger', HaSmartChargerCard);
+if (!customElements.get('ha-smart-charger-editor')) customElements.define('ha-smart-charger-editor', HaSmartChargerCardEditor);
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === 'ha-smart-charger')) {
   window.customCards.push({ type: 'ha-smart-charger', name: 'XY6020L Smart Charger Card', description: 'Standalone XY6020L power supply and battery charger card', preview: true });

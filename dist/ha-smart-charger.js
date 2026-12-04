@@ -129,7 +129,21 @@
       confirm_auto_btn: 'Увімкнути', toast_auto_on: 'Авто увімкнено', toast_auto_off: 'Авто вимкнено',
       lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
       set_minus: 'Зменшити', set_plus: 'Збільшити',
-      pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад'
+      pi_what: 'Що це', pi_how: 'Як працює', pi_tip: 'Порада', pi_warn: 'Увага', pi_ex: 'Приклад',
+      nav_battery: 'Акумулятор', nav_battery_s: 'АКБ', nav_settings_s: 'Налашт.',
+      bat_title: 'Акумулятор', bat_live: 'Стан акумулятора',
+      bat_no_plugin: 'Не знайдено картку BMS BLE Battery Card (ha-bms-ble-card). Встанови її через HACS і онови сторінку: акумулятори беруться саме звідти.',
+      bat_install: 'Відкрити ha-bms-ble-card',
+      bat_no_devices: 'Акумуляторів не знайдено. Підключи батарею через інтеграцію BMS_BLE-HA, яку використовує ha-bms-ble-card.',
+      bat_show: 'Показувати АКБ на зображенні БЖ', bat_remove_lbl: 'Прибрати акумулятор з картки', bat_remove: 'Прибрати',
+      bat_from_cfg: 'Акумулятор вибрано в редакторі картки. Щоб змінити його, відкрий редагування картки.',
+      bat_saved: 'Акумулятор: {x}', bat_cleared: 'Акумулятор прибрано', bat_save_err: 'Не вдалося зберегти в Home Assistant',
+      bat_hint: 'Вибір зберігається в Home Assistant для твого користувача й не скидається після перевстановлення картки.',
+      bat_soc: 'Заряд', bat_ah: 'Ємність', bat_v: 'Напруга', bat_i: 'Струм', bat_p: 'Потужність', bat_temp: 'Температура',
+      bat_cycles: 'Цикли', bat_status: 'Стан', bat_charging: 'Заряджається', bat_discharging: 'Розряджається', bat_idle: 'Очікування',
+      bat_unavail: 'Немає даних', bat_open: 'Акумулятор',
+      ed_name: 'Назва картки', ed_lang: 'Мова', ed_battery: 'Акумулятор (з ha-bms-ble-card)', ed_bat_none: '— Не вибрано —',
+      ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
     },
     en: {
       esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -244,7 +258,21 @@
       confirm_auto_btn: 'Turn on', toast_auto_on: 'Auto turned on', toast_auto_off: 'Auto turned off',
       lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
       set_minus: 'Decrease', set_plus: 'Increase',
-      pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example'
+      pi_what: 'What it is', pi_how: 'How it works', pi_tip: 'Tip', pi_warn: 'Caution', pi_ex: 'Example',
+      nav_battery: 'Battery', nav_battery_s: 'Battery', nav_settings_s: 'Settings',
+      bat_title: 'Battery', bat_live: 'Battery status',
+      bat_no_plugin: 'BMS BLE Battery Card (ha-bms-ble-card) was not found. Install it from HACS and reload the page: batteries come from it.',
+      bat_install: 'Open ha-bms-ble-card',
+      bat_no_devices: 'No batteries found. Connect the battery through the BMS_BLE-HA integration used by ha-bms-ble-card.',
+      bat_show: 'Show the battery on the PSU picture', bat_remove_lbl: 'Remove the battery from the card', bat_remove: 'Remove',
+      bat_from_cfg: 'The battery is selected in the card editor. Open the card editor to change it.',
+      bat_saved: 'Battery: {x}', bat_cleared: 'Battery removed', bat_save_err: 'Could not save to Home Assistant',
+      bat_hint: 'The choice is stored in Home Assistant for your user and survives a card reinstall.',
+      bat_soc: 'Charge', bat_ah: 'Capacity', bat_v: 'Voltage', bat_i: 'Current', bat_p: 'Power', bat_temp: 'Temperature',
+      bat_cycles: 'Cycles', bat_status: 'Status', bat_charging: 'Charging', bat_discharging: 'Discharging', bat_idle: 'Idle',
+      bat_unavail: 'No data', bat_open: 'Battery',
+      ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
+      ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
     }
   };
 
@@ -2988,6 +3016,55 @@
     .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
     .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
+  /* Battery over the PSU illustration */
+  .psu-bat{cursor:pointer}
+  .psu-bat .psu-bat-anim,.psu-bat .psu-bat-bolt{display:none}
+  .psu-bat.charging .psu-bat-anim,.psu-bat.charging .psu-bat-bolt{display:inline}
+  .psu-bat.charging .psu-bat-flow{animation:psuBatFlow 1.4s linear infinite}
+  .psu-bat.charging .psu-bat-bub{animation:psuBatRise 2.6s ease-in infinite;transform-box:fill-box}
+  .psu-bat.charging .psu-bat-bolt{animation:psuBatBolt 1.2s ease-in-out infinite}
+  .psu-bat.charging .psu-bat-surf{animation:psuBatSurf 1.2s ease-in-out infinite}
+  .psu-bat.lvl-low:not(.charging) #psu-bat-soc{animation:psuBatBolt 1.6s ease-in-out infinite}
+  @keyframes psuBatFlow{from{transform:translateY(0)}to{transform:translateY(-55.4px)}}
+  @keyframes psuBatRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-320px);opacity:0}}
+  @keyframes psuBatBolt{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes psuBatSurf{0%,100%{opacity:.25}50%{opacity:.8}}
+  @media (prefers-reduced-motion:reduce){.psu-bat *{animation:none!important}}
+  /* Battery page */
+  .bpage{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+  .bat-note{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(10,124,255,.08);color:#1e3a8a;font-size:13px;line-height:1.45}
+  .bat-note.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .bat-link{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:#0a7cff;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+  .bat-link svg{width:16px;height:16px;flex-shrink:0}
+  .bat-list{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+  .bat-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(148,180,220,.55);background:rgba(255,255,255,.7);color:#0f172a;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box}
+  .bat-item:disabled{cursor:default;opacity:.7}
+  .bat-item.act{border-color:#0a7cff;background:rgba(10,124,255,.1);box-shadow:0 0 0 2px rgba(10,124,255,.18)}
+  .bat-item-ico{display:inline-flex;color:#12b455}.bat-item-ico svg{width:20px;height:20px}
+  .bat-item-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bat-item-soc{color:#475569;font-variant-numeric:tabular-nums}
+  .bat-item-chk{display:inline-flex;width:18px;color:#0a7cff}.bat-item-chk svg{width:18px;height:18px}
+  .bat-hint{margin:8px 0 0;color:#64748b;font-size:12px;line-height:1.4}
+  .bat-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bat-tile{padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.65);border:1px solid rgba(180,205,235,.55);display:flex;flex-direction:column;gap:2px;min-width:0}
+  .bat-tile span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.02em}
+  .bat-tile b{font-size:18px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bat-tile.big{grid-column:span 2}
+  .bat-tile.big b{font-size:26px}
+  .bat-tile b.chg{color:#12b455}.bat-tile b.dis{color:#d97706}
+  .nav button .nl-s{display:none}
+  @media (max-width: 820px){.nav{grid-template-columns:repeat(5,1fr)}}
+  @container (max-width: 760px){.nav{grid-template-columns:repeat(5,1fr)}}
+  @media (max-width: 480px){
+    .nav button .ni{display:none}
+    .nav button .nl.has-s{display:none}
+    .nav button .nl-s{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  @container (max-width: 440px){
+    .nav button .ni{display:none}
+    .nav button .nl.has-s{display:none}
+    .nav button .nl-s{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
   `;
 
 
@@ -3034,6 +3111,112 @@
     return [['psu-hit-btn', PSU_BTN], ['psu-hit-knob', PSU_KNOB]].map(([id, c]) =>
       `<circle id="${id}" class="psu-hit" data-action="toggle_key_lock" role="button" aria-label="${tt}" cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="#000" fill-opacity="0" pointer-events="all"><title>${tt}</title></circle>`
     ).join('\n        ');
+  }
+
+  /* Battery drawn over the left side wall of the illustration (full PSU height); it lives inside
+     the SVG, so showing or hiding it never moves anything around the picture */
+  const PSU_BAT = { x: 52, y: 84, w: 268, h: 522 };
+  const PSU_BAT_WIN = { x: PSU_BAT.x + 22, y: PSU_BAT.y + 92, w: PSU_BAT.w - 44, h: PSU_BAT.h - 158 };
+
+  function psuBatterySvg(data = {}) {
+    const B = PSU_BAT, W = PSU_BAT_WIN, cx = B.x + B.w / 2;
+    const font = "-apple-system,'Segoe UI',Roboto,sans-serif";
+    const txt = (id, y, size, weight, extra = '') =>
+      `<text id="${id}" x="${cx}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="#ffffff" stroke="#020617" stroke-opacity="0.55" stroke-width="${Math.max(3, size / 14).toFixed(1)}" paint-order="stroke" font-family="${font}" style="font-variant-numeric:tabular-nums"${extra}></text>`;
+    const bubbles = [[0.22, 0], [0.5, 0.9], [0.74, 0.4], [0.36, 1.5], [0.62, 2.1]].map(([fx, d], n) =>
+      `<circle class="psu-bat-bub" cx="${(W.x + W.w * fx).toFixed(1)}" cy="${W.y + W.h - 10}" r="${5 + (n % 3) * 2}" fill="#ffffff" fill-opacity="0.55" style="animation-delay:${d}s"/>`).join('');
+    return `
+          <g id="psu-bat" class="psu-bat lvl-na" visibility="${data.show ? 'visible' : 'hidden'}" data-action="nav" data-go="battery" role="button" cursor="pointer">
+            <defs>
+              <linearGradient id="psu-bat-body" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0b1220"/><stop offset="12%" stop-color="#334155"/>
+                <stop offset="30%" stop-color="#1e293b"/><stop offset="85%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+              </linearGradient>
+              <linearGradient id="psu-bat-lid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+              <linearGradient id="psu-bat-g-ok" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+              <linearGradient id="psu-bat-g-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+              <linearGradient id="psu-bat-g-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#991b1b"/></linearGradient>
+              <linearGradient id="psu-bat-g-na" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+              <linearGradient id="psu-bat-shine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="45%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+              <pattern id="psu-bat-stripes" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+                <rect width="48" height="20" fill="#ffffff" fill-opacity="0.16"/>
+              </pattern>
+              <clipPath id="psu-bat-win-clip"><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="14"/></clipPath>
+              <clipPath id="psu-bat-fill-clip"><rect id="psu-bat-fill-r" x="${W.x}" y="${W.y + W.h}" width="${W.w}" height="0"/></clipPath>
+              <filter id="psu-bat-shadow" x="-20%" y="-10%" width="140%" height="125%">
+                <feDropShadow dx="6" dy="12" stdDeviation="10" flood-color="#020617" flood-opacity="0.45"/>
+              </filter>
+            </defs>
+            <g filter="url(#psu-bat-shadow)">
+              <!-- terminals: + red, - black -->
+              <rect x="${B.x + 46}" y="${B.y - 30}" width="52" height="36" rx="7" fill="#b91c1c" stroke="#7f1d1d" stroke-width="3"/>
+              <rect x="${B.x + 54}" y="${B.y - 38}" width="36" height="14" rx="5" fill="#ef4444"/>
+              <rect x="${B.x + B.w - 98}" y="${B.y - 30}" width="52" height="36" rx="7" fill="#111827" stroke="#020617" stroke-width="3"/>
+              <rect x="${B.x + B.w - 90}" y="${B.y - 38}" width="36" height="14" rx="5" fill="#374151"/>
+              <!-- body -->
+              <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="26" fill="url(#psu-bat-body)" stroke="#020617" stroke-width="3"/>
+              <rect x="${B.x + 4}" y="${B.y + 4}" width="${B.w - 8}" height="64" rx="22" fill="url(#psu-bat-lid)"/>
+              <text x="${B.x + 72}" y="${B.y + 50}" text-anchor="middle" font-size="40" font-weight="900" fill="#fca5a5" font-family="${font}">+</text>
+              <text x="${B.x + B.w - 72}" y="${B.y + 50}" text-anchor="middle" font-size="44" font-weight="900" fill="#cbd5e1" font-family="${font}">−</text>
+              <!-- charge window -->
+              <rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="17" fill="#020617" stroke="#475569" stroke-width="2"/>
+              <g clip-path="url(#psu-bat-win-clip)">
+                <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" fill="#0b1324"/>
+                <g clip-path="url(#psu-bat-fill-clip)">
+                  <rect id="psu-bat-fill" x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" fill="url(#psu-bat-g-na)"/>
+                  <g class="psu-bat-anim">
+                    <rect class="psu-bat-flow" x="${W.x - 60}" y="${W.y - 60}" width="${W.w + 120}" height="${W.h + 180}" fill="url(#psu-bat-stripes)"/>
+                    ${bubbles}
+                  </g>
+                  <rect id="psu-bat-surf" class="psu-bat-surf" x="${W.x}" y="${W.y + W.h}" width="${W.w}" height="6" fill="#ffffff" fill-opacity="0.5"/>
+                </g>
+                ${[0.25, 0.5, 0.75].map(f => `<line x1="${W.x}" x2="${W.x + 18}" y1="${(W.y + W.h * f).toFixed(1)}" y2="${(W.y + W.h * f).toFixed(1)}" stroke="#94a3b8" stroke-opacity="0.5" stroke-width="2"/>`).join('')}
+                <rect x="${W.x + 14}" y="${W.y}" width="40" height="${W.h}" fill="url(#psu-bat-shine)"/>
+              </g>
+              <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 14} l -26 44 h 20 l -8 34 l 30 -48 h -20 z" fill="#fde047" stroke="#713f12" stroke-width="2.5" stroke-linejoin="round"/>
+              ${txt('psu-bat-soc', W.y + W.h * 0.5 + 20, 104, 900)}
+              ${txt('psu-bat-ah', W.y + W.h * 0.5 + 92, 58, 800)}
+              ${txt('psu-bat-ahu', W.y + W.h * 0.5 + 128, 26, 700)}
+              ${txt('psu-bat-sub', B.y + B.h - 26, 30, 800)}
+              <!-- body edge highlight -->
+              <rect x="${B.x + 10}" y="${B.y + 74}" width="10" height="${B.h - 100}" rx="5" fill="#ffffff" fill-opacity="0.10"/>
+            </g>
+          </g>`;
+  }
+
+  function psuBatFmt(n, d) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+
+  /* Battery overlay update: b = { show, soc, ah, ahTotal, v, i, charging, units } */
+  function updatePsuBattery(get, b) {
+    const g = get('psu-bat');
+    if (!g) return;
+    const show = !!(b && b.show);
+    const vis = show ? 'visible' : 'hidden';
+    if (g.getAttribute('visibility') !== vis) g.setAttribute('visibility', vis);
+    if (!show) return;
+    const W = PSU_BAT_WIN, U = b.units || {};
+    const soc = Number.isFinite(b.soc) ? clamp(b.soc, 0, 100) : NaN;
+    const lvl = !Number.isFinite(soc) ? 'na' : soc <= 20 ? 'low' : soc <= 50 ? 'mid' : 'ok';
+    const h = Number.isFinite(soc) ? W.h * soc / 100 : 0;
+    const set = (el, k, v) => { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
+    const fr = get('psu-bat-fill-r');
+    set(fr, 'y', (W.y + W.h - h).toFixed(1)); set(fr, 'height', h.toFixed(1));
+    set(get('psu-bat-surf'), 'y', (W.y + W.h - h - 3).toFixed(1));
+    set(get('psu-bat-fill'), 'fill', `url(#psu-bat-g-${lvl})`);
+    const cls = `psu-bat lvl-${lvl}${b.charging ? ' charging' : ''}`;
+    set(g, 'class', cls);
+    const text = (id, s) => { const el = get(id); if (el && el.textContent !== s) el.textContent = s; };
+    text('psu-bat-soc', Number.isFinite(soc) ? `${Math.round(soc)}%` : '--%');
+    text('psu-bat-ah', psuBatFmt(b.ah, Number.isFinite(b.ah) && b.ah >= 100 ? 0 : 1));
+    text('psu-bat-ahu', Number.isFinite(b.ahTotal) ? `/ ${psuBatFmt(b.ahTotal, b.ahTotal >= 100 ? 0 : 1)} ${U.ah || 'Ah'}` : (U.ah || 'Ah'));
+    const parts = [];
+    if (Number.isFinite(b.v)) parts.push(`${b.v.toFixed(2)} ${U.v || 'V'}`);
+    if (Number.isFinite(b.i)) parts.push(`${b.i > 0 ? '+' : ''}${b.i.toFixed(1)} ${U.i || 'A'}`);
+    text('psu-bat-sub', parts.join('  '));
   }
 
   function renderPsu3D(data = {}) {
@@ -3140,6 +3323,7 @@
           <g class="psu-btn-off" mask="url(#psu-btn-mask)"${data.on === true ? ' style="display:none"' : ''}>
             <use href="#psu-img" filter="url(#psu-btn-unlit)"/>
           </g>
+          ${psuBatterySvg({ show: !!(data.battery && data.battery.show) })}
           ${psuLockSvg(data.keyLocked === true)}
           ${psuLockSvg(data.keyLocked === true, 'psu-knob-lock', PSU_KNOB, 1.5, PSU_KNOB_LOCK_DX)}
           <g class="lcd-live-layer${isOnline ? '' : ' offline'}">
@@ -3195,6 +3379,7 @@
         if (tEl && tEl.textContent !== s.lockTitle) tEl.textContent = s.lockTitle;
       }
     }
+    updatePsuBattery(get, s.battery);
     const btn = root.querySelector ? root.querySelector('.psu-btn-off') : null;
     if (btn) btn.style.display = isOnline && s.on ? 'none' : '';
     const layer = root.querySelector ? root.querySelector('.lcd-live-layer') : null;
@@ -3253,6 +3438,135 @@
   }
 
 
+  // === Module: battery.js ===
+  // AI NOTICE: Read AGENTS.md before making any changes.
+  // === Module: src/battery.js ===
+  /* ------------------------------------------------------------------ */
+  /*  Battery from ha-bms-ble-card / BMS_BLE-HA                          */
+  /* ------------------------------------------------------------------ */
+  /* Batteries are the devices of the BMS_BLE-HA integration (platform "bms_ble") that the
+     ha-bms-ble-card plugin shows. The card only reads their Home Assistant entities. */
+  const BMS_DOMAIN = 'bms_ble';
+  const BMS_CARD_TAG = 'ha-bms-ble-card';
+  const BMS_REPO_URL = 'https://github.com/kdinya/ha-bms-ble-card';
+  /* server-side storage key (frontend/set_user_data): survives plugin reinstall and browser change */
+  const BAT_STORE_PREFIX = 'ha-smart-charger:battery:';
+  const BAT_KEYS = ['soc', 'voltage', 'current', 'power', 'charging', 'stored_ah', 'design_ah', 'temperature', 'cycles'];
+  /* BMS_BLE-HA sensor key (translation_key / last segment of unique_id) -> card key */
+  const BMS_TKEY = {
+    battery_level: 'soc', voltage: 'voltage', current: 'current', power: 'power', battery_charging: 'charging',
+    cycle_charge: 'stored_ah', design_capacity: 'design_ah', temperature: 'temperature', cycles: 'cycles'
+  };
+  const BAT_IDLE_A = 0.05;
+
+  function bmsPluginInstalled() {
+    try {
+      if (typeof customElements !== 'undefined' && customElements.get && customElements.get(BMS_CARD_TAG)) return true;
+    } catch (_) { /* no custom element registry */ }
+    const cc = typeof window !== 'undefined' ? window.customCards : null;
+    return Array.isArray(cc) && cc.some(c => c && c.type === BMS_CARD_TAG);
+  }
+
+  function bmsDeviceName(hass, id) {
+    const d = hass?.devices?.[id];
+    return String(d?.name_by_user || d?.name || id || '');
+  }
+
+  /* All devices that have at least one BMS_BLE-HA entity */
+  function bmsDevices(hass) {
+    const reg = hass?.entities;
+    if (!reg) return [];
+    const ids = new Set();
+    for (const e of Object.values(reg)) if (e && e.platform === BMS_DOMAIN && e.device_id) ids.add(e.device_id);
+    return [...ids].map(id => ({ id, name: bmsDeviceName(hass, id) })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /* Entities of one battery: translation_key first, then entity_id words, then device_class.
+     Manual overrides (battery.entities in the card config) always win. */
+  function bmsEntities(hass, devId, overrides) {
+    const out = {};
+    const reg = hass?.entities || {}, states = hass?.states || {};
+    if (devId) {
+      const list = Object.values(reg).filter(e => e && e.device_id === devId && e.entity_id && states[e.entity_id])
+        .map(e => {
+          const st = states[e.entity_id], a = st.attributes || {};
+          return {
+            id: e.entity_id, dom: e.entity_id.split('.')[0], obj: e.entity_id.split('.').slice(1).join('.').toLowerCase(),
+            tk: e.translation_key, dc: a.device_class || e.device_class, unit: String(a.unit_of_measurement || '')
+          };
+        })
+        .sort((a, b) => a.id.localeCompare(b.id));
+      const used = new Set();
+      const take = (k, e) => { if (e && !out[k]) { out[k] = e.id; used.add(e.id); } };
+      const free = e => !used.has(e.id);
+      for (const e of list) { const k = BMS_TKEY[e.tk]; if (k) take(k, e); }
+      const cellish = o => /cell|delta|max|min/.test(o);
+      const rules = [
+        ['stored_ah', 'sensor', e => /(cycle|stored)_charge/.test(e.obj)],
+        ['design_ah', 'sensor', e => /design/.test(e.obj) && /cap/.test(e.obj)],
+        ['cycles', 'sensor', e => /(^|_)cycles?($|_)/.test(e.obj) && !/cap|charge/.test(e.obj)],
+        ['charging', 'binary_sensor', e => /charging/.test(e.obj)],
+        ['soc', 'sensor', e => e.dc === 'battery'],
+        ['voltage', 'sensor', e => e.dc === 'voltage' && !cellish(e.obj)],
+        ['current', 'sensor', e => e.dc === 'current'],
+        ['power', 'sensor', e => e.dc === 'power'],
+        ['temperature', 'sensor', e => e.dc === 'temperature'],
+        ['charging', 'binary_sensor', e => e.dc === 'battery_charging'],
+        ['stored_ah', 'sensor', e => /^ah$/i.test(e.unit) && !/design/.test(e.obj)]
+      ];
+      for (const [k, dom, test] of rules) if (!out[k]) take(k, list.find(e => free(e) && e.dom === dom && test(e)));
+    }
+    const ov = overrides && typeof overrides === 'object' ? overrides : {};
+    for (const k of BAT_KEYS) if (typeof ov[k] === 'string' && ov[k]) out[k] = ov[k];
+    return out;
+  }
+
+  function bmsNum(hass, id) {
+    const s = id ? hass?.states?.[id] : null;
+    if (!s || BAD_STATES.includes(String(s.state).toLowerCase())) return NaN;
+    const n = Number(s.state);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  /* Live battery values; every field may be NaN when the BMS does not publish it */
+  function batteryState(hass, ents) {
+    const e = ents || {};
+    const socRaw = bmsNum(hass, e.soc);
+    const soc = Number.isFinite(socRaw) ? clamp(socRaw, 0, 100) : NaN;
+    const v = bmsNum(hass, e.voltage), i = bmsNum(hass, e.current);
+    let p = bmsNum(hass, e.power);
+    if (!Number.isFinite(p) && Number.isFinite(v) && Number.isFinite(i)) p = v * i;
+    const stored = bmsNum(hass, e.stored_ah), design = bmsNum(hass, e.design_ah);
+    const ah = Number.isFinite(stored) ? stored : (Number.isFinite(soc) && Number.isFinite(design) ? soc * design / 100 : NaN);
+    const chs = e.charging ? String(hass?.states?.[e.charging]?.state || '').toLowerCase() : '';
+    const charging = chs === 'on' || (Number.isFinite(i) && i > BAT_IDLE_A);
+    const discharging = !charging && Number.isFinite(i) && i < -BAT_IDLE_A;
+    return {
+      soc, v, i, p, ah, ahTotal: design, charging, discharging,
+      temp: bmsNum(hass, e.temperature), cycles: bmsNum(hass, e.cycles),
+      available: Number.isFinite(soc) || Number.isFinite(v)
+    };
+  }
+
+  function batteryLevel(soc) {
+    if (!Number.isFinite(soc)) return 'na';
+    return soc <= 20 ? 'low' : soc <= 50 ? 'mid' : 'ok';
+  }
+
+  async function batLoadUser(hass, key) {
+    if (!hass?.callWS) return null;
+    try {
+      const r = await hass.callWS({ type: 'frontend/get_user_data', key });
+      return r && r.value && typeof r.value === 'object' ? r.value : null;
+    } catch (_) { return null; }
+  }
+
+  function batSaveUser(hass, key, value) {
+    if (!hass?.callWS) return Promise.reject(new Error('no websocket'));
+    return hass.callWS({ type: 'frontend/set_user_data', key, value });
+  }
+
+
   // === Module: card.js ===
   // AI NOTICE: Read AGENTS.md before making any changes.
   // === Module: src/card.js ===
@@ -3276,6 +3590,7 @@
       this._samples = []; this._events = []; this._tab = 'chart'; this._lockedV = true; this._lockedA = true;
       this._drag = {}; this._hold = {}; this._prev = null; this._histLoaded = false; this._lastChart = 0; this._lastSample = 0;
       this._pm = null; this._profile = null; this._soft = false; this._toastTimer = null; this._autoLockTimer = null; this._resolvedEntities = {};
+      this._batUser = null; this._batUserLoaded = false; this._batSig = ''; this._batEntsCache = null;
       this._page = 'home'; this._cData = {}; this._cLoaded = ''; this._cLoading = false; this._lastCDraw = 0; this._cHover = null; this._setSig = '';
     }
 
@@ -3295,6 +3610,8 @@
       this._events = this._load('events', []);
       this._cSel = this._load('csel', ['voltage', 'current', 'power']);
       this._cWin = [15, 60, 360, 1440].includes(this._load('cwin', 60)) ? this._load('cwin', 60) : 60;
+      /* battery choice from the Battery tab: local copy for an instant first paint, Home Assistant user data is the source */
+      this._batUser = this._load('battery', null); this._batUserLoaded = false; this._batEntsCache = null; this._batSig = '';
       this._build();
       this._update();
     }
@@ -3302,6 +3619,7 @@
        state object of an entity only when that entity changes, so a reference check is enough. */
     set hass(hass) {
       const prev = this._hass; this._hass = hass;
+      this._ensureBatUser();
       if (!this._built) return;
       if (prev && !this._changed(prev, hass)) return;
       this._update(); this._loadHistory();
@@ -3314,6 +3632,8 @@
         const id = this._ent(k); if (id) ids.add(id);
       }
       if (this._page === 'settings') for (const id of this._deviceEntities()) ids.add(id);
+      for (const id of Object.values(this._batEnts())) if (id) ids.add(id);
+      if (this._page === 'battery') for (const d of bmsDevices(this._hass)) { const id = bmsEntities(this._hass, d.id).soc; if (id) ids.add(id); }
       this._watch = [...ids]; this._watchT = now; this._watchPage = this._page;
       return this._watch;
     }
@@ -3327,6 +3647,7 @@
     getCardSize() { return 12; }
     getGridOptions() { return { columns: 12, rows: 'auto', min_columns: 6 }; }
     static getStubConfig() { return { type: 'custom:ha-smart-charger', name: 'XY6020L' }; }
+    static getConfigElement() { return document.createElement('ha-smart-charger-editor'); }
     connectedCallback() {
       /* time-based parts (samples, session timer, offline grace) refresh even when no entity changes */
       clearInterval(this._timer);
@@ -3335,6 +3656,10 @@
       this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
       document.addEventListener('pointerdown', this._docDown, true);
       if (this._built) this._observeLayout();
+      /* ha-bms-ble-card may be loaded after this card: refresh the Battery tab once it is defined */
+      if (typeof customElements !== 'undefined' && customElements.whenDefined) {
+        customElements.whenDefined(BMS_CARD_TAG).then(() => { this._batSig = ''; if (this._page === 'battery') this._renderBattery(); }).catch(() => {});
+      }
     }
     disconnectedCallback() {
       clearInterval(this._timer);
@@ -3510,10 +3835,12 @@
       }).join('');
       const nav = [
         ['home', 'nav_home', 'home'], ['chart', 'nav_charts', 'charts'], ['profiles', 'nav_profiles', 'profiles'],
-        ['gear', 'nav_settings', 'settings']
+        ['gear', 'nav_settings', 'settings'], ['battery', 'nav_battery', 'battery']
       ];
+      /* narrow screens hide the icons and use short labels where the full one does not fit */
+      const navShort = { settings: 'nav_settings_s', battery: 'nav_battery_s' };
       const navHtml = nav.map(([ic, lb, go]) =>
-        `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl">${esc(t(lb))}</span></button>`).join('');
+        `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}" ${go === 'soon' ? `aria-disabled="true" title="${esc(t('nav_soon'))}"` : `title="${esc(t(lb))}"`}><span class="ni">${ICON[ic]}</span><span class="nl${navShort[go] ? ' has-s' : ''}">${esc(t(lb))}</span>${navShort[go] ? `<span class="nl-s">${esc(t(navShort[go]))}</span>` : ''}</button>`).join('');
       const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
         `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
       const name = this._cfg.name || 'XY6020L';
@@ -3700,6 +4027,10 @@
     <div class="page" data-page="settings">
       <section class="spage" data-r="setBody"></section>
     </div>
+
+    <div class="page" data-page="battery">
+      <section class="bpage" data-r="batBody"></section>
+    </div>
     </main></div></div>
     <div class="modal" data-r="modal"></div><div class="c-dropdown-popover" data-r="dropPopover"></div><div class="toast" data-r="toast" role="status"></div>
   </ha-card>`;
@@ -3790,7 +4121,7 @@
 
     /* ---- actions ---- */
     _action(a, el) {
-      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle'].includes(a)) return undefined; /* read-only: no service calls */
+      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show'].includes(a)) return undefined; /* read-only: no service calls */
       switch (a) {
         case 'toggle-power': return this._togglePower();
         case 'on': return this._turnOn();
@@ -3798,6 +4129,9 @@
         case 'clear': return this._press('clear_protection');
         case 'toggle_key_lock': return this._toggleKeyLock();
         case 'toggle_auto_on': return this._toggleAutoOn();
+        case 'bat-pick': return this._setBattery({ device_id: el.dataset.dev });
+        case 'bat-clear': return this._setBattery({ device_id: '' });
+        case 'bat-show': return this._setBattery({ show: !this._batCfg().show });
         case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
         case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
         case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -4054,12 +4388,13 @@
       return this._showPage(go);
     }
     _showPage(page) {
-      this._page = ['home', 'charts', 'profiles', 'settings'].includes(page) ? page : 'home';
+      this._page = ['home', 'charts', 'profiles', 'settings', 'battery'].includes(page) ? page : 'home';
       this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
       this.shadowRoot.querySelectorAll('.nav button, .mnav button').forEach(b => b.classList.toggle('active', b.dataset.go === this._page));
       if (this._page === 'charts') { this._renderSeriesPicker(); this._loadChartHistory(); this._drawBig(true); }
       if (this._page === 'settings') { this._setSig = ''; this._updateSettings(); }
       if (this._page === 'profiles') { this._profSig = ''; this._renderProfiles(); }
+      if (this._page === 'battery') { this._batSig = ''; this._watch = null; this._renderBattery(); }
       if (this._page === 'home') { this._drawChart(true); requestAnimationFrame(() => this._alignTop()); }
     }
 
@@ -4187,7 +4522,8 @@
         on: s.on,
         profileSlot: profSlot,
         keyLocked: this._moduleLocked(),
-        lockTitle: this._t(this._moduleLocked() ? 'key_lock_title_on' : 'key_lock_title_off')
+        lockTitle: this._t(this._moduleLocked() ? 'key_lock_title_on' : 'key_lock_title_off'),
+        battery: this._batOverlay()
       });
 
       if (r.psuProfText) {
@@ -4299,6 +4635,7 @@
       if (this._page === 'charts') this._drawBig();
       if (this._page === 'settings') this._updateSettings();
       if (this._page === 'profiles') this._renderProfiles();
+      if (this._page === 'battery') this._renderBattery();
       if (this._pm) this._pmRefresh();
     }
 
@@ -4552,6 +4889,112 @@
     }
 
     /* ---- settings page: every ESPHome entity of the device ---- */
+    /* ---- battery (ha-bms-ble-card / BMS_BLE-HA) ---- */
+    _batKey() { return `${BAT_STORE_PREFIX}${this._cfg?.name || 'XY6020L'}`; }
+    /* Loads the Battery tab choice from Home Assistant user data once per configuration */
+    _ensureBatUser() {
+      if (this._batUserLoaded || !this._cfg || !this._hass?.callWS) return;
+      this._batUserLoaded = true;
+      const key = this._batKey(), hass = this._hass;
+      batLoadUser(hass, key).then(v => {
+        if (key !== this._batKey()) return;
+        if (v) { this._batUser = v; this._save('battery', v); }
+        else if (this._batUser && this._batUser.device_id) batSaveUser(hass, key, this._batUser).catch(() => {});
+        this._batEntsCache = null; this._watch = null; this._batSig = '';
+        this._update();
+        if (this._page === 'battery') this._renderBattery();
+      });
+    }
+    /* The card configuration (visual editor / YAML) wins over the Battery tab choice */
+    _batCfg() {
+      const c = this._cfg?.battery;
+      if (c && typeof c === 'object' && c.device_id) {
+        return { device_id: String(c.device_id), show: c.show !== false, entities: c.entities || {}, source: 'config' };
+      }
+      const u = this._batUser || {};
+      return { device_id: u.device_id ? String(u.device_id) : '', show: u.show !== false, entities: c && typeof c === 'object' ? (c.entities || {}) : {}, source: 'user' };
+    }
+    _batEnts() {
+      const cfg = this._batCfg(), hass = this._hass;
+      if (!cfg.device_id || !hass) return {};
+      const c = this._batEntsCache;
+      /* rebuilt when the registry changes; an incomplete match is retried every ENT_RETRY_MS */
+      if (c && c.dev === cfg.device_id && c.reg === hass.entities && (c.full || Date.now() - c.t < ENT_RETRY_MS)) return c.ents;
+      const ents = bmsEntities(hass, cfg.device_id, cfg.entities);
+      this._batEntsCache = { dev: cfg.device_id, reg: hass.entities, t: Date.now(), full: !!(ents.soc && ents.voltage && ents.current), ents };
+      return ents;
+    }
+    _batInfo() {
+      const cfg = this._batCfg();
+      const st = batteryState(this._hass, this._batEnts());
+      return { ...st, configured: !!cfg.device_id, show: !!cfg.device_id && cfg.show, name: cfg.device_id ? bmsDeviceName(this._hass, cfg.device_id) : '', cfg };
+    }
+    _batOverlay() {
+      const b = this._batInfo();
+      return { show: b.show, soc: b.soc, ah: b.ah, ahTotal: b.ahTotal, v: b.v, i: b.i, charging: b.charging,
+        units: { v: this._t('v'), i: this._t('a'), ah: this._t('ahs') } };
+    }
+    _setBattery(patch) {
+      const cfg = this._batCfg();
+      if (cfg.source === 'config') { this._toast(this._t('bat_from_cfg')); return; }
+      const next = { ...(this._batUser || {}), ...patch };
+      if (!next.device_id) delete next.device_id;
+      this._batUser = next; this._save('battery', next);
+      this._batEntsCache = null; this._watch = null; this._batSig = '';
+      const msg = patch.device_id ? this._t('bat_saved', { x: bmsDeviceName(this._hass, patch.device_id) })
+        : ('device_id' in patch ? this._t('bat_cleared') : '');
+      batSaveUser(this._hass, this._batKey(), next).then(() => { if (msg) this._toast(msg); })
+        .catch(() => this._toast(this._t('bat_save_err')));
+      this._update();
+      this._renderBattery();
+    }
+    _renderBattery() {
+      const body = this._r.batBody; if (!body || !this._hass) return;
+      const t = (k, p) => this._t(k, p);
+      const cfg = this._batCfg(), plugin = bmsPluginInstalled();
+      const devices = bmsDevices(this._hass);
+      if (cfg.device_id && !devices.some(d => d.id === cfg.device_id)) devices.push({ id: cfg.device_id, name: bmsDeviceName(this._hass, cfg.device_id) });
+      const locked = cfg.source === 'config';
+      const sig = JSON.stringify([plugin, devices, cfg.device_id, cfg.show, cfg.source, this._lang]);
+      if (sig !== this._batSig) {
+        this._batSig = sig;
+        const list = devices.length ? `<div class="bat-list">${devices.map(d => {
+          const sel = d.id === cfg.device_id;
+          return `<button type="button" class="bat-item${sel ? ' act' : ''}" data-action="bat-pick" data-dev="${esc(d.id)}" aria-pressed="${sel}"${locked ? ' disabled' : ''}>` +
+            `<span class="bat-item-ico">${ICON.battery}</span><span class="bat-item-name">${esc(d.name)}</span>` +
+            `<span class="bat-item-soc" data-bsoc="${esc(d.id)}">—</span><span class="bat-item-chk">${sel ? ICON.check : ''}</span></button>`;
+        }).join('')}</div>` : `<p class="sempty">${esc(t('bat_no_devices'))}</p>`;
+        const opts = cfg.device_id ? `
+          <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
+          `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
+          (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
+        const tiles = cfg.device_id ? `<div class="glass sgrp"><h3 data-bv="name">${esc(bmsDeviceName(this._hass, cfg.device_id))}</h3><div class="bat-tiles">` +
+          [['soc', 'bat_soc', ' big'], ['ah', 'bat_ah', ' big'], ['v', 'bat_v', ''], ['i', 'bat_i', ''], ['p', 'bat_p', ''], ['temp', 'bat_temp', ''], ['cycles', 'bat_cycles', ''], ['status', 'bat_status', '']]
+            .map(([k, l, c]) => `<div class="bat-tile${c}"><span>${esc(t(l))}</span><b data-bv="${k}">—</b></div>`).join('') + '</div></div>' : '';
+        body.innerHTML = `<div class="glass sgrp"><h3>${esc(t('bat_title'))}</h3>` +
+          (plugin ? '' : `<div class="bat-note warn"><span>${esc(t('bat_no_plugin'))}</span><a class="bat-link" href="${BMS_REPO_URL}" target="_blank" rel="noopener noreferrer">${ICON.battery}${esc(t('bat_install'))}</a></div>`) +
+          (locked ? `<p class="bat-note">${esc(t('bat_from_cfg'))}</p>` : '') +
+          list + opts + `<p class="bat-hint">${esc(t('bat_hint'))}</p></div>` + tiles;
+      }
+      /* live values */
+      body.querySelectorAll('[data-bsoc]').forEach(el => {
+        const soc = bmsNum(this._hass, bmsEntities(this._hass, el.dataset.bsoc).soc);
+        this._txt(el, Number.isFinite(soc) ? `${Math.round(soc)}%` : '—');
+      });
+      if (!cfg.device_id) return;
+      const b = this._batInfo(), f = (n, d, u) => Number.isFinite(n) ? `${n.toFixed(d)}${u ? ` ${u}` : ''}` : '—';
+      const vals = {
+        soc: Number.isFinite(b.soc) ? `${Math.round(b.soc)}%` : '—',
+        ah: Number.isFinite(b.ah) ? `${b.ah.toFixed(1)}${Number.isFinite(b.ahTotal) ? ` / ${b.ahTotal.toFixed(0)}` : ''} ${t('ahs')}` : '—',
+        v: f(b.v, 2, t('v')), i: Number.isFinite(b.i) ? `${b.i > 0 ? '+' : ''}${b.i.toFixed(2)} ${t('a')}` : '—',
+        p: f(b.p, 1, t('w')), temp: f(b.temp, 1, '°C'), cycles: f(b.cycles, 0, ''),
+        status: !b.available ? t('bat_unavail') : t(b.charging ? 'bat_charging' : b.discharging ? 'bat_discharging' : 'bat_idle')
+      };
+      body.querySelectorAll('b[data-bv]').forEach(el => this._txt(el, vals[el.dataset.bv] ?? '—'));
+      const stEl = body.querySelector('b[data-bv="status"]');
+      if (stEl) { stEl.classList.toggle('chg', b.available && b.charging); stEl.classList.toggle('dis', b.available && b.discharging); }
+    }
+
     _deviceEntities() {
       const states = this._hass?.states || {}, reg = this._hass?.entities;
       const anchor = ['voltage', 'output', 'voltage_set', 'link', 'esp_status'].map(k => this._ent(k)).find(id => id && states[id]);
@@ -5436,7 +5879,89 @@
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /*  Visual editor                                                      */
+  /* ------------------------------------------------------------------ */
+  /* Everything chosen here is written to the card configuration of the dashboard, so it
+     survives a reinstall or update of the plugin. */
+  class HaSmartChargerCardEditor extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._config = null; this._hass = null; this._sig = ''; this._sent = ''; }
+    setConfig(config) {
+      this._config = { ...(config || {}) };
+      if (JSON.stringify(this._config) === this._sent) return; /* our own change coming back */
+      this._render();
+    }
+    set hass(hass) {
+      this._hass = hass;
+      const sig = JSON.stringify([bmsPluginInstalled(), bmsDevices(hass)]);
+      if (sig !== this._sig) this._render();
+    }
+    connectedCallback() {
+      if (typeof customElements !== 'undefined' && customElements.whenDefined) {
+        customElements.whenDefined(BMS_CARD_TAG).then(() => this._render()).catch(() => {});
+      }
+    }
+    _t(k) {
+      const lang = I18N[this._config?.language] ? this._config.language : 'uk';
+      return (I18N[lang] || I18N.uk)[k] ?? I18N.uk[k] ?? k;
+    }
+    _render() {
+      if (!this._config) return;
+      const t = k => this._t(k), c = this._config;
+      const plugin = bmsPluginInstalled(), devices = bmsDevices(this._hass);
+      this._sig = JSON.stringify([plugin, devices]);
+      const bat = c.battery && typeof c.battery === 'object' ? c.battery : {};
+      const dev = bat.device_id ? String(bat.device_id) : '';
+      if (dev && !devices.some(d => d.id === dev)) devices.push({ id: dev, name: bmsDeviceName(this._hass, dev) });
+      const lang = I18N[c.language] ? c.language : 'uk';
+      this.shadowRoot.innerHTML = `<style>
+        :host{display:block}
+        .ed{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+        label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--primary-text-color)}
+        input[type=text],select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--divider-color,#c7d2e0);background:var(--card-background-color,#fff);color:var(--primary-text-color)}
+        .chk{flex-direction:row;align-items:center;gap:10px}
+        .sec{border-top:1px solid var(--divider-color,#e2e8f0);padding-top:12px;display:flex;flex-direction:column;gap:12px}
+        .sec h4{margin:0;font-size:15px}
+        .warn{padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;line-height:1.45}
+        .warn a{color:#0a7cff;font-weight:600}
+        .hint{margin:0;font-size:12px;line-height:1.45;color:var(--secondary-text-color,#64748b)}
+      </style>
+      <div class="ed">
+        <label>${esc(t('ed_name'))}<input type="text" data-k="name" value="${esc(c.name ?? 'XY6020L')}"></label>
+        <label>${esc(t('ed_lang'))}<select data-k="language">
+          <option value="uk"${lang === 'uk' ? ' selected' : ''}>Українська</option><option value="en"${lang === 'en' ? ' selected' : ''}>English</option>
+        </select></label>
+        <div class="sec">
+          <h4>${esc(t('ed_battery'))}</h4>
+          ${plugin ? '' : `<div class="warn">${esc(t('bat_no_plugin'))} <a href="${BMS_REPO_URL}" target="_blank" rel="noopener noreferrer">${esc(t('bat_install'))}</a></div>`}
+          ${devices.length ? `<select data-k="battery">
+            <option value="">${esc(t('ed_bat_none'))}</option>
+            ${devices.map(d => `<option value="${esc(d.id)}"${d.id === dev ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}
+          </select>` : `<p class="hint">${esc(t('bat_no_devices'))}</p>`}
+          ${dev ? `<label class="chk"><input type="checkbox" data-k="battery_show"${bat.show !== false ? ' checked' : ''}>${esc(t('bat_show'))}</label>` : ''}
+          <p class="hint">${esc(t('ed_bat_hint'))}</p>
+        </div>
+      </div>`;
+      this.shadowRoot.querySelectorAll('[data-k]').forEach(el => el.addEventListener('change', () => this._change(el)));
+    }
+    _change(el) {
+      const c = { ...this._config }, k = el.dataset.k;
+      if (k === 'name') { const v = el.value.trim(); if (v) c.name = v; else delete c.name; }
+      else if (k === 'language') c.language = el.value;
+      else if (k === 'battery' || k === 'battery_show') {
+        const bat = { ...(c.battery && typeof c.battery === 'object' ? c.battery : {}) };
+        if (k === 'battery') { if (el.value) bat.device_id = el.value; else { delete bat.device_id; delete bat.show; } }
+        else if (el.checked) delete bat.show; else bat.show = false;
+        if (Object.keys(bat).length) c.battery = bat; else delete c.battery;
+      }
+      this._config = c; this._sent = JSON.stringify(c);
+      this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: c }, bubbles: true, composed: true }));
+      if (k === 'battery' || k === 'language') this._render();
+    }
+  }
+
   if (!customElements.get('ha-smart-charger')) customElements.define('ha-smart-charger', HaSmartChargerCard);
+  if (!customElements.get('ha-smart-charger-editor')) customElements.define('ha-smart-charger-editor', HaSmartChargerCardEditor);
   window.customCards = window.customCards || [];
   if (!window.customCards.some(c => c.type === 'ha-smart-charger')) {
     window.customCards.push({ type: 'ha-smart-charger', name: 'XY6020L Smart Charger Card', description: 'Standalone XY6020L power supply and battery charger card', preview: true });

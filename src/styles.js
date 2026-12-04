@@ -2499,4 +2499,53 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   .info-row > .info-cell .info-main{margin-left:0;flex:1 1 100%;justify-content:center;min-width:0}
   .info-row > .info-cell .info-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* Battery over the PSU illustration */
+.psu-bat{cursor:pointer}
+.psu-bat .psu-bat-anim,.psu-bat .psu-bat-bolt{display:none}
+.psu-bat.charging .psu-bat-anim,.psu-bat.charging .psu-bat-bolt{display:inline}
+.psu-bat.charging .psu-bat-flow{animation:psuBatFlow 1.4s linear infinite}
+.psu-bat.charging .psu-bat-bub{animation:psuBatRise 2.6s ease-in infinite;transform-box:fill-box}
+.psu-bat.charging .psu-bat-bolt{animation:psuBatBolt 1.2s ease-in-out infinite}
+.psu-bat.charging .psu-bat-surf{animation:psuBatSurf 1.2s ease-in-out infinite}
+.psu-bat.lvl-low:not(.charging) #psu-bat-soc{animation:psuBatBolt 1.6s ease-in-out infinite}
+@keyframes psuBatFlow{from{transform:translateY(0)}to{transform:translateY(-55.4px)}}
+@keyframes psuBatRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-320px);opacity:0}}
+@keyframes psuBatBolt{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes psuBatSurf{0%,100%{opacity:.25}50%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.psu-bat *{animation:none!important}}
+/* Battery page */
+.bpage{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+.bat-note{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(10,124,255,.08);color:#1e3a8a;font-size:13px;line-height:1.45}
+.bat-note.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bat-link{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:#0a7cff;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+.bat-link svg{width:16px;height:16px;flex-shrink:0}
+.bat-list{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.bat-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(148,180,220,.55);background:rgba(255,255,255,.7);color:#0f172a;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box}
+.bat-item:disabled{cursor:default;opacity:.7}
+.bat-item.act{border-color:#0a7cff;background:rgba(10,124,255,.1);box-shadow:0 0 0 2px rgba(10,124,255,.18)}
+.bat-item-ico{display:inline-flex;color:#12b455}.bat-item-ico svg{width:20px;height:20px}
+.bat-item-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bat-item-soc{color:#475569;font-variant-numeric:tabular-nums}
+.bat-item-chk{display:inline-flex;width:18px;color:#0a7cff}.bat-item-chk svg{width:18px;height:18px}
+.bat-hint{margin:8px 0 0;color:#64748b;font-size:12px;line-height:1.4}
+.bat-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bat-tile{padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.65);border:1px solid rgba(180,205,235,.55);display:flex;flex-direction:column;gap:2px;min-width:0}
+.bat-tile span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.02em}
+.bat-tile b{font-size:18px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bat-tile.big{grid-column:span 2}
+.bat-tile.big b{font-size:26px}
+.bat-tile b.chg{color:#12b455}.bat-tile b.dis{color:#d97706}
+.nav button .nl-s{display:none}
+@media (max-width: 820px){.nav{grid-template-columns:repeat(5,1fr)}}
+@container (max-width: 760px){.nav{grid-template-columns:repeat(5,1fr)}}
+@media (max-width: 480px){
+  .nav button .ni{display:none}
+  .nav button .nl.has-s{display:none}
+  .nav button .nl-s{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@container (max-width: 440px){
+  .nav button .ni{display:none}
+  .nav button .nl.has-s{display:none}
+  .nav button .nl-s{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 `;
