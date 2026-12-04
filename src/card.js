@@ -1509,7 +1509,12 @@ class HaSmartChargerCard extends HTMLElement {
         if (bal.style.width !== w) bal.style.width = w;
         bal.className = !Number.isFinite(d) ? '' : d > 0.15 ? 'bad' : d > 0.06 ? 'warn' : '';
       }
-      updateBatteryArt(hero, b, {
+      /* nominal voltage and capacity: card config (battery.voltage / battery.capacity), else chemistry x cells and the BMS design capacity */
+      const bc = this._cfg?.battery || {}, numOf = x => Number(String(x ?? '').replace(',', '.'));
+      const vNom = numOf(bc.voltage) > 0 ? numOf(bc.voltage) : chem.vnom;
+      const capAh = numOf(bc.capacity) > 0 ? numOf(bc.capacity) : b.ahTotal;
+      const spec = [vNom > 0 ? `${+vNom.toFixed(1)} ${t('v')}` : '', capAh > 0 ? `${+capAh.toFixed(capAh < 10 ? 1 : 0)} ${t('ahs')}` : ''].filter(Boolean).join('  ·  ');
+      updateBatteryArt(hero, { ...b, spec }, {
         v: t('v'), a: t('a'), soc: t('bat_soc'), charging: t('bat_charging'), discharging: t('bat_discharging'), idle: t('bat_idle'), na: t('bat_unavail'),
         lv: t('bat_v'), li: t('bat_i'), lt: t('bat_temp')
       });

@@ -138,7 +138,7 @@ function batteryChem(b, chem) {
   const lfp = /lfp|lifepo/i.test(c), lead = /lead|agm|gel|pb|свинц/i.test(c);
   const cell = lfp ? [2.8, 3.65, 3.2] : lead ? [1.75, 2.45, 2.0] : [3.0, 4.2, 3.7];
   let n = b.cells && b.cells.length ? b.cells.length : (Number.isFinite(b.v) ? Math.max(1, Math.round(b.v / cell[2])) : 0);
-  return { name: c, cells: n, vmin: n * cell[0], vmax: n * cell[1] };
+  return { name: c, cells: n, vmin: n * cell[0], vmax: n * cell[1], vnom: n * cell[2] };
 }
 
 function batFmtHours(h, hu, mu) {

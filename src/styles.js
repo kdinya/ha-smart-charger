@@ -2577,6 +2577,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .bh-card.chg .ba-svg{filter:drop-shadow(0 0 22px rgba(74,222,128,.38))}
 .ba-screen text{font-variant-numeric:tabular-nums}
 .ba-soc,.ba-val{fill:#fff}.ba-soc-l{fill:#f8fafc}.ba-lbl{fill:#cbd5e1}
+.ba-spec{fill:#cbd5e1;letter-spacing:1px}.ba-screen.off .ba-spec{fill:#64748b}
 .ba-div{stroke:#3b82f6;stroke-opacity:.55;stroke-width:4}
 .ba-bar{fill:#0b1d3f;stroke:#4ade80;stroke-width:5;stroke-opacity:.8}
 .ba-seg{fill:#9fb4d6;fill-opacity:.1;transition:fill .4s,fill-opacity .4s}
