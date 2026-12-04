@@ -1618,6 +1618,27 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   color: #64748b;
   border-color: rgba(148, 163, 184, 0.25);
 }
+.prot-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.prot-reset-btn {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+  cursor: pointer;
+}
+.prot-reset-btn:hover { background: #b91c1c; border-color: #b91c1c; }
+.prot-reset-btn[hidden] { display: none; }
 .prot-badges-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

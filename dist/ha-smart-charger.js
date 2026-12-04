@@ -49,7 +49,9 @@
       quick: 'Швидкі налаштування:', charge_life: 'Зарядка LiFePO4', charge_lead: 'Зарядка свинцевої АКБ',
       tab_chart: 'Графік', tab_stats: 'Статистика', tab_events: 'Події',
       protections: 'Захисти', more_prot: 'Ще захисти', fan: 'Вентилятор',
-      prot_ok: 'Усі захисти в нормі', prot_unknown: 'Стан захисту невідомий', reset_prot: 'Скинути захист',
+      prot_ok: 'Усі захисти в нормі', prot_unknown: 'Стан захисту невідомий', reset_prot: 'Скинути захист', reset_prot_short: 'Скинути',
+      confirm_reset_prot_title: 'Скидання аварії',
+      confirm_reset_prot_msg: 'Скинути аварію «{x}»? Перед скиданням усунь причину спрацювання захисту: перевір навантаження, полярність, температуру та уставки. Вихід БЖ після скидання не вмикається автоматично.',
       off_label: 'вимк.', not_set: 'не налаштовано',
       toast_locked: 'Зміни заблоковано — розблокуй замок біля повзунка',
       toast_locked_v: 'Напругу заблоковано — розблокуй замок біля V',
@@ -180,7 +182,9 @@
       quick: 'Quick settings:', charge_life: 'LiFePO4 charge', charge_lead: 'Lead-acid charge',
       tab_chart: 'Chart', tab_stats: 'Statistics', tab_events: 'Events',
       protections: 'Protections', more_prot: 'More protections', fan: 'Fan',
-      prot_ok: 'All protections normal', prot_unknown: 'Protection state unknown', reset_prot: 'Reset protection',
+      prot_ok: 'All protections normal', prot_unknown: 'Protection state unknown', reset_prot: 'Reset protection', reset_prot_short: 'Reset',
+      confirm_reset_prot_title: 'Reset fault',
+      confirm_reset_prot_msg: 'Reset the “{x}” fault? Fix the cause first: check the load, polarity, temperature and setpoints. The PSU output does not turn on automatically after the reset.',
       off_label: 'off', not_set: 'not configured',
       toast_locked: 'Changes are locked — unlock with the padlock near the slider',
       toast_locked_v: 'Voltage is locked — unlock with the padlock near V',
@@ -2195,6 +2199,27 @@
     color: #64748b;
     border-color: rgba(148, 163, 184, 0.25);
   }
+  .prot-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .prot-reset-btn {
+    flex: none;
+    padding: 2px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+    background: #dc2626;
+    border: 1px solid #dc2626;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    cursor: pointer;
+  }
+  .prot-reset-btn:hover { background: #b91c1c; border-color: #b91c1c; }
+  .prot-reset-btn[hidden] { display: none; }
   .prot-badges-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -4146,6 +4171,8 @@
     _code(name) { const m = String(name || '').match(/\(([^()]+)\)\s*$/); return m ? m[1].trim().toLowerCase() : null; }
     _st(k) { const id = this._ent(k); return id ? this._hass?.states?.[id] : undefined; }
     _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
+    /* A HA button entity stays "unknown" until its first press, so only "unavailable" makes it unusable. */
+    _btnOk(k) { const s = this._st(k); return !!s && String(s.state).toLowerCase() !== 'unavailable'; }
     _raw(k) { return this._ok(k) ? this._eff(this._ent(k)) : null; }
     /* Pending targets: after a command the card shows the requested state at once and keeps it
        for a short time. The ESP publishes the new value immediately, but a Modbus read that was
@@ -4439,7 +4466,10 @@
                 <span class="prot-card-icon">${ICON.shield}</span>
                 <span class="prot-card-title">${esc(t('protections'))}</span>
               </div>
-              <span class="prot-card-status" data-r="protCardStatus">${esc(t('prot_ok'))}</span>
+              <span class="prot-card-actions">
+                <button class="prot-reset-btn" data-action="prot-reset" data-r="protResetBtn" hidden title="${esc(t('reset_prot'))}">${esc(t('reset_prot_short'))}</button>
+                <span class="prot-card-status" data-r="protCardStatus">${esc(t('prot_ok'))}</span>
+              </span>
             </div>
             <div class="prot-badges-grid">
               <div class="prot-badge" data-r="pbOvp" title="OVP (Over Voltage Protection)">
@@ -4590,6 +4620,7 @@
         case 'on': return this._turnOn();
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
+        case 'prot-reset': return this._askResetProtection();
         case 'toggle_key_lock': return this._toggleKeyLock();
         case 'toggle_auto_on': return this._toggleAutoOn();
         case 'bat-pick': return this._setBattery({ device_id: el.dataset.dev });
@@ -4642,6 +4673,15 @@
         case 'pm-apply-on': return this._applyProfile(true);
         default: return undefined;
       }
+    }
+    _askResetProtection() {
+      const s = this._state();
+      if (!s.espOnline || !s.fault || !this._btnOk('clear_protection')) return undefined;
+      const x = s.prot ? this._stateText(s.prot) : 'FAULT';
+      return this._confirmAsk(this._t('confirm_reset_prot_msg', { x }), this._t('reset_prot'), () => {
+        const id = this._ent('clear_protection'); if (!id || !this._btnOk('clear_protection')) return undefined;
+        return this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: this._t('reset_prot') })), () => this._toast(this._t('toast_err')));
+      }, true, this._t('confirm_reset_prot_title'));
     }
     _press(key) {
       const id = this._ent(key); if (!id || !this._ok(key)) return;
@@ -5135,6 +5175,7 @@
 
     _updateProtections(s) {
       const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
+      if (r.protResetBtn) r.protResetBtn.hidden = !(s.espOnline && s.fault && this._btnOk('clear_protection')) || !!this._ro;
       if (!s.espOnline) {
         for (const el of [r.pvOvp, r.pvOcp, r.pvOpp, r.pvOtp, r.pvLvp, r.pvOhp]) { if (el) this._txt(el, '—'); }
         for (const el of [r.pcOvp, r.pcOcp, r.pcOpp, r.pcOtp, r.pcLvp, r.pcOhp]) { if (el) this._txt(el, ''); }

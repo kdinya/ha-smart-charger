@@ -148,6 +148,8 @@ class HaSmartChargerCard extends HTMLElement {
   _code(name) { const m = String(name || '').match(/\(([^()]+)\)\s*$/); return m ? m[1].trim().toLowerCase() : null; }
   _st(k) { const id = this._ent(k); return id ? this._hass?.states?.[id] : undefined; }
   _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
+  /* A HA button entity stays "unknown" until its first press, so only "unavailable" makes it unusable. */
+  _btnOk(k) { const s = this._st(k); return !!s && String(s.state).toLowerCase() !== 'unavailable'; }
   _raw(k) { return this._ok(k) ? this._eff(this._ent(k)) : null; }
   /* Pending targets: after a command the card shows the requested state at once and keeps it
      for a short time. The ESP publishes the new value immediately, but a Modbus read that was
@@ -441,7 +443,10 @@ class HaSmartChargerCard extends HTMLElement {
               <span class="prot-card-icon">${ICON.shield}</span>
               <span class="prot-card-title">${esc(t('protections'))}</span>
             </div>
-            <span class="prot-card-status" data-r="protCardStatus">${esc(t('prot_ok'))}</span>
+            <span class="prot-card-actions">
+              <button class="prot-reset-btn" data-action="prot-reset" data-r="protResetBtn" hidden title="${esc(t('reset_prot'))}">${esc(t('reset_prot_short'))}</button>
+              <span class="prot-card-status" data-r="protCardStatus">${esc(t('prot_ok'))}</span>
+            </span>
           </div>
           <div class="prot-badges-grid">
             <div class="prot-badge" data-r="pbOvp" title="OVP (Over Voltage Protection)">
@@ -592,6 +597,7 @@ class HaSmartChargerCard extends HTMLElement {
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
+      case 'prot-reset': return this._askResetProtection();
       case 'toggle_key_lock': return this._toggleKeyLock();
       case 'toggle_auto_on': return this._toggleAutoOn();
       case 'bat-pick': return this._setBattery({ device_id: el.dataset.dev });
@@ -644,6 +650,15 @@ class HaSmartChargerCard extends HTMLElement {
       case 'pm-apply-on': return this._applyProfile(true);
       default: return undefined;
     }
+  }
+  _askResetProtection() {
+    const s = this._state();
+    if (!s.espOnline || !s.fault || !this._btnOk('clear_protection')) return undefined;
+    const x = s.prot ? this._stateText(s.prot) : 'FAULT';
+    return this._confirmAsk(this._t('confirm_reset_prot_msg', { x }), this._t('reset_prot'), () => {
+      const id = this._ent('clear_protection'); if (!id || !this._btnOk('clear_protection')) return undefined;
+      return this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: this._t('reset_prot') })), () => this._toast(this._t('toast_err')));
+    }, true, this._t('confirm_reset_prot_title'));
   }
   _press(key) {
     const id = this._ent(key); if (!id || !this._ok(key)) return;
@@ -1137,6 +1152,7 @@ class HaSmartChargerCard extends HTMLElement {
 
   _updateProtections(s) {
     const r = this._r, f1 = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—';
+    if (r.protResetBtn) r.protResetBtn.hidden = !(s.espOnline && s.fault && this._btnOk('clear_protection')) || !!this._ro;
     if (!s.espOnline) {
       for (const el of [r.pvOvp, r.pvOcp, r.pvOpp, r.pvOtp, r.pvLvp, r.pvOhp]) { if (el) this._txt(el, '—'); }
       for (const el of [r.pcOvp, r.pcOcp, r.pcOpp, r.pcOtp, r.pcLvp, r.pcOhp]) { if (el) this._txt(el, ''); }

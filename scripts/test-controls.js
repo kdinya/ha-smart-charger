@@ -679,4 +679,49 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.strictEqual(ctx.S['Норма'], 'Normal');
 }
 
+
+// Fault reset from the Protections card: visible only on an active fault, asks for confirmation, then presses clear_protection
+{
+  const c = Object.create(Card.prototype);
+  c._cfg = { language: 'uk' }; c._lang = 'uk'; c._ro = false;
+  const btn = { hidden: true };
+  const status = { classList: { toggle() {} }, className: '', textContent: '' };
+  c._r = { protResetBtn: btn, protCardStatus: status };
+  c._txt = (el, v) => { el.textContent = v; };
+  c._n = () => NaN;
+  const st = { 'button.xy6020l_clear_protection': { state: 'unknown' } };
+  c._ent = k => (k === 'clear_protection' ? 'button.xy6020l_clear_protection' : undefined);
+  c._st = k => st[c._ent(k)];
+  const fault = { espOnline: true, online: true, on: false, prot: 'OVP', protKnown: true, fault: true };
+  const normal = { ...fault, prot: 'Норма', fault: false };
+  c._updateProtections(normal);
+  assert.equal(btn.hidden, true, 'Reset button hidden without a fault');
+  c._updateProtections(fault);
+  assert.equal(btn.hidden, false, 'Reset button shown on an active fault');
+  c._updateProtections({ ...fault, espOnline: false });
+  assert.equal(btn.hidden, true, 'Reset button hidden while ESP is offline');
+  c._ro = true; c._updateProtections(fault);
+  assert.equal(btn.hidden, true, 'Reset button hidden in read-only mode');
+  c._ro = false;
+
+  const calls = []; let asked = null;
+  c._call = (d, sv, data) => { calls.push([d, sv, data]); return Promise.resolve(); };
+  c._toast = () => {};
+  c._state = () => fault;
+  c._confirmAsk = (msg, b, cb, danger, title) => { asked = { msg, b, cb, danger, title }; };
+  st['button.xy6020l_clear_protection'].state = 'unavailable'; c._updateProtections(fault);
+  assert.equal(btn.hidden, true, 'Reset button hidden when the button entity is unavailable');
+  st['button.xy6020l_clear_protection'].state = 'unknown';
+  c._action('prot-reset', btn);
+  assert.ok(asked, 'Reset asks for confirmation');
+  assert.equal(calls.length, 0, 'No service call before confirmation');
+  assert.ok(asked.msg.includes('OVP') && asked.danger === true, 'Confirmation names the fault');
+  asked.cb();
+  assert.equal(JSON.stringify(calls), JSON.stringify([['button', 'press', { entity_id: 'button.xy6020l_clear_protection' }]]), 'Confirmed reset presses clear_protection');
+
+  asked = null; c._state = () => normal; c._action('prot-reset', btn);
+  assert.equal(asked, null, 'No confirmation without an active fault');
+  assert.ok(src.includes('data-action="prot-reset"') && src.includes('data-r="protResetBtn"'), 'Protections card has the reset button');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
