@@ -138,7 +138,7 @@ const I18N = {
     ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
   },
   en: {
-    esp32: 'ESP32', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
+    esp32: 'ESP32', lbl_temp_psu: 'PSU', lbl_temp_esp: 'ESP', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
     ch_title: 'All parameters', ch_hint: 'Each parameter has its own scale: left axis is the first selected, right axis the second.',
     ch_none: 'Select at least one parameter', ch_nodata: 'No data for this period yet', ch_loading: 'Loading history…',
     w15: '15 min', w60: '1 h', w360: '6 h', w1440: '24 h',
@@ -268,6 +268,38 @@ const I18N = {
     ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
     ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
   }
+};
+
+/* English names of the firmware entities (the firmware names them in Ukrainian); key: code in brackets
+   at the end of the name, or the whole name for entities without a code */
+const ENTITY_NAMES_EN = {
+  'vout': 'Output voltage (Vout)', 'iout': 'Output current (Iout)', 'pout': 'Output power (Pout)', 'vin': 'Input voltage (Vin)',
+  'ah': 'Session capacity (Ah)', 'wh': 'Session energy (Wh)', 't in': 'Internal temperature (T in)', 't ext': 'External temperature (T ext)',
+  't in offset': 'Internal temperature offset (T in offset)', 't ext offset': 'External temperature offset (T ext offset)',
+  'r': 'Load resistance (R)', 'energy': 'Total energy (Energy)', 'esp temp': 'ESP32 temperature (ESP temp)', 'uptime': 'ESP uptime (Uptime)',
+  'protection': 'Protection state (Protection)', 'cv cc': 'Mode (CV CC)', 'on time': 'Output on time (On time)', 'model': 'PSU model (Model)',
+  'fw': 'PSU firmware (FW)', 'link': 'PSU link (Link)', 'fault': 'Fault', 'cc': 'CC mode (CC)', 'status': 'ESP status (Status)',
+  'output': 'Output', 'key lock': 'Key lock', 'buzzer': 'Buzzer',
+  'power-on output': 'Output on at power-up (Power-on output)', 'auto ovp': 'Auto-raise OVP (Auto OVP)', 'cutoff': 'Low-current cutoff (Cutoff)',
+  'restart': 'Restart ESP (Restart)', 'v set': 'Voltage (setpoint) (V set)', 'i set': 'Current (limit) (I set)',
+  'backlight': 'Backlight brightness (Backlight)', 'sleep': 'Screen off after (Sleep)', 'lvp': 'LVP min. input voltage (LVP)',
+  'ovp': 'OVP max. output voltage (OVP)', 'ocp': 'OCP max. current (OCP)', 'opp': 'OPP max. power (OPP)',
+  'ohp h': 'OHP time limit, h (OHP h)', 'ohp m': 'OHP time limit, min (OHP m)', 'oah': 'OAH capacity limit (OAH)',
+  'owh': 'OWH energy limit (OWH)', 'otp': 'OTP max. temperature (OTP)', 'ramp time': 'Soft start duration (Ramp time)',
+  'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
+  'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
+  'soft start': 'Soft start', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
+  'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
+  'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
+  'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
+};
+/* English for text states the firmware reports in Ukrainian */
+const STATE_TEXT_EN = {
+  'Норма': 'Normal', 'OVP: перенапруга виходу': 'OVP: output over-voltage', 'OCP: перевищення струму': 'OCP: over-current',
+  'OPP: перевищення потужності': 'OPP: over-power', 'LVP: низька вхідна напруга': 'LVP: low input voltage',
+  'OAH: ліміт ємності (Ah)': 'OAH: capacity limit (Ah)', 'OHP: ліміт часу роботи': 'OHP: run time limit', 'OTP: перегрів': 'OTP: overheating',
+  'OEP: ліміт енергії': 'OEP: energy limit', 'OWH: ліміт енергії (Wh)': 'OWH: energy limit (Wh)', 'ICP: перевищення вхідного струму': 'ICP: input over-current',
+  'CC (стабілізація струму)': 'CC (constant current)', 'CV (стабілізація напруги)': 'CV (constant voltage)'
 };
 
 const PARAM_DESCRIPTIONS = {

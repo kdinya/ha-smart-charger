@@ -857,7 +857,7 @@ class HaSmartChargerCard extends HTMLElement {
     }
     if (prev.online !== s.online) this._log(t(s.online ? 'ev_link_ok' : 'ev_link_lost'), s.online ? '' : 'bad');
     if (s.espOnline && prev.prot !== s.prot && s.protKnown) {
-      if (s.fault) this._log(t('ev_fault', { x: s.prot }), 'bad');
+      if (s.fault) this._log(t('ev_fault', { x: this._stateText(s.prot) }), 'bad');
       else if (prev.fault) this._log(t('ev_clear'));
     }
   }
@@ -1083,7 +1083,7 @@ class HaSmartChargerCard extends HTMLElement {
       msg = this._t(s.espOnline ? 'alert_modbus_s' : 'alert_offline_s');
       more = this._t(s.espOnline ? 'alert_modbus_d' : 'alert_offline_d');
     }
-    else if (s.fault) { msg = this._t('alert_fault', { x: s.prot }); more = this._t('alert_fault_d', { x: s.prot }); btn = this._ok('clear_protection'); }
+    else if (s.fault) { msg = this._t('alert_fault', { x: this._stateText(s.prot) }); more = this._t('alert_fault_d', { x: this._stateText(s.prot) }); btn = this._ok('clear_protection'); }
     else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
       msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
     }
@@ -1132,7 +1132,7 @@ class HaSmartChargerCard extends HTMLElement {
       if (!s.online) {
         this._txt(r.protCardStatus, '—');
       } else if (s.fault) {
-        this._txt(r.protCardStatus, s.prot || 'FAULT');
+        this._txt(r.protCardStatus, s.prot ? this._stateText(s.prot) : 'FAULT');
       } else {
         this._txt(r.protCardStatus, this._t('prot_ok'));
       }
@@ -1140,7 +1140,7 @@ class HaSmartChargerCard extends HTMLElement {
 
     if (r.pstat) {
       r.pstat.classList.toggle("bad", s.fault || !s.protKnown);
-      r.pstat.innerHTML = s.fault ? `${esc(s.prot)}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
+      r.pstat.innerHTML = s.fault ? `${esc(this._stateText(s.prot))}${this._ok("clear_protection") ? `<br><button data-action="clear">${esc(this._t("reset_prot"))}</button>` : ""}`
         : esc(this._t(s.protKnown ? "prot_ok" : "prot_unknown"));
     }
   }
@@ -1399,39 +1399,31 @@ class HaSmartChargerCard extends HTMLElement {
         <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
         `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
         (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
-      const tile = (k, ico, lbl) => `<div class="bh-tile bh-${k}"><span class="bh-ico">${ico}</span><b data-bv="${k}">—</b><span class="bh-lbl">${esc(t(lbl))}</span></div>`;
+      const tile = (k, ico, lbl) => `<div class="bh-tile bh-${k}"><div class="bh-th"><span class="bh-ico">${ico}</span><span class="bh-lbl">${esc(t(lbl))}</span></div>` +
+        `<div class="bh-tv"><span data-bv="${k}">—</span><small data-bvu="${k}"></small></div></div>`;
       const hero = cfg.device_id ? `
       <div class="glass bh-card" data-r="batHero">
-        <div class="bh-head">
-          <span class="bh-logo">${BAT_ICON.pack}</span>
-          <div class="bh-title"><b>${esc(t('nav_battery_s'))}</b><span data-bv="sub">—</span></div>
-          <button type="button" class="bh-pill na" data-action="bat-sel" data-bv-pill><i></i><span data-bv="health">—</span>${BAT_ICON.chev}</button>
+        <div class="prot-card-head bh-head">
+          <div class="prot-card-title-row bh-title"><span class="prot-card-icon">${ICON.battery}</span><span class="prot-card-title">${esc(t('nav_battery_s'))}</span><span class="bh-sub" data-bv="sub">—</span></div>
+          <button type="button" class="prot-card-status off bh-pill" data-action="bat-sel" data-bv-pill><i></i><span data-bv="health">—</span></button>
         </div>
         <div class="bh-hero">
           <div class="bh-art">${batteryArtSvg()}</div>
-          <div class="bh-gauge">
-            <svg viewBox="0 0 200 200" class="bh-arc" aria-hidden="true">
-              <defs><linearGradient id="bh-arc-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#4ade80"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
-              <path class="bh-arc-bg" d="M 42.6 157.4 A 80 80 0 1 1 157.4 157.4" pathLength="100"/>
-              <path class="bh-arc-fg" data-bv-arc d="M 42.6 157.4 A 80 80 0 1 1 157.4 157.4" pathLength="100" stroke="url(#bh-arc-g)" stroke-dasharray="0 100"/>
-            </svg>
-            <div class="bh-gv"><b data-bv="v">—</b><span>${esc(t('bat_v'))}</span></div>
-            <span class="bh-gico">${BAT_ICON.pack}</span>
+          <div class="gauge g-v bh-gauge">
+            <div class="gbox">${gaugeSvg('gbv', '#1b6dff', '#3fa9ff')}
+              <div class="gtxt"><span class="gico">${ICON.bolt}</span><span class="gline"><span class="gnum" data-bv="v">—</span><span class="gunit">${esc(t('v'))}</span></span></div>
+            </div>
+            <div class="gset" data-bv="vrange">—</div>
           </div>
         </div>
         <div class="bh-tiles">
-          ${tile('p', BAT_ICON.bolt, 'bat_p')}${tile('i', BAT_ICON.amp, 'bat_i')}${tile('run', BAT_ICON.clock, 'bat_run')}${tile('kwh', BAT_ICON.energy, 'bat_stored')}
+          ${tile('p', BAT_ICON.bolt, 'bat_p')}${tile('i', BAT_ICON.amp, 'bat_i')}${tile('run', BAT_ICON.clock, 'bat_run')}
+          ${tile('kwh', BAT_ICON.energy, 'bat_stored')}${tile('temp', BAT_ICON.thermo, 'bat_temp')}${tile('cycles', BAT_ICON.cycle, 'bat_cycles')}
         </div>
-        <div class="bh-bottom">
-          <div class="bh-box bh-tc">
-            <div class="bh-tc-c"><span class="bh-ico thermo">${BAT_ICON.thermo}</span><div><b data-bv="temp">—</b><span class="bh-lbl">${esc(t('bat_temp'))}</span></div></div>
-            <div class="bh-tc-c"><span class="bh-ico cyc">${BAT_ICON.cycle}</span><div><b data-bv="cycles">—</b><span class="bh-lbl">${esc(t('bat_cycles'))}</span></div></div>
-          </div>
-          <div class="bh-box bh-cells">
-            <div class="bh-cells-h"><span class="bh-ico sig">${BAT_ICON.bars}</span><span class="bh-lbl">${esc(t('bat_cells'))}</span><b data-bv="delta">—</b></div>
-            <div class="bh-chips" data-bv-chips><span class="bh-chip none">—</span></div>
-            <div class="bh-bal"><i data-bv-bal></i></div>
-          </div>
+        <div class="bh-cells">
+          <div class="prot-card-head bh-cells-h"><div class="prot-card-title-row"><span class="prot-card-icon">${BAT_ICON.bars}</span><span class="prot-card-title">${esc(t('bat_cells'))}</span></div><b data-bv="delta">—</b></div>
+          <div class="bh-chips" data-bv-chips><span class="bh-chip none">—</span></div>
+          <div class="bh-bal"><i data-bv-bal></i></div>
         </div>
       </div>` : '';
       body.innerHTML = hero + `<div class="glass sgrp bat-sel" data-r="batSel"><h3>${esc(t(cfg.device_id ? 'bat_choose' : 'bat_title'))}</h3>` +
@@ -1447,27 +1439,36 @@ class HaSmartChargerCard extends HTMLElement {
     if (!cfg.device_id) return;
     const b = this._batInfo(), ok = b.available;
     const chem = batteryChem(b, this._cfg?.battery?.chemistry);
-    const f = (n, d, u) => ok && Number.isFinite(n) ? `${n.toFixed(d)} ${u}` : '—';
+    const n = (x, d) => ok && Number.isFinite(x) ? x.toFixed(d) : '—';
+    const has = x => ok && Number.isFinite(x);
+    const run = ok ? batFmtHours(b.runH, t('bat_h'), t('bat_min')) : '—';
+    const runM = /^(\S+)\s+(.+)$/.exec(run);
     const vals = {
       sub: [chem.name, b.name].filter(Boolean).join(' · '),
       health: !ok ? t('bat_unavail') : b.problem ? t('bat_problem') : t('bat_ok'),
-      v: f(b.v, 1, t('v')), p: f(Number.isFinite(b.p) ? Math.abs(b.p) : NaN, 0, t('w')),
-      i: f(Number.isFinite(b.i) ? Math.abs(b.i) : NaN, 1, t('a')),
-      run: ok ? batFmtHours(b.runH, t('bat_h'), t('bat_min')) : '—',
-      kwh: f(b.kwh, 2, t('bat_kwh')), temp: f(b.temp, 0, '°C'),
+      v: n(b.v, 2), vrange: chem.vmax > chem.vmin ? `${chem.vmin.toFixed(1)}–${chem.vmax.toFixed(1)} ${t('v')}` : '—',
+      p: n(Number.isFinite(b.p) ? Math.abs(b.p) : NaN, 0),
+      i: n(Number.isFinite(b.i) ? Math.abs(b.i) : NaN, 1),
+      run: runM ? runM[1] : run,
+      kwh: n(b.kwh, 2), temp: n(b.temp, 0),
       cycles: ok && Number.isFinite(b.cycles) ? String(Math.round(b.cycles)) : '—',
       delta: ok && Number.isFinite(b.delta) ? `Δ ${b.delta.toFixed(3)} ${t('v')}` : '—'
     };
+    const units = {
+      p: has(b.p) ? t('w') : '', i: has(b.i) ? t('a') : '', run: runM ? runM[2] : '',
+      kwh: has(b.kwh) ? t('bat_kwh') : '', temp: has(b.temp) ? '°C' : '', cycles: ''
+    };
     body.querySelectorAll('[data-bv]').forEach(el => this._txt(el, vals[el.dataset.bv] ?? '—'));
+    body.querySelectorAll('[data-bvu]').forEach(el => this._txt(el, units[el.dataset.bvu] ?? ''));
     const hero = body.querySelector('.bh-card');
     if (hero) {
       hero.classList.toggle('off', !ok); hero.classList.toggle('chg', ok && b.charging); hero.classList.toggle('dis', ok && b.discharging);
       const pill = hero.querySelector('[data-bv-pill]');
-      if (pill) pill.className = `bh-pill ${!ok ? 'na' : b.problem ? 'bad' : 'good'}`;
-      const arc = hero.querySelector('[data-bv-arc]');
+      if (pill) pill.className = `prot-card-status bh-pill${!ok ? ' off' : b.problem ? ' bad' : ''}`;
+      const arc = hero.querySelector('[data-r="gbvArc"]');
       const frac = ok && Number.isFinite(b.v) && chem.vmax > chem.vmin ? clamp((b.v - chem.vmin) / (chem.vmax - chem.vmin), 0, 1)
         : (ok && Number.isFinite(b.soc) ? b.soc / 100 : 0);
-      const da = `${(frac * 100).toFixed(1)} 100`;
+      const da = `${(frac * ARC_LEN).toFixed(1)} 1000`;
       if (arc && arc.getAttribute('stroke-dasharray') !== da) arc.setAttribute('stroke-dasharray', da);
       if (arc) arc.style.opacity = frac > 0.005 ? '' : '0';
       const cells = ok ? b.cells : [];
@@ -1514,7 +1515,16 @@ class HaSmartChargerCard extends HTMLElement {
     const fn = String(this._hass.states[id]?.attributes?.friendly_name || id);
     const dev = this._hass.devices?.[this._hass.entities?.[id]?.device_id];
     const prefix = dev ? String(dev.name_by_user || dev.name || '') : (this._cfg.name || 'XY6020L');
-    return prefix && fn.toLowerCase().startsWith(`${prefix.toLowerCase()} `) ? fn.slice(prefix.length + 1) : fn;
+    const name = prefix && fn.toLowerCase().startsWith(`${prefix.toLowerCase()} `) ? fn.slice(prefix.length + 1) : fn;
+    if (this._lang === 'uk') return name;
+    const code = this._code(name);
+    return ENTITY_NAMES_EN[code || name.trim().toLowerCase()] || name;
+  }
+  _stateText(s) {
+    const v = String(s ?? '');
+    if (this._lang === 'uk') return v;
+    const m = /^Код (\d+)$/.exec(v);
+    return STATE_TEXT_EN[v] || (m ? `Code ${m[1]}` : v);
   }
   _groupOf(id) {
     const fn = String(this._hass.states[id]?.attributes?.friendly_name || '').toLowerCase();
@@ -1563,7 +1573,7 @@ class HaSmartChargerCard extends HTMLElement {
       }
       else if (el.classList.contains('sval')) {
         const u = st.attributes?.unit_of_measurement;
-        this._txt(el, bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`);
+        this._txt(el, bad ? '—' : `${this._stateText(st.state)}${u ? ` ${u}` : ''}`);
       }
     });
   }
@@ -1613,7 +1623,7 @@ class HaSmartChargerCard extends HTMLElement {
     const d = this._paramDesc(code, id);
     const u = st?.attributes?.unit_of_measurement;
     const bad = !st || BAD_STATES.includes(String(st.state).toLowerCase());
-    const val = bad ? '—' : `${st.state}${u ? ` ${u}` : ''}`;
+    const val = bad ? '—' : `${this._stateText(st.state)}${u ? ` ${u}` : ''}`;
     const a = st?.attributes || {};
     const range = (a.min !== undefined && a.max !== undefined) ? `${a.min} … ${a.max}${u ? ` ${u}` : ''}` : '';
     const step = a.step !== undefined ? `${a.step}${u ? ` ${u}` : ''}` : '';

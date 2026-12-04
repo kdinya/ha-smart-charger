@@ -665,4 +665,18 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.ok(src.includes('data-go="${go}"') && src.includes("'battery', 'nav_battery', 'battery'"), 'Battery tab follows Settings in the navigation');
 }
 
+{
+  /* English locale: every Ukrainian key is translated, and firmware entity names / states have English names */
+  const vm = require('vm');
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'constants.js'), 'utf8') +
+    ';this.T=I18N;this.N=ENTITY_NAMES_EN;this.S=STATE_TEXT_EN;this.P=PARAM_DESCRIPTIONS;', ctx);
+  const missing = Object.keys(ctx.T.uk).filter(k => !(k in ctx.T.en));
+  assert.deepStrictEqual(missing, [], `English translations missing: ${missing.join(', ')}`);
+  assert.ok(!Object.values(ctx.T.en).some(v => /[а-яіїєґ]/i.test(String(v))), 'English locale has no Cyrillic text');
+  assert.deepStrictEqual(Object.keys(ctx.P.uk).filter(k => !(k in ctx.P.en)), [], 'Every parameter description has an English version');
+  for (const k of ['ovp', 'lvp', 'memory slot', 'buzzer', 'ip адреса']) assert.ok(ctx.N[k] && !/[а-яіїєґ]/i.test(ctx.N[k]), `English entity name for ${k}`);
+  assert.strictEqual(ctx.S['Норма'], 'Normal');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

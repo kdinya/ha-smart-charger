@@ -42,68 +42,113 @@ function psuKeyLockHits(title) {
   ).join('\n        ');
 }
 
-/* Battery drawn over the left side wall of the illustration (full PSU height); it lives inside
-   the SVG, so showing or hiding it never moves anything around the picture */
-const PSU_BAT = { x: 52, y: 84, w: 268, h: 522 };
+/* Battery drawn over the left side wall of the illustration, as tall as the PSU (terminal tops to feet);
+   it lives inside the SVG, so showing or hiding it never moves anything around the picture */
+const PSU_BAT = { x: 52, y: 84, w: 272, h: 520 };
 const PSU_BAT_SEGS = 10;
+/* depth of the box seen from the upper left, like the PSU in the picture */
+const PSU_BAT_D = { x: -26, y: -18 };
 /* glass screen inside the pack and the segment column inside the screen */
-const PSU_BAT_WIN = { x: PSU_BAT.x + 24, y: PSU_BAT.y + 30, w: PSU_BAT.w - 48, h: PSU_BAT.h - 60 };
-const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 30, y: PSU_BAT_WIN.y + 176, w: PSU_BAT_WIN.w - 60, h: PSU_BAT_WIN.h - 246 };
+const PSU_BAT_WIN = { x: PSU_BAT.x + 24, y: PSU_BAT.y + 72, w: PSU_BAT.w - 48, h: PSU_BAT.h - 138 };
+const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 26, y: PSU_BAT_WIN.y + 150, w: PSU_BAT_WIN.w - 52, h: PSU_BAT_WIN.h - 206 };
 
-/* Neon power pack: graphite shell with blue bumpers, a glass screen and a glowing segment column */
+/* Realistic LiFePO4 pack: moulded case with lid, side and top faces, metal terminal posts,
+   a smart glass screen with a glowing segment column and a contact shadow */
 function psuBatterySvg(data = {}) {
-  const B = PSU_BAT, W = PSU_BAT_WIN, C = PSU_BAT_COL, cx = B.x + B.w / 2;
+  const B = PSU_BAT, D = PSU_BAT_D, W = PSU_BAT_WIN, C = PSU_BAT_COL, cx = B.x + B.w / 2;
+  const x0 = B.x, y0 = B.y, x1 = B.x + B.w, y1 = B.y + B.h, lid = 56;
   const font = "-apple-system,'Segoe UI',Roboto,sans-serif";
   const txt = (id, y, size, weight, fill = '#ffffff') =>
     `<text id="${id}" x="${cx}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${font}" style="font-variant-numeric:tabular-nums"></text>`;
-  const gap = 6, segH = (C.h - gap * (PSU_BAT_SEGS - 1)) / PSU_BAT_SEGS;
+  const gap = 5, segH = (C.h - gap * (PSU_BAT_SEGS - 1)) / PSU_BAT_SEGS;
   /* segment 0 is the bottom one */
   const segs = Array.from({ length: PSU_BAT_SEGS }, (_, n) =>
-    `<rect class="psu-bat-seg" data-seg="${n}" x="${C.x}" y="${(C.y + C.h - segH - n * (segH + gap)).toFixed(1)}" width="${C.w}" height="${segH.toFixed(1)}" rx="7"/>`).join('');
-  const bumper = (x, y, sx, sy) =>
-    `<path d="M ${x} ${y + sy * 70} V ${y + sy * 22} Q ${x} ${y} ${x + sx * 22} ${y} H ${x + sx * 70}" fill="none" stroke="#2f7bff" stroke-width="12" stroke-linecap="round"/>`;
+    `<rect class="psu-bat-seg" data-seg="${n}" x="${C.x}" y="${(C.y + C.h - segH - n * (segH + gap)).toFixed(1)}" width="${C.w}" height="${segH.toFixed(1)}" rx="5"/>`).join('');
+  const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+  /* terminal post standing on the top face: hex nut, coloured collar, lead post */
+  const post = (px, py, collar, collarTop, sign) => `
+            <ellipse cx="${px}" cy="${py + 8}" rx="34" ry="11" fill="#05080e" opacity="0.55"/>
+            <polygon points="${[[-30, 0], [-15, -9], [15, -9], [30, 0], [15, 9], [-15, 9]].map(([dx, dy]) => pt(px + dx, py + dy)).join(' ')}" fill="#4b5563"/>
+            <rect x="${px - 30}" y="${py - 14}" width="60" height="14" fill="url(#psu-bat-nut)"/>
+            <ellipse cx="${px}" cy="${py - 14}" rx="30" ry="9" fill="#9ca3af"/>
+            <rect x="${px - 22}" y="${py - 36}" width="44" height="22" fill="${collar}"/>
+            <ellipse cx="${px}" cy="${py - 36}" rx="22" ry="7" fill="${collarTop}"/>
+            <rect x="${px - 12}" y="${py - 50}" width="24" height="16" fill="url(#psu-bat-lead)"/>
+            <ellipse cx="${px}" cy="${py - 50}" rx="12" ry="4.5" fill="#e5e7eb"/>
+`;
+  const screw = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#0b1220" stroke="#5b6b82" stroke-width="1.6"/><path d="M ${x - 3} ${y} H ${x + 3}" stroke="#5b6b82" stroke-width="1.6"/>`;
   return `
         <g id="psu-bat" class="psu-bat lvl-na" visibility="${data.show ? 'visible' : 'hidden'}" data-action="nav" data-go="battery" role="button" cursor="pointer">
           <defs>
             <linearGradient id="psu-bat-body" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#1f2937"/><stop offset="14%" stop-color="#4b5563"/>
-              <stop offset="40%" stop-color="#2b3442"/><stop offset="88%" stop-color="#151b26"/><stop offset="100%" stop-color="#0b0f17"/>
+              <stop offset="0%" stop-color="#3a4453"/><stop offset="10%" stop-color="#2a323e"/>
+              <stop offset="55%" stop-color="#1d242e"/><stop offset="92%" stop-color="#141a22"/><stop offset="100%" stop-color="#0c1016"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-lid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4b5563"/><stop offset="35%" stop-color="#323b48"/><stop offset="100%" stop-color="#1c232d"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-top" x1="0" y1="1" x2="0.3" y2="0">
+              <stop offset="0%" stop-color="#4f5a69"/><stop offset="100%" stop-color="#3a4452"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0b0f15"/><stop offset="100%" stop-color="#1b222c"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-lead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#6b7280"/><stop offset="35%" stop-color="#f3f4f6"/><stop offset="70%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#4b5563"/>
+            </linearGradient>
+            <linearGradient id="psu-bat-nut" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#374151"/><stop offset="40%" stop-color="#d1d5db"/><stop offset="100%" stop-color="#4b5563"/>
             </linearGradient>
             <linearGradient id="psu-bat-glass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#14408a"/><stop offset="55%" stop-color="#0a2457"/><stop offset="100%" stop-color="#061433"/>
+              <stop offset="0%" stop-color="#103a7e"/><stop offset="55%" stop-color="#08214f"/><stop offset="100%" stop-color="#04112c"/>
             </linearGradient>
             <linearGradient id="psu-bat-sheen" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="45%" stop-color="#ffffff" stop-opacity="0.04"/><stop offset="46%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="42%" stop-color="#ffffff" stop-opacity="0.04"/><stop offset="43%" stop-color="#ffffff" stop-opacity="0"/>
             </linearGradient>
-            <filter id="psu-bat-shadow" x="-25%" y="-12%" width="150%" height="130%">
-              <feDropShadow dx="6" dy="14" stdDeviation="12" flood-color="#020617" flood-opacity="0.5"/>
-            </filter>
+            <linearGradient id="psu-bat-spec" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="psu-bat-floor" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#020617" stop-opacity="0.55"/><stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+            </radialGradient>
             <filter id="psu-bat-glow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <g filter="url(#psu-bat-shadow)">
-            <!-- terminals: + red, - black -->
-            <rect x="${B.x + 40}" y="${B.y - 34}" width="58" height="42" rx="10" fill="#991b1b"/>
-            <ellipse cx="${B.x + 69}" cy="${B.y - 34}" rx="29" ry="10" fill="#ef4444"/>
-            <text x="${B.x + 69}" y="${B.y - 27}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${font}">+</text>
-            <rect x="${B.x + B.w - 98}" y="${B.y - 34}" width="58" height="42" rx="10" fill="#0b0f17"/>
-            <ellipse cx="${B.x + B.w - 69}" cy="${B.y - 34}" rx="29" ry="10" fill="#374151" stroke="#2f7bff" stroke-width="3"/>
-            <text x="${B.x + B.w - 69}" y="${B.y - 27}" text-anchor="middle" font-size="24" font-weight="900" fill="#e5e7eb" font-family="${font}">−</text>
-            <!-- shell -->
-            <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="30" fill="url(#psu-bat-body)" stroke="#05080e" stroke-width="3"/>
-            ${bumper(B.x + 6, B.y + 6, 1, 1)}${bumper(B.x + B.w - 6, B.y + 6, -1, 1)}
-            ${bumper(B.x + 6, B.y + B.h - 6, 1, -1)}${bumper(B.x + B.w - 6, B.y + B.h - 6, -1, -1)}
-            <!-- glass screen -->
-            <rect class="psu-bat-rim" x="${W.x - 3}" y="${W.y - 3}" width="${W.w + 6}" height="${W.h + 6}" rx="22" fill="none" stroke="#3b9bff" stroke-width="4" filter="url(#psu-bat-glow)"/>
-            <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="20" fill="url(#psu-bat-glass)"/>
-            ${txt('psu-bat-soc', W.y + 116, 84, 900)}
-            ${txt('psu-bat-ah', W.y + 154, 28, 800, '#bfdbfe')}
-            <g class="psu-bat-segs" filter="url(#psu-bat-glow)">${segs}</g>
-            <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 6} l -16 22 h 11 l -5 18 l 18 -25 h -11 z" fill="#facc15" stroke="#713f12" stroke-width="2" stroke-linejoin="round"/>
-            ${txt('psu-bat-sub', W.y + W.h - 26, 27, 800, '#e0f2fe')}
-            <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="20" fill="url(#psu-bat-sheen)" pointer-events="none"/>
-          </g>
+          <!-- contact shadow on the floor -->
+          <ellipse cx="${cx - 8}" cy="${y1 + 6}" rx="${B.w * 0.62}" ry="20" fill="url(#psu-bat-floor)"/>
+          <!-- left side and top faces give the case its depth -->
+          <polygon points="${pt(x0, y0)} ${pt(x0 + D.x, y0 + D.y)} ${pt(x0 + D.x, y1 + D.y)} ${pt(x0, y1)}" fill="url(#psu-bat-side)" stroke="#05080e" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M ${x0 + D.x + 2} ${y0 + D.y + lid} L ${x0 - 2} ${y0 + lid}" stroke="#05080e" stroke-width="3"/>
+          <polygon points="${pt(x0, y0)} ${pt(x1, y0)} ${pt(x1 + D.x, y0 + D.y)} ${pt(x0 + D.x, y0 + D.y)}" fill="url(#psu-bat-top)" stroke="#05080e" stroke-width="2" stroke-linejoin="round"/>
+          ${post(x0 + 62 + D.x / 2, y0 + D.y / 2, '#b91c1c', '#ef4444', '+')}
+          ${post(x1 - 62 + D.x / 2, y0 + D.y / 2, '#111827', '#374151', '-')}
+          <!-- front: lid band and main case -->
+          <rect x="${x0}" y="${y0}" width="${B.w}" height="${B.h}" rx="10" fill="url(#psu-bat-body)" stroke="#05080e" stroke-width="2.5"/>
+          <rect x="${x0}" y="${y0}" width="${B.w}" height="${lid}" rx="10" fill="url(#psu-bat-lid)" stroke="#05080e" stroke-width="2.5"/>
+          <path d="M ${x0 + 4} ${y0 + lid + 2} H ${x1 - 4}" stroke="#6b7280" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M ${x0 + 3} ${y0 + 3} H ${x1 - 3}" stroke="#9ca3af" stroke-opacity="0.55" stroke-width="2"/>
+          <text x="${x0 + 44}" y="${y0 + 40}" text-anchor="middle" font-size="30" font-weight="900" fill="#ef4444" font-family="${font}">+</text>
+          <text x="${x1 - 44}" y="${y0 + 40}" text-anchor="middle" font-size="30" font-weight="900" fill="#cbd5e1" font-family="${font}">−</text>
+          ${[0, 1, 2, 3].map(n => `<rect x="${cx - 42 + n * 22}" y="${y0 + 22}" width="12" height="14" rx="3" fill="#0f141b" stroke="#475569" stroke-opacity="0.5"/>`).join('')}
+          ${screw(x0 + 16, y0 + 16)}${screw(x1 - 16, y0 + 16)}
+          <rect x="${x0 + 8}" y="${y0 + lid + 8}" width="34" height="${B.h - lid - 30}" fill="url(#psu-bat-spec)" pointer-events="none"/>
+          <!-- moulded base with feet -->
+          <path d="M ${x0 + 4} ${y1 - 44} H ${x1 - 4}" stroke="#05080e" stroke-width="2.5"/>
+          <path d="M ${x0 + 4} ${y1 - 42} H ${x1 - 4}" stroke="#6b7280" stroke-opacity="0.35" stroke-width="1.2"/>
+          <text x="${cx}" y="${y1 - 17}" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="3" fill="#64748b" font-family="${font}">LiFePO4 · BMS</text>
+          <rect x="${x0 + 14}" y="${y1 - 3}" width="44" height="8" rx="3" fill="#05080e"/>
+          <rect x="${x1 - 58}" y="${y1 - 3}" width="44" height="8" rx="3" fill="#05080e"/>
+          <!-- smart glass screen -->
+          <rect x="${W.x - 7}" y="${W.y - 7}" width="${W.w + 14}" height="${W.h + 14}" rx="18" fill="#05080e" stroke="#2a3442" stroke-width="2"/>
+          <rect class="psu-bat-rim" x="${W.x - 2}" y="${W.y - 2}" width="${W.w + 4}" height="${W.h + 4}" rx="14" fill="none" stroke="#3b9bff" stroke-width="3" filter="url(#psu-bat-glow)"/>
+          <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="12" fill="url(#psu-bat-glass)"/>
+          <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 10} l -15 21 h 10 l -5 17 l 17 -24 h -10 z" fill="#facc15" stroke="#713f12" stroke-width="2" stroke-linejoin="round"/>
+          ${txt('psu-bat-soc', W.y + 106, 76, 900)}
+          ${txt('psu-bat-ah', W.y + 138, 25, 800, '#bfdbfe')}
+          <g class="psu-bat-segs" filter="url(#psu-bat-glow)">${segs}</g>
+          ${txt('psu-bat-sub', W.y + W.h - 20, 25, 800, '#e0f2fe')}
+          <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="12" fill="url(#psu-bat-sheen)" pointer-events="none"/>
         </g>`;
 }
 
