@@ -551,7 +551,7 @@ class HaSmartChargerCard extends HTMLElement {
 
   /* ---- actions ---- */
   _action(a, el) {
-    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show'].includes(a)) return undefined; /* read-only: no service calls */
+    if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show', 'bat-sel'].includes(a)) return undefined; /* read-only: no service calls */
     switch (a) {
       case 'toggle-power': return this._togglePower();
       case 'on': return this._turnOn();
@@ -562,6 +562,7 @@ class HaSmartChargerCard extends HTMLElement {
       case 'bat-pick': return this._setBattery({ device_id: el.dataset.dev });
       case 'bat-clear': return this._setBattery({ device_id: '' });
       case 'bat-show': return this._setBattery({ show: !this._batCfg().show });
+      case 'bat-sel': return this._r.batBody?.querySelector('.bat-sel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       case 'lock': return (this._lockedV || this._lockedA) ? this._showUnlockConfirm('both') : this._toggleLock(true);
       case 'lock_v': return this._lockedV ? this._showUnlockConfirm('v') : this._toggleLockV(true);
       case 'lock_a': return this._lockedA ? this._showUnlockConfirm('a') : this._toggleLockA(true);
@@ -1387,7 +1388,7 @@ class HaSmartChargerCard extends HTMLElement {
     const locked = cfg.source === 'config';
     const sig = JSON.stringify([plugin, devices, cfg.device_id, cfg.show, cfg.source, this._lang]);
     if (sig !== this._batSig) {
-      this._batSig = sig;
+      this._batSig = sig; this._batCellsN = -1;
       const list = devices.length ? `<div class="bat-list">${devices.map(d => {
         const sel = d.id === cfg.device_id;
         return `<button type="button" class="bat-item${sel ? ' act' : ''}" data-action="bat-pick" data-dev="${esc(d.id)}" aria-pressed="${sel}"${locked ? ' disabled' : ''}>` +
@@ -1398,13 +1399,45 @@ class HaSmartChargerCard extends HTMLElement {
         <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
         `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
         (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
-      const tiles = cfg.device_id ? `<div class="glass sgrp"><h3 data-bv="name">${esc(bmsDeviceName(this._hass, cfg.device_id))}</h3><div class="bat-tiles">` +
-        [['soc', 'bat_soc', ' big'], ['ah', 'bat_ah', ' big'], ['v', 'bat_v', ''], ['i', 'bat_i', ''], ['p', 'bat_p', ''], ['temp', 'bat_temp', ''], ['cycles', 'bat_cycles', ''], ['status', 'bat_status', '']]
-          .map(([k, l, c]) => `<div class="bat-tile${c}"><span>${esc(t(l))}</span><b data-bv="${k}">—</b></div>`).join('') + '</div></div>' : '';
-      body.innerHTML = `<div class="glass sgrp"><h3>${esc(t('bat_title'))}</h3>` +
+      const tile = (k, ico, lbl) => `<div class="bh-tile bh-${k}"><span class="bh-ico">${ico}</span><b data-bv="${k}">—</b><span class="bh-lbl">${esc(t(lbl))}</span></div>`;
+      const hero = cfg.device_id ? `
+      <div class="glass bh-card" data-r="batHero">
+        <div class="bh-head">
+          <span class="bh-logo">${BAT_ICON.pack}</span>
+          <div class="bh-title"><b>${esc(t('nav_battery_s'))}</b><span data-bv="sub">—</span></div>
+          <button type="button" class="bh-pill na" data-action="bat-sel" data-bv-pill><i></i><span data-bv="health">—</span>${BAT_ICON.chev}</button>
+        </div>
+        <div class="bh-hero">
+          <div class="bh-art">${batteryArtSvg()}</div>
+          <div class="bh-gauge">
+            <svg viewBox="0 0 200 200" class="bh-arc" aria-hidden="true">
+              <defs><linearGradient id="bh-arc-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#4ade80"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+              <path class="bh-arc-bg" d="M 42.6 157.4 A 80 80 0 1 1 157.4 157.4" pathLength="100"/>
+              <path class="bh-arc-fg" data-bv-arc d="M 42.6 157.4 A 80 80 0 1 1 157.4 157.4" pathLength="100" stroke="url(#bh-arc-g)" stroke-dasharray="0 100"/>
+            </svg>
+            <div class="bh-gv"><b data-bv="v">—</b><span>${esc(t('bat_v'))}</span></div>
+            <span class="bh-gico">${BAT_ICON.pack}</span>
+          </div>
+        </div>
+        <div class="bh-tiles">
+          ${tile('p', BAT_ICON.bolt, 'bat_p')}${tile('i', BAT_ICON.amp, 'bat_i')}${tile('run', BAT_ICON.clock, 'bat_run')}${tile('kwh', BAT_ICON.energy, 'bat_stored')}
+        </div>
+        <div class="bh-bottom">
+          <div class="bh-box bh-tc">
+            <div class="bh-tc-c"><span class="bh-ico thermo">${BAT_ICON.thermo}</span><div><b data-bv="temp">—</b><span class="bh-lbl">${esc(t('bat_temp'))}</span></div></div>
+            <div class="bh-tc-c"><span class="bh-ico cyc">${BAT_ICON.cycle}</span><div><b data-bv="cycles">—</b><span class="bh-lbl">${esc(t('bat_cycles'))}</span></div></div>
+          </div>
+          <div class="bh-box bh-cells">
+            <div class="bh-cells-h"><span class="bh-ico sig">${BAT_ICON.bars}</span><span class="bh-lbl">${esc(t('bat_cells'))}</span><b data-bv="delta">—</b></div>
+            <div class="bh-chips" data-bv-chips><span class="bh-chip none">—</span></div>
+            <div class="bh-bal"><i data-bv-bal></i></div>
+          </div>
+        </div>
+      </div>` : '';
+      body.innerHTML = hero + `<div class="glass sgrp bat-sel" data-r="batSel"><h3>${esc(t(cfg.device_id ? 'bat_choose' : 'bat_title'))}</h3>` +
         (plugin ? '' : `<div class="bat-note warn"><span>${esc(t('bat_no_plugin'))}</span><a class="bat-link" href="${BMS_REPO_URL}" target="_blank" rel="noopener noreferrer">${ICON.battery}${esc(t('bat_install'))}</a></div>`) +
         (locked ? `<p class="bat-note">${esc(t('bat_from_cfg'))}</p>` : '') +
-        list + opts + `<p class="bat-hint">${esc(t('bat_hint'))}</p></div>` + tiles;
+        list + opts + `<p class="bat-hint">${esc(t('bat_hint'))}</p></div>`;
     }
     /* live values */
     body.querySelectorAll('[data-bsoc]').forEach(el => {
@@ -1412,17 +1445,61 @@ class HaSmartChargerCard extends HTMLElement {
       this._txt(el, Number.isFinite(soc) ? `${Math.round(soc)}%` : '—');
     });
     if (!cfg.device_id) return;
-    const b = this._batInfo(), f = (n, d, u) => Number.isFinite(n) ? `${n.toFixed(d)}${u ? ` ${u}` : ''}` : '—';
+    const b = this._batInfo(), ok = b.available;
+    const chem = batteryChem(b, this._cfg?.battery?.chemistry);
+    const f = (n, d, u) => ok && Number.isFinite(n) ? `${n.toFixed(d)} ${u}` : '—';
     const vals = {
-      soc: Number.isFinite(b.soc) ? `${Math.round(b.soc)}%` : '—',
-      ah: Number.isFinite(b.ah) ? `${b.ah.toFixed(1)}${Number.isFinite(b.ahTotal) ? ` / ${b.ahTotal.toFixed(0)}` : ''} ${t('ahs')}` : '—',
-      v: f(b.v, 2, t('v')), i: Number.isFinite(b.i) ? `${b.i > 0 ? '+' : ''}${b.i.toFixed(2)} ${t('a')}` : '—',
-      p: f(b.p, 1, t('w')), temp: f(b.temp, 1, '°C'), cycles: f(b.cycles, 0, ''),
-      status: !b.available ? t('bat_unavail') : t(b.charging ? 'bat_charging' : b.discharging ? 'bat_discharging' : 'bat_idle')
+      sub: [chem.name, b.name].filter(Boolean).join(' · '),
+      health: !ok ? t('bat_unavail') : b.problem ? t('bat_problem') : t('bat_ok'),
+      v: f(b.v, 1, t('v')), p: f(Number.isFinite(b.p) ? Math.abs(b.p) : NaN, 0, t('w')),
+      i: f(Number.isFinite(b.i) ? Math.abs(b.i) : NaN, 1, t('a')),
+      run: ok ? batFmtHours(b.runH, t('bat_h'), t('bat_min')) : '—',
+      kwh: f(b.kwh, 2, t('bat_kwh')), temp: f(b.temp, 0, '°C'),
+      cycles: ok && Number.isFinite(b.cycles) ? String(Math.round(b.cycles)) : '—',
+      delta: ok && Number.isFinite(b.delta) ? `Δ ${b.delta.toFixed(3)} ${t('v')}` : '—'
     };
-    body.querySelectorAll('b[data-bv]').forEach(el => this._txt(el, vals[el.dataset.bv] ?? '—'));
-    const stEl = body.querySelector('b[data-bv="status"]');
-    if (stEl) { stEl.classList.toggle('chg', b.available && b.charging); stEl.classList.toggle('dis', b.available && b.discharging); }
+    body.querySelectorAll('[data-bv]').forEach(el => this._txt(el, vals[el.dataset.bv] ?? '—'));
+    const hero = body.querySelector('.bh-card');
+    if (hero) {
+      hero.classList.toggle('off', !ok); hero.classList.toggle('chg', ok && b.charging); hero.classList.toggle('dis', ok && b.discharging);
+      const pill = hero.querySelector('[data-bv-pill]');
+      if (pill) pill.className = `bh-pill ${!ok ? 'na' : b.problem ? 'bad' : 'good'}`;
+      const arc = hero.querySelector('[data-bv-arc]');
+      const frac = ok && Number.isFinite(b.v) && chem.vmax > chem.vmin ? clamp((b.v - chem.vmin) / (chem.vmax - chem.vmin), 0, 1)
+        : (ok && Number.isFinite(b.soc) ? b.soc / 100 : 0);
+      const da = `${(frac * 100).toFixed(1)} 100`;
+      if (arc && arc.getAttribute('stroke-dasharray') !== da) arc.setAttribute('stroke-dasharray', da);
+      if (arc) arc.style.opacity = frac > 0.005 ? '' : '0';
+      const cells = ok ? b.cells : [];
+      const chips = hero.querySelector('[data-bv-chips]');
+      if (chips) {
+        if (cells.length !== this._batCellsN) {
+          this._batCellsN = cells.length;
+          chips.innerHTML = cells.length ? cells.map((_, n) => `<span class="bh-chip" data-cell="${n}" title="#${n + 1}">—</span>`).join('') : '<span class="bh-chip none">—</span>';
+          chips.classList.toggle('many', cells.length > 8);
+        }
+        if (cells.length) {
+          const mx = Math.max(...cells), mn = Math.min(...cells);
+          chips.querySelectorAll('[data-cell]').forEach(el => {
+            const v = cells[+el.dataset.cell];
+            this._txt(el, v.toFixed(3));
+            el.classList.toggle('hi', cells.length > 1 && v === mx && mx !== mn);
+            el.classList.toggle('lo', cells.length > 1 && v === mn && mx !== mn);
+          });
+        }
+      }
+      const bal = hero.querySelector('[data-bv-bal]');
+      if (bal) {
+        const d = ok && Number.isFinite(b.delta) ? b.delta : NaN;
+        const w = Number.isFinite(d) ? `${Math.round(clamp(1 - d / 0.2, 0.04, 1) * 100)}%` : '0%';
+        if (bal.style.width !== w) bal.style.width = w;
+        bal.className = !Number.isFinite(d) ? '' : d > 0.15 ? 'bad' : d > 0.06 ? 'warn' : '';
+      }
+      updateBatteryArt(hero, b, {
+        v: t('v'), a: t('a'), soc: t('bat_soc'), charging: t('bat_charging'), discharging: t('bat_discharging'), na: t('bat_unavail'),
+        lv: t('bat_v'), li: t('bat_i'), lt: t('bat_temp')
+      });
+    }
   }
 
   _deviceEntities() {

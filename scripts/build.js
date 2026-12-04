@@ -12,6 +12,7 @@ const modules = [
   'styles.js',
   'psu-3d.js',
   'telemetry.js',
+  'battery-art.js',
   'battery.js',
   'card.js'
 ];

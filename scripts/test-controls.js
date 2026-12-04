@@ -627,6 +627,41 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.equal(saved[0].type, 'frontend/set_user_data', 'Battery tab choice is stored in Home Assistant user data');
   assert.equal(saved[0].key, 'ha-smart-charger:battery:XY6020L');
   assert.equal(saved[0].value.device_id, 'd1');
+  /* Battery tab hero: extra BMS_BLE-HA values, chemistry window and artwork */
+  {
+    const bctx = vm.createContext({ window: {}, console });
+    for (const f of ['constants.js', 'battery-art.js', 'battery.js', 'psu-3d.js']) vm.runInContext(fs.readFileSync(`src/${f}`, 'utf8'), bctx);
+    const pick = n => vm.runInContext(n, bctx);
+    const [bmsEntities, batteryState, batteryChem, batFmtHours, batteryArtSvg, BAT_ART_SEGS, PSU_BAT_SEGS] =
+      ['bmsEntities', 'batteryState', 'batteryChem', 'batFmtHours', 'batteryArtSvg', 'BAT_ART_SEGS', 'PSU_BAT_SEGS'].map(pick);
+    const st2 = { ...states,
+      'sensor.b_cycle_energy': { state: '1860', attributes: { device_class: 'energy_storage', unit_of_measurement: 'Wh' } },
+      'sensor.b_runtime': { state: '48600', attributes: { device_class: 'duration', unit_of_measurement: 's' } },
+      'sensor.b_cycles': { state: '32', attributes: {} },
+      'binary_sensor.b_problem': { state: 'off', attributes: { device_class: 'problem' } } };
+    st2['sensor.b_delta_voltage'] = { state: '0.046', attributes: { device_class: 'voltage', cell_voltages: [3.634, 3.622, 3.619, 3.588] } };
+    const en2 = { ...entities };
+    for (const id of Object.keys(st2)) if (!en2[id]) en2[id] = { entity_id: id, device_id: 'd1', platform: 'bms_ble' };
+    const h2 = { states: st2, entities: en2, devices: hass.devices };
+    const e2 = bmsEntities(h2, 'd1');
+    assert.equal(e2.energy, 'sensor.b_cycle_energy', 'Stored energy sensor is detected');
+    assert.equal(e2.cycles, 'sensor.b_cycles', 'Cycle energy is not mistaken for cycles');
+    assert.equal(e2.delta, 'sensor.b_delta_voltage', 'Delta voltage sensor is detected');
+    const s2 = batteryState(h2, e2);
+    assert.ok(Math.abs(s2.kwh - 1.86) < 1e-9 && Math.abs(s2.runH - 13.5) < 1e-9, 'Energy in kWh and runtime in hours');
+    assert.equal(s2.cells.length, 4, 'Cell voltages come from the delta sensor attribute');
+    assert.equal(s2.problem, false);
+    const ch = batteryChem(s2);
+    assert.equal(ch.name, 'LiFePO4'); assert.equal(ch.cells, 4);
+    assert.ok(Math.abs(ch.vmax - 14.6) < 1e-9, 'LiFePO4 4S window ends at 14.6 V');
+    assert.equal(batteryChem({ cells: [4.1, 4.0, 4.05] }).name, 'Li-ion');
+    assert.equal(batFmtHours(0.5, 'h', 'min'), '30 min');
+    const art = batteryArtSvg();
+    assert.ok(art.includes('id="ba-screen"') && (art.match(/class="ba-seg"/g) || []).length === BAT_ART_SEGS, 'Battery artwork has a live screen');
+    assert.ok(src.includes("case 'bat-sel'") && src.includes('data-action="bat-sel"'), 'Status pill scrolls to the battery selection');
+    const home = render({ espOnline: true, battery: { show: true } });
+    assert.ok((home.match(/class="psu-bat-seg"/g) || []).length === PSU_BAT_SEGS, 'Home battery has a segment column');
+  }
   assert.ok(src.includes('data-go="${go}"') && src.includes("'battery', 'nav_battery', 'battery'"), 'Battery tab follows Settings in the navigation');
 }
 

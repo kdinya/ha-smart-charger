@@ -132,6 +132,8 @@ const I18N = {
     bat_soc: 'Заряд', bat_ah: 'Ємність', bat_v: 'Напруга', bat_i: 'Струм', bat_p: 'Потужність', bat_temp: 'Температура',
     bat_cycles: 'Цикли', bat_status: 'Стан', bat_charging: 'Заряджається', bat_discharging: 'Розряджається', bat_idle: 'Очікування',
     bat_unavail: 'Немає даних', bat_open: 'Акумулятор',
+    bat_run: 'Час роботи', bat_stored: 'Накопичено', bat_cells: 'Баланс комірок', bat_choose: 'Вибір акумулятора',
+    bat_ok: 'В нормі', bat_problem: 'Проблема', bat_h: 'год', bat_min: 'хв', bat_kwh: 'кВт·г',
     ed_name: 'Назва картки', ed_lang: 'Мова', ed_battery: 'Акумулятор (з ha-bms-ble-card)', ed_bat_none: '— Не вибрано —',
     ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
   },
@@ -261,6 +263,8 @@ const I18N = {
     bat_soc: 'Charge', bat_ah: 'Capacity', bat_v: 'Voltage', bat_i: 'Current', bat_p: 'Power', bat_temp: 'Temperature',
     bat_cycles: 'Cycles', bat_status: 'Status', bat_charging: 'Charging', bat_discharging: 'Discharging', bat_idle: 'Idle',
     bat_unavail: 'No data', bat_open: 'Battery',
+    bat_run: 'Runtime', bat_stored: 'Stored', bat_cells: 'Cell balance', bat_choose: 'Battery selection',
+    bat_ok: 'Healthy', bat_problem: 'Problem', bat_h: 'h', bat_min: 'min', bat_kwh: 'kWh',
     ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
     ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
   }
@@ -498,6 +502,19 @@ const ICON = {
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* Battery tab icons (colored, used by the hero panel) */
+const BAT_ICON = {
+  pack: '<svg viewBox="0 0 40 48" class="bic"><defs><linearGradient id="bic-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b9bff"/><stop offset="1" stop-color="#0a5bd8"/></linearGradient></defs><rect x="13" y="1" width="14" height="6" rx="2" fill="#0f2a55"/><rect x="3" y="5" width="34" height="42" rx="8" fill="#0f2a55"/><rect x="6" y="8" width="28" height="36" rx="6" fill="url(#bic-g)"/><path d="M22 13l-8 13h6l-2 10 9-14h-6z" fill="#fff"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" class="bic"><path d="M13.5 2 4 14h7l-1.5 8L20 9.5h-7z" fill="#1d8bff"/></svg>',
+  amp: '<svg viewBox="0 0 24 24" class="bic"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#16a34a" stroke-width="2.4"/><path d="M8.3 17 12 6.8 15.7 17M9.6 13.6h4.8" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" class="bic"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#1d8bff" stroke-width="2.4"/><path d="M12 6.8V12l3.4 2.2" fill="none" stroke="#1d8bff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  energy: '<svg viewBox="0 0 24 24" class="bic"><path d="M20 12a8 8 0 1 1-2.4-5.7" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/><path d="M18.4 2.6v4.2h-4.2" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 6.5 8.6 13h3l-.8 4.6 4.4-6.6h-3z" fill="#16a34a"/></svg>',
+  thermo: '<svg viewBox="0 0 24 24" class="bic"><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0v9.1a4.5 4.5 0 1 1-5 0z" fill="#fff3e8" stroke="#f97316" stroke-width="2"/><circle cx="12" cy="17.3" r="2.6" fill="#f97316"/><path d="M12 9v8" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  cycle: '<svg viewBox="0 0 24 24" class="bic"><path d="M4.5 10a7.8 7.8 0 0 1 13.4-3.6M19.5 14a7.8 7.8 0 0 1-13.4 3.6" fill="none" stroke="#1d8bff" stroke-width="2.6" stroke-linecap="round"/><path d="M18.6 2.8v4.4h-4.4M5.4 21.2v-4.4h4.4" fill="none" stroke="#1d8bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bars: '<svg viewBox="0 0 24 24" class="bic"><rect x="3" y="13" width="4" height="8" rx="1.4" fill="#1d4ed8"/><rect x="10" y="8" width="4" height="13" rx="1.4" fill="#1d4ed8"/><rect x="17" y="3" width="4" height="18" rx="1.4" fill="#1d4ed8"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" class="bic chev"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
 const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
 const niceCeil = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.log10(v)); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
 const fmtTick = v => { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); };
