@@ -1,6 +1,10 @@
 // AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/constants.js ===
 const CARD_VERSION = '2026.12.1-beta';
+/* how long a sent command is shown before Home Assistant confirms it, and how long a confirmed
+   value is held against a late Modbus read of the old value */
+const PEND_MS = 5000;
+const PEND_CONFIRM_MS = 2000;
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
@@ -17,7 +21,7 @@ const I18N = {
     set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M0–M9',
     grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
     set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
-    set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
+    confirm_title: 'Підтвердження', set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
     lock_short_on: 'V/A заблоковано', lock_short_off: 'V/A розблоковано',
     sub: 'Smart Power Supply', online: 'Онлайн', offline: 'Немає зв’язку', auto: 'Авто',
     lock_on: 'Заблоковано', lock_off: 'Розблоковано',
@@ -98,7 +102,7 @@ const I18N = {
     pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
     pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
     pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
-    pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_load_device: 'Завантажено з пам’яті {x} модуля',
+    pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_save_incomplete: 'Профіль збережено в картці. У пам’ять модуля не записано: вкажи ємність АКБ і перевір ліміти', pf_load_device: 'Завантажено з пам’яті {x} модуля',
     pf_write_slot: 'Після запису зберегти налаштування в програму {x} модуля',
     pf_no_mem: 'Сутності пам’яті модуля не знайдено — профіль збережеться лише в картці.',
     pf_new_title: 'Новий профіль', pf_edit_title: 'Профіль заряджання', ev_slot_saved: 'Налаштування записано в програму {x}',
@@ -148,7 +152,7 @@ const I18N = {
     set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M0–M9',
     grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
     set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
-    set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
+    confirm_title: 'Confirm', set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
     lock_short_on: 'V/A locked', lock_short_off: 'V/A unlocked',
     sub: 'Smart Power Supply', online: 'Online', offline: 'No link', auto: 'Auto',
     lock_on: 'Locked', lock_off: 'Unlocked',
@@ -229,7 +233,7 @@ const I18N = {
     pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
     pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
     pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
-    pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_load_device: 'Loaded from module memory {x}',
+    pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_save_incomplete: 'Profile saved in the card. Not written to module memory: enter the battery capacity and check the limits', pf_load_device: 'Loaded from module memory {x}',
     pf_write_slot: 'After writing, store the settings in module program {x}',
     pf_no_mem: 'Module memory entities not found — the profile is stored in the card only.',
     pf_new_title: 'New profile', pf_edit_title: 'Charging profile', ev_slot_saved: 'Settings stored in program {x}',

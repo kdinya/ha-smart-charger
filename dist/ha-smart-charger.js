@@ -11,6 +11,10 @@
   // AI NOTICE: Read AGENTS.md before making any changes.
   // === Module: src/constants.js ===
   const CARD_VERSION = '2026.12.1-beta';
+  /* how long a sent command is shown before Home Assistant confirms it, and how long a confirmed
+     value is held against a late Modbus read of the old value */
+  const PEND_MS = 5000;
+  const PEND_CONFIRM_MS = 2000;
 
   /* ------------------------------------------------------------------ */
   /*  Localization                                                       */
@@ -27,7 +31,7 @@
       set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M0–M9',
       grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
       set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
-      set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
+      confirm_title: 'Підтвердження', set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
       lock_short_on: 'V/A заблоковано', lock_short_off: 'V/A розблоковано',
       sub: 'Smart Power Supply', online: 'Онлайн', offline: 'Немає зв’язку', auto: 'Авто',
       lock_on: 'Заблоковано', lock_off: 'Розблоковано',
@@ -108,7 +112,7 @@
       pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
       pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
       pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
-      pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_load_device: 'Завантажено з пам’яті {x} модуля',
+      pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_save_incomplete: 'Профіль збережено в картці. У пам’ять модуля не записано: вкажи ємність АКБ і перевір ліміти', pf_load_device: 'Завантажено з пам’яті {x} модуля',
       pf_write_slot: 'Після запису зберегти налаштування в програму {x} модуля',
       pf_no_mem: 'Сутності пам’яті модуля не знайдено — профіль збережеться лише в картці.',
       pf_new_title: 'Новий профіль', pf_edit_title: 'Профіль заряджання', ev_slot_saved: 'Налаштування записано в програму {x}',
@@ -158,7 +162,7 @@
       set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M0–M9',
       grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
       set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
-      set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
+      confirm_title: 'Confirm', set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
       lock_short_on: 'V/A locked', lock_short_off: 'V/A unlocked',
       sub: 'Smart Power Supply', online: 'Online', offline: 'No link', auto: 'Auto',
       lock_on: 'Locked', lock_off: 'Unlocked',
@@ -239,7 +243,7 @@
       pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
       pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
       pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
-      pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_load_device: 'Loaded from module memory {x}',
+      pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_save_incomplete: 'Profile saved in the card. Not written to module memory: enter the battery capacity and check the limits', pf_load_device: 'Loaded from module memory {x}',
       pf_write_slot: 'After writing, store the settings in module program {x}',
       pf_no_mem: 'Module memory entities not found — the profile is stored in the card only.',
       pf_new_title: 'New profile', pf_edit_title: 'Charging profile', ev_slot_saved: 'Settings stored in program {x}',
@@ -4132,8 +4136,33 @@
     _code(name) { const m = String(name || '').match(/\(([^()]+)\)\s*$/); return m ? m[1].trim().toLowerCase() : null; }
     _st(k) { const id = this._ent(k); return id ? this._hass?.states?.[id] : undefined; }
     _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
-    _raw(k) { return this._ok(k) ? String(this._st(k).state) : null; }
+    _raw(k) { return this._ok(k) ? this._eff(this._ent(k)) : null; }
+    /* Pending targets: after a command the card shows the requested state at once and keeps it
+       for a short time. The ESP publishes the new value immediately, but a Modbus read that was
+       already in flight can report the old value once more; without this hold the button or the
+       setpoint jumps back and the next tap is computed from the old value. */
+    _eff(id) {
+      const st = this._hass?.states?.[id]; if (!st) return null;
+      const real = String(st.state), p = this._pendSt?.[id];
+      if (!p) return real;
+      const now = Date.now();
+      if (now > p.until || BAD_STATES.includes(real.toLowerCase())) { delete this._pendSt[id]; return real; }
+      const same = p.num ? Math.abs(Number(real) - Number(p.v)) < 0.0051 : real === p.v;
+      if (same && !p.seen) { p.seen = true; p.until = Math.min(p.until, now + PEND_CONFIRM_MS); }
+      return p.v;
+    }
+    _expect(id, value, num) {
+      if (!id) return;
+      this._pendSt = this._pendSt || {};
+      this._pendSt[id] = { v: String(value), num: !!num, until: Date.now() + PEND_MS, seen: false };
+      clearTimeout(this._pendTimer);
+      this._pendTimer = setTimeout(() => this._refreshNow(), PEND_MS + 60);
+    }
+    _unexpect(id) { if (this._pendSt?.[id]) { delete this._pendSt[id]; this._refreshNow(); } }
+    _refreshNow() { this._update(); if (this._page === 'settings') this._updateSettings(); }
     _n(k) { const r = this._raw(k); if (r === null) return NaN; const n = Number(r); return Number.isFinite(n) ? n : NaN; }
+    /* value Home Assistant actually reports, without a pending target: used to verify writes */
+    _nReal(k) { if (!this._ok(k)) return NaN; const n = Number(this._st(k).state); return Number.isFinite(n) ? n : NaN; }
     _setpointMax(kind) {
       const key = kind === 'v' ? 'voltage_set' : 'current_set';
       const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
@@ -4149,11 +4178,21 @@
     _call(domain, service, data) {
       if (!this._hass) return Promise.reject(new Error('no hass'));
       if (this._stale) { this._toast(this._t('esp_off')); return Promise.reject(new Error('esp offline')); }
-      return Promise.resolve(this._hass.callService(domain, service, data));
+      const id = data?.entity_id;
+      let target = null, num = false;
+      if (typeof id === 'string') {
+        if (service === 'turn_on' || service === 'turn_off') target = service === 'turn_on' ? 'on' : 'off';
+        else if (service === 'set_value' && Number.isFinite(Number(data.value))) { target = Number(data.value); num = true; }
+        else if (service === 'select_option' && data.option !== undefined) target = data.option;
+      }
+      if (target !== null) { this._expect(id, target, num); this._refreshNow(); }
+      let res;
+      try { res = Promise.resolve(this._hass.callService(domain, service, data)); } catch (err) { res = Promise.reject(err); }
+      return target === null ? res : res.catch(err => { this._unexpect(id); throw err; });
     }
     _setNumber(key, value) {
       const id = this._ent(key);
-      if (!id || !this._ok(key)) return Promise.resolve(false);
+      if (!id || !this._ok(key) || value === null || value === '' || !Number.isFinite(Number(value))) return Promise.resolve(false);
       return this._call('number', 'set_value', { entity_id: id, value: Number(value) }).then(() => true);
     }
 
@@ -5552,7 +5591,8 @@
       }
       const active = this.shadowRoot.activeElement;
       body.querySelectorAll('[data-eid]').forEach(el => {
-        const st = this._hass.states[el.dataset.eid]; if (!st) return;
+        const st0 = this._hass.states[el.dataset.eid]; if (!st0) return;
+        const st = { ...st0, state: this._eff(el.dataset.eid) };
         const bad = BAD_STATES.includes(String(st.state).toLowerCase());
         if (el.matches('input[type="number"]')) {
           if (el === active) return; // Do not overwrite while typing
@@ -5569,6 +5609,11 @@
           el.classList.toggle('on', st.state === 'on');
           el.disabled = bad;
           el.setAttribute('aria-pressed', String(st.state === 'on'));
+        }
+        else if (el.classList.contains('sctl-select')) {
+          const v = el.querySelector('.c-select-val');
+          if (v) this._txt(v, bad ? '—' : String(st.state));
+          el.disabled = bad;
         }
         else if (el.classList.contains('sbtn')) {
           el.disabled = String(st.state).toLowerCase() === 'unavailable';
@@ -5716,7 +5761,7 @@
     _setToggle(id) {
       const st = this._hass?.states?.[id]; if (!st) return;
       const btn = this.shadowRoot.querySelector(`button.tgl[data-eid="${id}"]`);
-      const nextOn = st.state !== 'on';
+      const nextOn = this._eff(id) !== 'on';
       if (btn) {
         btn.classList.toggle('on', nextOn);
         btn.setAttribute('aria-pressed', String(nextOn));
@@ -5847,7 +5892,7 @@
       this._confirmAsk(this._t('pf_del_q', { x: pr.name }), this._t('pf_del'), () => {
         this._save('profiles', this._profiles().filter(x => x.id !== id));
         this._profSig = ''; this._renderProfiles();
-      });
+      }, true, this._t('pf_title'));
     }
     /* loads an already written program from the module memory */
     async _loadProfile(id) {
@@ -5861,8 +5906,10 @@
         if (pr.slot !== 'M0' && this._avail('mem_recall')) {
           await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
         } else {
+          const prevPm = this._pm;
           this._pm = { ...pr, ov: { ...(pr.ov || {}) } };
           const p = this._calc();
+          this._pm = prevPm;
           if (p) {
             if (this._ok('voltage_set')) await this._setNumber('voltage_set', p.v);
             if (this._ok('current_set')) await this._setNumber('current_set', p.i);
@@ -5884,10 +5931,10 @@
       } catch (_) { this._toast(this._t('failed')); }
       return undefined;
     }
-    _confirmAsk(msg, btn, cb, danger = true) {
+    _confirmAsk(msg, btn, cb, danger = true, title) {
       this._confirmCb = cb;
       this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
-        <div class="mhead"><h3>${esc(this._t('pf_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
+        <div class="mhead"><h3>${esc(title || this._t('confirm_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
         <div class="confirm-body"><p class="confirm-msg">${esc(msg)}</p></div>
         <div class="mfoot" style="justify-content:flex-end; gap:10px;">
           <button data-action="modal-close">${esc(this._t('cancel'))}</button>
@@ -6088,7 +6135,7 @@
       const s = this._state(), canLoad = pr.written && this._memOk();
       if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
       if (s.on) return this._toast(this._t('pf_load_off'));
-      return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
+      return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false, this._t('pf_title'));
     }
     _openPmDropdown(btn, k) {
       const pm = this._pm; if (!pm) return;
@@ -6128,7 +6175,7 @@
       const id = btn.dataset.eid; if (!id) return;
       const st = this._hass?.states?.[id]; if (!st) return;
       const opts = st.attributes?.options || [];
-      const cur = st.state;
+      const cur = this._eff(id);
       const name = this._entName(id);
       const items = opts.map(o => ({ value: o, label: o }));
       this._openCustomDropdown(btn, items, cur, val => {
@@ -6244,6 +6291,11 @@
           this._toast(this._t('pf_save_off_first'));
           return;
         }
+        /* the module program gets only a complete and consistent set of values */
+        if (!p.valsOk || !p.limOk || !p.inRange) {
+          this._toast(this._t('pf_save_incomplete'));
+          return;
+        }
         pm.busy = true;
         if (this._r.pmSave) this._r.pmSave.disabled = true;
         if (this._r.pmStatus) {
@@ -6251,7 +6303,7 @@
           this._txt(this._r.pmStatus, this._t('applying'));
         }
         const plan = [];
-        const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+        const add = (key, value) => { if (this._ok(key) && Number.isFinite(value)) plan.push([key, value]); };
         const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
         if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);
         add('voltage_set', p.v); add('ovp', p.ovp);
@@ -6359,7 +6411,7 @@
       if (pm.writeSlot && this._memOk() && !pm.owOk && this._slotWritten(pm.slot)) { pm.ask = startAfter ? 'on' : 'plain'; this._pmRefresh(); return; }
       const rec = this._pmStore(); if (!rec) return;
       pm.busy = true; pm.kind = ''; pm.status = this._t('applying'); this._pmRefresh();
-      const plan = []; const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+      const plan = []; const add = (key, value) => { if (this._ok(key) && Number.isFinite(value)) plan.push([key, value]); };
       const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
       if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);        /* raise limits before the setpoint */
       add('voltage_set', p.v); add('ovp', p.ovp);        /* always finish with the exact OVP (firmware may auto-raise it) */
@@ -6375,7 +6427,7 @@
         let bad = [];
         for (let n = 0; n < 8; n++) {
           await sleep(900);
-          bad = [...expect].filter(([k, v]) => !(Math.abs(this._n(k) - v) <= 0.02)).map(([k]) => k);
+          bad = [...expect].filter(([k, v]) => !(Math.abs(this._nReal(k) - v) <= 0.02)).map(([k]) => k);
           if (!bad.length) break;
         }
         if (bad.length) { pm.kind = 'bad'; pm.status = `${this._t('mismatch')}: ${bad.join(', ')}`; }

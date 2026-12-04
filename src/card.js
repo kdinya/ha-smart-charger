@@ -148,8 +148,33 @@ class HaSmartChargerCard extends HTMLElement {
   _code(name) { const m = String(name || '').match(/\(([^()]+)\)\s*$/); return m ? m[1].trim().toLowerCase() : null; }
   _st(k) { const id = this._ent(k); return id ? this._hass?.states?.[id] : undefined; }
   _ok(k) { const s = this._st(k); return !!s && !BAD_STATES.includes(String(s.state).toLowerCase()); }
-  _raw(k) { return this._ok(k) ? String(this._st(k).state) : null; }
+  _raw(k) { return this._ok(k) ? this._eff(this._ent(k)) : null; }
+  /* Pending targets: after a command the card shows the requested state at once and keeps it
+     for a short time. The ESP publishes the new value immediately, but a Modbus read that was
+     already in flight can report the old value once more; without this hold the button or the
+     setpoint jumps back and the next tap is computed from the old value. */
+  _eff(id) {
+    const st = this._hass?.states?.[id]; if (!st) return null;
+    const real = String(st.state), p = this._pendSt?.[id];
+    if (!p) return real;
+    const now = Date.now();
+    if (now > p.until || BAD_STATES.includes(real.toLowerCase())) { delete this._pendSt[id]; return real; }
+    const same = p.num ? Math.abs(Number(real) - Number(p.v)) < 0.0051 : real === p.v;
+    if (same && !p.seen) { p.seen = true; p.until = Math.min(p.until, now + PEND_CONFIRM_MS); }
+    return p.v;
+  }
+  _expect(id, value, num) {
+    if (!id) return;
+    this._pendSt = this._pendSt || {};
+    this._pendSt[id] = { v: String(value), num: !!num, until: Date.now() + PEND_MS, seen: false };
+    clearTimeout(this._pendTimer);
+    this._pendTimer = setTimeout(() => this._refreshNow(), PEND_MS + 60);
+  }
+  _unexpect(id) { if (this._pendSt?.[id]) { delete this._pendSt[id]; this._refreshNow(); } }
+  _refreshNow() { this._update(); if (this._page === 'settings') this._updateSettings(); }
   _n(k) { const r = this._raw(k); if (r === null) return NaN; const n = Number(r); return Number.isFinite(n) ? n : NaN; }
+  /* value Home Assistant actually reports, without a pending target: used to verify writes */
+  _nReal(k) { if (!this._ok(k)) return NaN; const n = Number(this._st(k).state); return Number.isFinite(n) ? n : NaN; }
   _setpointMax(kind) {
     const key = kind === 'v' ? 'voltage_set' : 'current_set';
     const cfgKey = kind === 'v' ? 'max_v' : 'max_i';
@@ -165,11 +190,21 @@ class HaSmartChargerCard extends HTMLElement {
   _call(domain, service, data) {
     if (!this._hass) return Promise.reject(new Error('no hass'));
     if (this._stale) { this._toast(this._t('esp_off')); return Promise.reject(new Error('esp offline')); }
-    return Promise.resolve(this._hass.callService(domain, service, data));
+    const id = data?.entity_id;
+    let target = null, num = false;
+    if (typeof id === 'string') {
+      if (service === 'turn_on' || service === 'turn_off') target = service === 'turn_on' ? 'on' : 'off';
+      else if (service === 'set_value' && Number.isFinite(Number(data.value))) { target = Number(data.value); num = true; }
+      else if (service === 'select_option' && data.option !== undefined) target = data.option;
+    }
+    if (target !== null) { this._expect(id, target, num); this._refreshNow(); }
+    let res;
+    try { res = Promise.resolve(this._hass.callService(domain, service, data)); } catch (err) { res = Promise.reject(err); }
+    return target === null ? res : res.catch(err => { this._unexpect(id); throw err; });
   }
   _setNumber(key, value) {
     const id = this._ent(key);
-    if (!id || !this._ok(key)) return Promise.resolve(false);
+    if (!id || !this._ok(key) || value === null || value === '' || !Number.isFinite(Number(value))) return Promise.resolve(false);
     return this._call('number', 'set_value', { entity_id: id, value: Number(value) }).then(() => true);
   }
 
@@ -1568,7 +1603,8 @@ class HaSmartChargerCard extends HTMLElement {
     }
     const active = this.shadowRoot.activeElement;
     body.querySelectorAll('[data-eid]').forEach(el => {
-      const st = this._hass.states[el.dataset.eid]; if (!st) return;
+      const st0 = this._hass.states[el.dataset.eid]; if (!st0) return;
+      const st = { ...st0, state: this._eff(el.dataset.eid) };
       const bad = BAD_STATES.includes(String(st.state).toLowerCase());
       if (el.matches('input[type="number"]')) {
         if (el === active) return; // Do not overwrite while typing
@@ -1585,6 +1621,11 @@ class HaSmartChargerCard extends HTMLElement {
         el.classList.toggle('on', st.state === 'on');
         el.disabled = bad;
         el.setAttribute('aria-pressed', String(st.state === 'on'));
+      }
+      else if (el.classList.contains('sctl-select')) {
+        const v = el.querySelector('.c-select-val');
+        if (v) this._txt(v, bad ? '—' : String(st.state));
+        el.disabled = bad;
       }
       else if (el.classList.contains('sbtn')) {
         el.disabled = String(st.state).toLowerCase() === 'unavailable';
@@ -1732,7 +1773,7 @@ class HaSmartChargerCard extends HTMLElement {
   _setToggle(id) {
     const st = this._hass?.states?.[id]; if (!st) return;
     const btn = this.shadowRoot.querySelector(`button.tgl[data-eid="${id}"]`);
-    const nextOn = st.state !== 'on';
+    const nextOn = this._eff(id) !== 'on';
     if (btn) {
       btn.classList.toggle('on', nextOn);
       btn.setAttribute('aria-pressed', String(nextOn));
@@ -1863,7 +1904,7 @@ class HaSmartChargerCard extends HTMLElement {
     this._confirmAsk(this._t('pf_del_q', { x: pr.name }), this._t('pf_del'), () => {
       this._save('profiles', this._profiles().filter(x => x.id !== id));
       this._profSig = ''; this._renderProfiles();
-    });
+    }, true, this._t('pf_title'));
   }
   /* loads an already written program from the module memory */
   async _loadProfile(id) {
@@ -1877,8 +1918,10 @@ class HaSmartChargerCard extends HTMLElement {
       if (pr.slot !== 'M0' && this._avail('mem_recall')) {
         await this._call('button', 'press', { entity_id: this._ent('mem_recall') });
       } else {
+        const prevPm = this._pm;
         this._pm = { ...pr, ov: { ...(pr.ov || {}) } };
         const p = this._calc();
+        this._pm = prevPm;
         if (p) {
           if (this._ok('voltage_set')) await this._setNumber('voltage_set', p.v);
           if (this._ok('current_set')) await this._setNumber('current_set', p.i);
@@ -1900,10 +1943,10 @@ class HaSmartChargerCard extends HTMLElement {
     } catch (_) { this._toast(this._t('failed')); }
     return undefined;
   }
-  _confirmAsk(msg, btn, cb, danger = true) {
+  _confirmAsk(msg, btn, cb, danger = true, title) {
     this._confirmCb = cb;
     this._r.modal.innerHTML = `<div class="mcard confirm-card" role="dialog" aria-modal="true">
-      <div class="mhead"><h3>${esc(this._t('pf_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
+      <div class="mhead"><h3>${esc(title || this._t('confirm_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(this._t('cancel'))}">✕</button></div>
       <div class="confirm-body"><p class="confirm-msg">${esc(msg)}</p></div>
       <div class="mfoot" style="justify-content:flex-end; gap:10px;">
         <button data-action="modal-close">${esc(this._t('cancel'))}</button>
@@ -2104,7 +2147,7 @@ class HaSmartChargerCard extends HTMLElement {
     const s = this._state(), canLoad = pr.written && this._memOk();
     if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
     if (s.on) return this._toast(this._t('pf_load_off'));
-    return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false);
+    return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false, this._t('pf_title'));
   }
   _openPmDropdown(btn, k) {
     const pm = this._pm; if (!pm) return;
@@ -2144,7 +2187,7 @@ class HaSmartChargerCard extends HTMLElement {
     const id = btn.dataset.eid; if (!id) return;
     const st = this._hass?.states?.[id]; if (!st) return;
     const opts = st.attributes?.options || [];
-    const cur = st.state;
+    const cur = this._eff(id);
     const name = this._entName(id);
     const items = opts.map(o => ({ value: o, label: o }));
     this._openCustomDropdown(btn, items, cur, val => {
@@ -2260,6 +2303,11 @@ class HaSmartChargerCard extends HTMLElement {
         this._toast(this._t('pf_save_off_first'));
         return;
       }
+      /* the module program gets only a complete and consistent set of values */
+      if (!p.valsOk || !p.limOk || !p.inRange) {
+        this._toast(this._t('pf_save_incomplete'));
+        return;
+      }
       pm.busy = true;
       if (this._r.pmSave) this._r.pmSave.disabled = true;
       if (this._r.pmStatus) {
@@ -2267,7 +2315,7 @@ class HaSmartChargerCard extends HTMLElement {
         this._txt(this._r.pmStatus, this._t('applying'));
       }
       const plan = [];
-      const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+      const add = (key, value) => { if (this._ok(key) && Number.isFinite(value)) plan.push([key, value]); };
       const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
       if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);
       add('voltage_set', p.v); add('ovp', p.ovp);
@@ -2375,7 +2423,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (pm.writeSlot && this._memOk() && !pm.owOk && this._slotWritten(pm.slot)) { pm.ask = startAfter ? 'on' : 'plain'; this._pmRefresh(); return; }
     const rec = this._pmStore(); if (!rec) return;
     pm.busy = true; pm.kind = ''; pm.status = this._t('applying'); this._pmRefresh();
-    const plan = []; const add = (key, value) => { if (this._ok(key)) plan.push([key, value]); };
+    const plan = []; const add = (key, value) => { if (this._ok(key) && Number.isFinite(value)) plan.push([key, value]); };
     const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');
     if (!(oldOvp >= p.ovp)) add('ovp', p.ovp);        /* raise limits before the setpoint */
     add('voltage_set', p.v); add('ovp', p.ovp);        /* always finish with the exact OVP (firmware may auto-raise it) */
@@ -2391,7 +2439,7 @@ class HaSmartChargerCard extends HTMLElement {
       let bad = [];
       for (let n = 0; n < 8; n++) {
         await sleep(900);
-        bad = [...expect].filter(([k, v]) => !(Math.abs(this._n(k) - v) <= 0.02)).map(([k]) => k);
+        bad = [...expect].filter(([k, v]) => !(Math.abs(this._nReal(k) - v) <= 0.02)).map(([k]) => k);
         if (!bad.length) break;
       }
       if (bad.length) { pm.kind = 'bad'; pm.status = `${this._t('mismatch')}: ${bad.join(', ')}`; }
