@@ -3065,6 +3065,23 @@
     .nav button .nl.has-s{display:none}
     .nav button .nl-s{display:block;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
+
+  /* "Keys" button: bottom edge level with the Auto cell */
+  .head-temp-wrap{align-items:flex-end}
+
+  /* Narrow layouts: the status line sits 5px lower; expanded it is centred across the card width */
+  @media (max-width: 820px){
+    .psu-cell-large > .alert{top:calc(100% - 29px)}
+    .psu-cell-large > .alert.open{left:50%}
+  }
+  @container (max-width: 760px){
+    .psu-cell-large > .alert{top:calc(100% - 29px)}
+    .psu-cell-large > .alert.open{left:50%}
+  }
+
+  /* Card content keeps its own stacking order, so nothing on the dashboard scrolls over the
+     Home Assistant top bar; dialogs, menus and toasts live outside .wrap and stay on top */
+  .wrap{isolation:isolate}
   `;
 
 
