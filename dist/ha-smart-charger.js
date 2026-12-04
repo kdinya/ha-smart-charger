@@ -3308,8 +3308,10 @@
   /* depth of the battery as a share of the distance to the vanishing point */
   const PSU_BAT_DEPTH = 0.085;
   /* glass screen inside the pack and the segment column inside the screen */
-  const PSU_BAT_WIN = { x: PSU_BAT.x + 28, y: PSU_BAT.y + 104, w: PSU_BAT.w - 56, h: PSU_BAT.h - 176 };
-  const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 30, y: PSU_BAT_WIN.y + 150, w: PSU_BAT_WIN.w - 60, h: PSU_BAT_WIN.h - 206 };
+  const PSU_BAT_WIN = { x: PSU_BAT.x + 28, y: PSU_BAT.y + 104, w: PSU_BAT.w - 56, h: PSU_BAT.h - 136 };
+  const PSU_BAT_COL = { x: PSU_BAT_WIN.x + 30, y: PSU_BAT_WIN.y + 128, w: PSU_BAT_WIN.w - 60, h: PSU_BAT_WIN.h - 192 };
+  /* capacity line under the segment column, as wide as the column */
+  const PSU_BAT_AH_FONT = 30;
   /* viewBox of the picture with and without the battery */
   const PSU_VIEW = '0 0 1400 700';
   const PSU_VIEW_BAT = '-30 0 1430 700';
@@ -3399,11 +3401,9 @@
             <path class="psu-bat-bolt" d="M ${cx + 6} ${W.y + 10} l -15 21 h 10 l -5 17 l 17 -24 h -10 z" fill="#facc15" stroke="#713f12" stroke-width="2" stroke-linejoin="round"/>
             <path class="psu-bat-down" d="M ${cx} ${W.y + 12} v 26 M ${cx - 11} ${W.y + 28} l 11 11 l 11 -11" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             ${txt('psu-bat-soc', W.y + 106, 76, 900)}
-            ${txt('psu-bat-ah', W.y + 138, 25, 800, '#bfdbfe')}
             <g class="psu-bat-segs" filter="url(#psu-bat-glow)">${segs}</g>
-            ${txt('psu-bat-sub', W.y + W.h - 20, 25, 800, '#e0f2fe')}
+            ${txt('psu-bat-ah', C.y + C.h + 44, PSU_BAT_AH_FONT, 800, '#bfdbfe')}
             <rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="12" fill="url(#psu-bat-sheen)" pointer-events="none"/>
-            <text x="${cx + 8}" y="${y1 - 26}" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="3" fill="#94a3b8" font-family="${font}">LiFePO4 · BMS</text>
           </g>`;
   }
 
@@ -3436,10 +3436,20 @@
     text('psu-bat-soc', Number.isFinite(soc) ? `${Math.round(soc)}%` : '--%');
     const ah = psuBatFmt(b.ah, Number.isFinite(b.ah) && b.ah >= 100 ? 0 : 1);
     text('psu-bat-ah', Number.isFinite(b.ahTotal) ? `${ah} / ${psuBatFmt(b.ahTotal, b.ahTotal >= 100 ? 0 : 1)} ${U.ah || 'Ah'}` : `${ah} ${U.ah || 'Ah'}`);
-    const parts = [];
-    if (Number.isFinite(b.v)) parts.push(`${b.v.toFixed(1)} ${U.v || 'V'}`);
-    if (Number.isFinite(b.i)) parts.push(`${b.i > 0 ? '+' : ''}${b.i.toFixed(1)} ${U.i || 'A'}`);
-    text('psu-bat-sub', parts.join('  '));
+    psuBatFitWidth(get('psu-bat-ah'), PSU_BAT_COL.w);
+  }
+
+  /* scales the font of a line so its width matches the segment column */
+  function psuBatFitWidth(el, width) {
+    if (!el || typeof el.getComputedTextLength !== 'function') return;
+    const key = `${el.textContent}|${width}`;
+    if (el.__fit === key) return;
+    el.setAttribute('font-size', PSU_BAT_AH_FONT);
+    let len = 0;
+    try { len = el.getComputedTextLength(); } catch (_) { len = 0; }
+    if (!(len > 0)) return;          /* not laid out yet (hidden): try again on the next update */
+    el.setAttribute('font-size', clamp(PSU_BAT_AH_FONT * width / len, 14, 54).toFixed(1));
+    el.__fit = key;
   }
 
   function renderPsu3D(data = {}) {
