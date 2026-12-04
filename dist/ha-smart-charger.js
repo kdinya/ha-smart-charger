@@ -3085,9 +3085,6 @@
   .psu-bat .psu-bat-seg.chg,.psu-bat .psu-bat-seg.wave{fill:#6ef53b}
   .psu-bat.lvl-mid .psu-bat-seg.chg,.psu-bat.lvl-mid .psu-bat-seg.wave{fill:#fbbf24}
   .psu-bat.lvl-low .psu-bat-seg.chg,.psu-bat.lvl-low .psu-bat-seg.wave{fill:#f87171}
-  .psu-bat.charging .psu-bat-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
-  .psu-bat.charging .psu-bat-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
-  .psu-bat.discharging .psu-bat-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
   .psu-bat .psu-bat-down{display:none}
   .psu-bat.discharging .psu-bat-down{display:inline;animation:batDown 1.4s ease-in-out infinite}
   .psu-bat.discharging .psu-bat-rim{stroke:#f59e0b}
@@ -3169,12 +3166,16 @@
   .ba-screen.off .ba-ico,.ba-screen.off .ba-ico-t{fill:#475569}.ba-screen.off .ba-ico-o{stroke:#475569}
   .ba-screen .ba-seg.chg,.ba-screen .ba-seg.wave{fill:#7cf545}
   .ba-screen.lvl-mid .ba-seg.chg,.ba-screen.lvl-mid .ba-seg.wave{fill:#fbbf24}.ba-screen.lvl-low .ba-seg.chg,.ba-screen.lvl-low .ba-seg.wave{fill:#f87171}
-  .ba-screen.charging .ba-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
-  .ba-screen.charging .ba-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
-  .ba-screen.discharging .ba-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
   .ba-screen .ba-bolt{opacity:0;transition:opacity .3s}
   .ba-screen.charging .ba-bolt{opacity:1;animation:psuBatBolt 1.2s ease-in-out infinite}
   .ba-screen.discharging .ba-soc-l{fill:#fde68a}.ba-screen.charging .ba-soc-l{fill:#bbf7d0}.ba-screen.idle .ba-soc-l{fill:#cbd5e1}
+  /* charge run: segment k of m animated ones lights at step k and stays lit until the column is full */
+  ${(() => { let k = ''; for (let m = 1; m <= 10; m++) for (let i = 0; i < m; i++) {
+    const n = m + 2, on = (i / n) * 100, end = ((m + 1) / n) * 100, r = 2.5;
+    k += `@keyframes batFill-${m}-${i}{0%{fill-opacity:.1}${on > 0 ? `${on.toFixed(2)}%{fill-opacity:.1}` : ''}${Math.min(on + r, end).toFixed(2)}%,${end.toFixed(2)}%{fill-opacity:1}${Math.min(100, end + r).toFixed(2)}%,100%{fill-opacity:.1}}\n`;
+  } return k; })()}
+  @keyframes batDip{0%,100%{fill-opacity:1}12%{fill-opacity:.35}28%{fill-opacity:1}}
+  @keyframes batDipTop{0%,100%{fill-opacity:1}12%{fill-opacity:.08}30%{fill-opacity:1}}
   @keyframes batSegBlink{0%,100%{fill-opacity:1}50%{fill-opacity:.15}}
   @keyframes batSegWave{0%{fill-opacity:.08}25%,55%{fill-opacity:.85}80%,100%{fill-opacity:.08}}
   @keyframes batSegDrain{0%,100%{fill-opacity:1}50%{fill-opacity:.3}}
@@ -3762,24 +3763,30 @@
     if (fr) { fr.setAttribute('y', (308 - h).toFixed(1)); fr.setAttribute('height', h.toFixed(1)); }
   }
 
-  /* Segment classes of a level bar: lit segments follow the charge; while charging the segment being filled
-     blinks and a wave climbs over the empty ones, while discharging the top lit segment slowly fades out.
-     n = 0 is the first (lowest) segment. */
+  /* Segment classes and animation of a level bar (n = 0 is the lowest segment). Lit segments follow the charge.
+     Charging: starting at the segment being filled, the empty segments light up one after another from the bottom
+     up, the full column holds for a moment, then the run starts again (keyframes batFill-m-k, see styles).
+     Discharging: a dimming wave runs down through the lit segments, starting with the top one, which fades the most. */
+  const BAT_FILL_STEP = 0.4;
+  const BAT_DIP_STEP = 0.22;
   function batSegStates(list, base, count, soc, charging, discharging) {
     const has = Number.isFinite(soc);
     const lit = has ? Math.min(count, Math.ceil(soc / (100 / count) - 0.001)) : 0;
     const cur = has ? Math.min(count - 1, Math.floor(soc / (100 / count))) : -1;
-    const top = lit - 1;
+    const top = lit - 1, m = count - cur;
     (list || []).forEach((el, i) => {
       const n = el.dataset && el.dataset.seg !== undefined ? +el.dataset.seg : (+el.getAttribute('data-seg') || i);
       let c = base + (n < lit ? ' on' : '');
-      let delay = '';
-      if (charging && has) {
-        if (n === cur) c += ' chg';
-        else if (n > cur) { c += ' wave'; delay = `${((n - cur) * 0.22).toFixed(2)}s`; }
-      } else if (discharging && has && n === top) c += ' drain';
+      let anim = '';
+      if (charging && has && n >= cur) {
+        c += n === cur ? ' chg' : ' wave';
+        anim = `batFill-${m}-${n - cur} ${((m + 2) * BAT_FILL_STEP).toFixed(2)}s linear infinite`;
+      } else if (discharging && has && n <= top) {
+        if (n === top) c += ' drain';
+        anim = `${n === top ? 'batDipTop' : 'batDip'} ${(lit * BAT_DIP_STEP + 1.4).toFixed(2)}s ease-in-out ${((top - n) * BAT_DIP_STEP).toFixed(2)}s infinite`;
+      }
       if (el.getAttribute('class') !== c) el.setAttribute('class', c);
-      if (el.style && el.style.animationDelay !== delay) el.style.animationDelay = delay;
+      if (el.style && el.style.animation !== anim) el.style.animation = anim;
     });
   }
 
@@ -5296,10 +5303,11 @@
     /* The card configuration (visual editor / YAML) wins over the Battery tab choice */
     _batCfg() {
       const c = this._cfg?.battery;
-      if (c && typeof c === 'object' && c.device_id) {
-        return { device_id: String(c.device_id), show: c.show !== false, entities: c.entities || {}, source: 'config' };
-      }
       const u = this._batUser || {};
+      /* the "show on the PSU picture" switch of the Battery tab works for either source */
+      if (c && typeof c === 'object' && c.device_id) {
+        return { device_id: String(c.device_id), show: c.show !== false && u.show !== false, entities: c.entities || {}, source: 'config' };
+      }
       return { device_id: u.device_id ? String(u.device_id) : '', show: u.show !== false, entities: c && typeof c === 'object' ? (c.entities || {}) : {}, source: 'user' };
     }
     _batEnts() {
@@ -5324,7 +5332,7 @@
     }
     _setBattery(patch) {
       const cfg = this._batCfg();
-      if (cfg.source === 'config') { this._toast(this._t('bat_from_cfg')); return; }
+      if (cfg.source === 'config' && Object.keys(patch).some(k => k !== 'show')) { this._toast(this._t('bat_from_cfg')); return; }
       const next = { ...(this._batUser || {}), ...patch };
       if (!next.device_id) delete next.device_id;
       this._batUser = next; this._save('battery', next);
@@ -5354,7 +5362,7 @@
         }).join('')}</div>` : `<p class="sempty">${esc(t('bat_no_devices'))}</p>`;
         const opts = cfg.device_id ? `
           <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
-          `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
+          `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"><i></i></button></span></div></div>` +
           (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
         const tile = (k, ico, lbl) => `<div class="bh-tile bh-${k}"><div class="bh-th"><span class="bh-ico">${ico}</span><span class="bh-lbl">${esc(t(lbl))}</span></div>` +
           `<div class="bh-tv"><span data-bv="${k}">—</span><small data-bvu="${k}"></small></div></div>`;

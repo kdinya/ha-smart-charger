@@ -2512,9 +2512,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .psu-bat .psu-bat-seg.chg,.psu-bat .psu-bat-seg.wave{fill:#6ef53b}
 .psu-bat.lvl-mid .psu-bat-seg.chg,.psu-bat.lvl-mid .psu-bat-seg.wave{fill:#fbbf24}
 .psu-bat.lvl-low .psu-bat-seg.chg,.psu-bat.lvl-low .psu-bat-seg.wave{fill:#f87171}
-.psu-bat.charging .psu-bat-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
-.psu-bat.charging .psu-bat-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
-.psu-bat.discharging .psu-bat-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
 .psu-bat .psu-bat-down{display:none}
 .psu-bat.discharging .psu-bat-down{display:inline;animation:batDown 1.4s ease-in-out infinite}
 .psu-bat.discharging .psu-bat-rim{stroke:#f59e0b}
@@ -2596,12 +2593,16 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .ba-screen.off .ba-ico,.ba-screen.off .ba-ico-t{fill:#475569}.ba-screen.off .ba-ico-o{stroke:#475569}
 .ba-screen .ba-seg.chg,.ba-screen .ba-seg.wave{fill:#7cf545}
 .ba-screen.lvl-mid .ba-seg.chg,.ba-screen.lvl-mid .ba-seg.wave{fill:#fbbf24}.ba-screen.lvl-low .ba-seg.chg,.ba-screen.lvl-low .ba-seg.wave{fill:#f87171}
-.ba-screen.charging .ba-seg.chg{animation:batSegBlink 1s ease-in-out infinite}
-.ba-screen.charging .ba-seg.wave{animation:batSegWave 2.4s ease-in-out infinite both}
-.ba-screen.discharging .ba-seg.drain{animation:batSegDrain 2.6s ease-in-out infinite}
 .ba-screen .ba-bolt{opacity:0;transition:opacity .3s}
 .ba-screen.charging .ba-bolt{opacity:1;animation:psuBatBolt 1.2s ease-in-out infinite}
 .ba-screen.discharging .ba-soc-l{fill:#fde68a}.ba-screen.charging .ba-soc-l{fill:#bbf7d0}.ba-screen.idle .ba-soc-l{fill:#cbd5e1}
+/* charge run: segment k of m animated ones lights at step k and stays lit until the column is full */
+${(() => { let k = ''; for (let m = 1; m <= 10; m++) for (let i = 0; i < m; i++) {
+  const n = m + 2, on = (i / n) * 100, end = ((m + 1) / n) * 100, r = 2.5;
+  k += `@keyframes batFill-${m}-${i}{0%{fill-opacity:.1}${on > 0 ? `${on.toFixed(2)}%{fill-opacity:.1}` : ''}${Math.min(on + r, end).toFixed(2)}%,${end.toFixed(2)}%{fill-opacity:1}${Math.min(100, end + r).toFixed(2)}%,100%{fill-opacity:.1}}\n`;
+} return k; })()}
+@keyframes batDip{0%,100%{fill-opacity:1}12%{fill-opacity:.35}28%{fill-opacity:1}}
+@keyframes batDipTop{0%,100%{fill-opacity:1}12%{fill-opacity:.08}30%{fill-opacity:1}}
 @keyframes batSegBlink{0%,100%{fill-opacity:1}50%{fill-opacity:.15}}
 @keyframes batSegWave{0%{fill-opacity:.08}25%,55%{fill-opacity:.85}80%,100%{fill-opacity:.08}}
 @keyframes batSegDrain{0%,100%{fill-opacity:1}50%{fill-opacity:.3}}

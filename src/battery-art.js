@@ -104,23 +104,29 @@ function updateBatteryArt(root, b, L) {
   if (fr) { fr.setAttribute('y', (308 - h).toFixed(1)); fr.setAttribute('height', h.toFixed(1)); }
 }
 
-/* Segment classes of a level bar: lit segments follow the charge; while charging the segment being filled
-   blinks and a wave climbs over the empty ones, while discharging the top lit segment slowly fades out.
-   n = 0 is the first (lowest) segment. */
+/* Segment classes and animation of a level bar (n = 0 is the lowest segment). Lit segments follow the charge.
+   Charging: starting at the segment being filled, the empty segments light up one after another from the bottom
+   up, the full column holds for a moment, then the run starts again (keyframes batFill-m-k, see styles).
+   Discharging: a dimming wave runs down through the lit segments, starting with the top one, which fades the most. */
+const BAT_FILL_STEP = 0.4;
+const BAT_DIP_STEP = 0.22;
 function batSegStates(list, base, count, soc, charging, discharging) {
   const has = Number.isFinite(soc);
   const lit = has ? Math.min(count, Math.ceil(soc / (100 / count) - 0.001)) : 0;
   const cur = has ? Math.min(count - 1, Math.floor(soc / (100 / count))) : -1;
-  const top = lit - 1;
+  const top = lit - 1, m = count - cur;
   (list || []).forEach((el, i) => {
     const n = el.dataset && el.dataset.seg !== undefined ? +el.dataset.seg : (+el.getAttribute('data-seg') || i);
     let c = base + (n < lit ? ' on' : '');
-    let delay = '';
-    if (charging && has) {
-      if (n === cur) c += ' chg';
-      else if (n > cur) { c += ' wave'; delay = `${((n - cur) * 0.22).toFixed(2)}s`; }
-    } else if (discharging && has && n === top) c += ' drain';
+    let anim = '';
+    if (charging && has && n >= cur) {
+      c += n === cur ? ' chg' : ' wave';
+      anim = `batFill-${m}-${n - cur} ${((m + 2) * BAT_FILL_STEP).toFixed(2)}s linear infinite`;
+    } else if (discharging && has && n <= top) {
+      if (n === top) c += ' drain';
+      anim = `${n === top ? 'batDipTop' : 'batDip'} ${(lit * BAT_DIP_STEP + 1.4).toFixed(2)}s ease-in-out ${((top - n) * BAT_DIP_STEP).toFixed(2)}s infinite`;
+    }
     if (el.getAttribute('class') !== c) el.setAttribute('class', c);
-    if (el.style && el.style.animationDelay !== delay) el.style.animationDelay = delay;
+    if (el.style && el.style.animation !== anim) el.style.animation = anim;
   });
 }

@@ -1339,10 +1339,11 @@ class HaSmartChargerCard extends HTMLElement {
   /* The card configuration (visual editor / YAML) wins over the Battery tab choice */
   _batCfg() {
     const c = this._cfg?.battery;
-    if (c && typeof c === 'object' && c.device_id) {
-      return { device_id: String(c.device_id), show: c.show !== false, entities: c.entities || {}, source: 'config' };
-    }
     const u = this._batUser || {};
+    /* the "show on the PSU picture" switch of the Battery tab works for either source */
+    if (c && typeof c === 'object' && c.device_id) {
+      return { device_id: String(c.device_id), show: c.show !== false && u.show !== false, entities: c.entities || {}, source: 'config' };
+    }
     return { device_id: u.device_id ? String(u.device_id) : '', show: u.show !== false, entities: c && typeof c === 'object' ? (c.entities || {}) : {}, source: 'user' };
   }
   _batEnts() {
@@ -1367,7 +1368,7 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _setBattery(patch) {
     const cfg = this._batCfg();
-    if (cfg.source === 'config') { this._toast(this._t('bat_from_cfg')); return; }
+    if (cfg.source === 'config' && Object.keys(patch).some(k => k !== 'show')) { this._toast(this._t('bat_from_cfg')); return; }
     const next = { ...(this._batUser || {}), ...patch };
     if (!next.device_id) delete next.device_id;
     this._batUser = next; this._save('battery', next);
@@ -1397,7 +1398,7 @@ class HaSmartChargerCard extends HTMLElement {
       }).join('')}</div>` : `<p class="sempty">${esc(t('bat_no_devices'))}</p>`;
       const opts = cfg.device_id ? `
         <div class="srow"><span class="sname">${esc(t('bat_show'))}</span><div class="srow-right"><span class="sctl">` +
-        `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"${locked ? ' disabled' : ''}><i></i></button></span></div></div>` +
+        `<button type="button" class="tgl${cfg.show ? ' on' : ''}" data-action="bat-show" aria-pressed="${cfg.show}" aria-label="${esc(t('bat_show'))}"><i></i></button></span></div></div>` +
         (locked ? '' : `<div class="srow"><span class="sname">${esc(t('bat_remove_lbl'))}</span><div class="srow-right"><span class="sctl"><button type="button" class="sbtn" data-action="bat-clear">${esc(t('bat_remove'))}</button></span></div></div>`) : '';
       const tile = (k, ico, lbl) => `<div class="bh-tile bh-${k}"><div class="bh-th"><span class="bh-ico">${ico}</span><span class="bh-lbl">${esc(t(lbl))}</span></div>` +
         `<div class="bh-tv"><span data-bv="${k}">—</span><small data-bvu="${k}"></small></div></div>`;
