@@ -868,15 +868,44 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   const up = ws.find(m => m.type === 'frontend/set_user_data');
   assert.ok(up && up.key === 'ha-smart-charger-profiles:XY6020L' && up.value.list.length === 2, 'Merged list is uploaded to Home Assistant');
   ws.length = 0;
-  c._save('profiles', [{ id: 'srv', slot: 'M1', name: 'Server' }]);
-  assert.equal(ws[0].type, 'frontend/set_user_data', 'Deleting or saving a profile updates Home Assistant user data');
-  assert.equal(ws[0].value.list.length, 1);
+  /* another device added a profile meanwhile: deleting here must not wipe it */
+  remote = { value: { list: [{ id: 'srv', slot: 'M1', name: 'Server' }, { id: 'loc', slot: 'M2', name: 'Local' }, { id: 'oth', slot: 'M3', name: 'Other device' }] } };
+  c._profOp({ op: 'del', id: 'loc' });
+  await new Promise(r => setTimeout(r, 5));
+  const w = ws.find(m => m.type === 'frontend/set_user_data');
+  assert.ok(w, 'Deleting or saving a profile updates Home Assistant user data');
+  assert.equal(JSON.stringify(w.value.list.map(x => x.id)), '["srv","oth"]', 'A stale card merges its change into the latest server list');
+  assert.equal(JSON.stringify(c._profiles().map(x => x.id)), '["srv","oth"]');
+  assert.equal(c._profPending().length, 0, 'Flushed operations leave the queue');
+  /* a profile saved before the first load finished survives the load */
+  const c3 = Object.create(Card.prototype);
+  for (const k of Object.keys(mem)) delete mem[k];
+  c3._cfg = { name: 'XY6020L' }; c3._key = 'ha-smart-charger:XY6020L'; c3._built = false;
+  let rs; const slow = new Promise(r => { rs = r; });
+  const ws3 = [];
+  c3._hass = { callWS: m => { ws3.push(m); return m.type === 'frontend/get_user_data' ? slow : Promise.resolve(); } };
+  mem['ha-smart-charger:XY6020L:profiles_synced'] = 'true';
+  c3._ensureProfiles();
+  c3._profOp({ op: 'put', rec: { id: 'new', slot: 'M4', name: 'New' } });
+  rs({ value: { list: [{ id: 'srv', slot: 'M1', name: 'Server' }] } });
+  await new Promise(r => setTimeout(r, 5));
+  assert.ok(c3._profiles().some(x => x.id === 'new'), 'A profile saved during the first load is kept');
+  const w3 = ws3.filter(m => m.type === 'frontend/set_user_data').pop();
+  assert.ok(w3 && w3.value.list.some(x => x.id === 'new') && w3.value.list.some(x => x.id === 'srv'), 'It is uploaded together with the server list');
+  /* Home Assistant unreachable: the profile stays queued in this browser */
+  const c4 = Object.create(Card.prototype);
+  c4._cfg = { name: 'XY6020L' }; c4._key = 'ha-smart-charger:XY6020L'; c4._built = false;
+  c4._hass = { callWS: () => Promise.reject(new Error('offline')) };
+  c4._profOp({ op: 'put', rec: { id: 'off', slot: 'M5', name: 'Offline' } });
+  await new Promise(r => setTimeout(r, 5));
+  clearTimeout(c4._profFlushT);
+  assert.ok(c4._profiles().some(x => x.id === 'off') && c4._profPending().some(o => o.rec && o.rec.id === 'off'), 'Offline save stays local and queued');
   /* another browser with an empty localStorage gets the profiles from Home Assistant */
   for (const k of Object.keys(mem)) delete mem[k];
   const c2 = Object.create(Card.prototype);
   c2._cfg = { name: 'XY6020L' }; c2._key = 'ha-smart-charger:XY6020L'; c2._built = false;
   remote = { value: { list: [{ id: 'srv', slot: 'M1', name: 'Server' }] } };
-  c2._hass = c._hass;
+  c2._hass = { callWS: m => Promise.resolve(m.type === 'frontend/get_user_data' ? remote : null) };
   c2._ensureProfiles();
   await new Promise(r => setImmediate(r));
   assert.equal(JSON.stringify(c2._profiles().map(x => x.id)), '["srv"]', 'A new browser shows profiles saved on another device');

@@ -118,6 +118,7 @@
       choose_opt: 'Виберіть варіант', qp_label: 'Профіль', qp_choose: 'Профіль…', qp_none: 'Профілів ще немає', qp_new: '+ Новий профіль',
       qp_load_q: 'Завантажити профіль «{x}» з пам\'яті модуля? Напруга, струм і захисти БЖ зміняться на збережені в ньому.',
       pf_title: 'Профілі', pf_sub: 'Використано {n} з {m} програм модуля', pf_new: 'Новий профіль',
+      pf_sync_fail: 'Профіль збережено лише в цьому браузері: немає зв’язку з Home Assistant. Повторю запис автоматично.',
       pf_full: 'Усі програми модуля вже зайняті', pf_empty: 'Ще немає профілів. Створи перший і прив’яжи його до програми модуля.',
       pf_name: 'Назва профілю', pf_slot: 'Програма модуля', pf_default: 'Профіль', pf_open: 'Налаштувати', pf_del: 'Видалити',
       pf_del_q: 'Видалити профіль «{x}» з картки? Запис у програмі модуля залишиться без змін.', pf_save: 'Зберегти', pf_saved: 'Профіль збережено', pf_saved_mem: 'Збережено в пам’ять {x} модуля', pf_save_off_first: 'Вимкни вихід, щоб зберегти в пам’ять модуля', pf_save_incomplete: 'Профіль збережено в картці. У пам’ять модуля не записано: вкажи ємність АКБ і перевір ліміти', pf_load_device: 'Завантажено з пам’яті {x} модуля',
@@ -258,6 +259,7 @@
       choose_opt: 'Select an option', qp_label: 'Profile', qp_choose: 'Profile…', qp_none: 'No profiles yet', qp_new: '+ New profile',
       qp_load_q: 'Load profile “{x}” from the module memory? The PSU voltage, current and protections will change to the stored values.',
       pf_title: 'Profiles', pf_sub: '{n} of {m} module programs used', pf_new: 'New profile',
+      pf_sync_fail: 'Profile saved only in this browser: no connection to Home Assistant. Will retry automatically.',
       pf_full: 'All module programs are already used', pf_empty: 'No profiles yet. Create one and bind it to a module program.',
       pf_name: 'Profile name', pf_slot: 'Module program', pf_default: 'Profile', pf_open: 'Configure', pf_del: 'Delete',
       pf_del_q: 'Delete profile “{x}”? Settings stored in the module memory are not changed.', pf_save: 'Save', pf_saved: 'Profile saved', pf_saved_mem: 'Saved to module memory {x}', pf_save_off_first: 'Turn off output to save to module memory', pf_save_incomplete: 'Profile saved in the card. Not written to module memory: enter the battery capacity and check the limits', pf_load_device: 'Loaded from module memory {x}',
@@ -4125,7 +4127,7 @@
         if (!this._active()) { this._dirty = true; return; }
         this._update(); if (Date.now() - this._lastChart > 9000) this._drawChart(true);
       }, 5000);
-      this._visFn = () => this._applyActive();
+      this._visFn = () => { this._applyActive(); if (!document.hidden) this._ensureProfiles(true); };
       document.addEventListener('visibilitychange', this._visFn);
       this._io?.disconnect(); this._io = null;
       if (typeof IntersectionObserver !== 'undefined') {
@@ -4178,34 +4180,86 @@
     _load(k, d) { try { const v = localStorage.getItem(`${this._key}:${k}`); return v === null ? d : JSON.parse(v); } catch (_) { return d; } }
     _save(k, v) {
       try { localStorage.setItem(`${this._key}:${k}`, JSON.stringify(v)); } catch (_) { /* storage unavailable */ }
-      /* profiles also live in Home Assistant user data: the same list on every device and browser */
-      if (k === 'profiles' && this._profLoaded && this._hass?.callWS) {
-        this._hass.callWS({ type: 'frontend/set_user_data', key: this._profKey(), value: { list: Array.isArray(v) ? v : [] } }).catch(() => {});
-      }
     }
     _profKey() { return `ha-smart-charger-profiles:${this._cfg?.name || 'XY6020L'}`; }
-    /* Loads profiles from Home Assistant user data once; profiles saved earlier only in this browser
-       are merged in once and uploaded, after that Home Assistant is the single source */
-    _ensureProfiles() {
-      if (this._profLoading || this._profLoaded || !this._cfg || !this._hass?.callWS || Date.now() < (this._profRetry || 0)) return;
-      this._profLoading = true;
+    /* Profiles live in Home Assistant user data (the same list on every device and browser);
+       localStorage keeps a copy for the first paint. A change is never written as a whole cached list:
+       it is queued as an operation (put/del/mark), and every write re-reads the list from Home Assistant
+       and applies the queued operations on top, so a stale tab or device cannot wipe profiles saved
+       elsewhere, and a profile saved before the first load finished is not lost. */
+    _applyProfOps(list, ops) {
+      let out = Array.isArray(list) ? list.filter(x => x && x.id && x.slot) : [];
+      for (const o of Array.isArray(ops) ? ops : []) {
+        if (!o) continue;
+        if (o.op === 'put' && o.rec && o.rec.id) {
+          const n = out.findIndex(x => x.id === o.rec.id);
+          if (n >= 0) out[n] = o.rec; else out.push(o.rec);
+        } else if (o.op === 'del') out = out.filter(x => x.id !== o.id);
+        else if (o.op === 'mark') out = out.map(x => (x.id === o.id ? { ...x, written: true, writtenAt: o.at } : x));
+      }
+      return out;
+    }
+    _profPending() { const q = this._load('profiles_pending', []); return Array.isArray(q) ? q : []; }
+    _profOp(op) {
+      this._save('profiles', this._applyProfOps(this._profiles(), [op]));
+      this._save('profiles_pending', [...this._profPending(), op]);
+      this._flushProfiles();
+    }
+    _remoteProfiles(r) { return r && r.value && Array.isArray(r.value.list) ? r.value.list.filter(x => x && x.id && x.slot) : null; }
+    /* writes queued profile changes to Home Assistant: read the latest list, apply the queue, write back */
+    _flushProfiles() {
+      if (this._profFlushing || !this._cfg || !this._hass?.callWS) return;
+      const q = this._profPending(); if (!q.length) return;
+      this._profFlushing = true;
       const key = this._profKey();
       this._hass.callWS({ type: 'frontend/get_user_data', key }).then(r => {
-        if (key !== this._profKey()) { this._profLoading = false; return; }
-        const remote = r && r.value && Array.isArray(r.value.list) ? r.value.list.filter(x => x && x.id && x.slot) : null;
-        const local = this._profiles();
-        let list = remote ? remote.slice() : [];
-        let upload = !remote && local.length > 0;
+        if (key !== this._profKey()) throw new Error('card renamed');
+        const remote = this._remoteProfiles(r);
+        const list = this._applyProfOps(remote || this._profiles(), q);
+        return this._hass.callWS({ type: 'frontend/set_user_data', key, value: { list } }).then(() => list);
+      }).then(list => {
+        const rest = this._profPending().slice(q.length);
+        this._save('profiles_pending', rest);
+        this._save('profiles', this._applyProfOps(list, rest));
+        this._profSyncFail = false; this._profFlushing = false;
+        this._profSig = '';
+        if (this._built && this._page === 'profiles') this._renderProfiles();
+        if (rest.length) this._flushProfiles();
+      }).catch(() => {
+        this._profFlushing = false;
+        /* the change stays in this browser and in the queue; say so once and retry */
+        if (!this._profSyncFail && this._built) this._toast(this._t('pf_sync_fail'));
+        this._profSyncFail = true;
+        clearTimeout(this._profFlushT);
+        this._profFlushT = setTimeout(() => this._flushProfiles(), 15000);
+      });
+    }
+    /* (re)loads profiles from Home Assistant: on start, when the tab becomes visible again and when the
+       Profiles page opens. Profiles saved earlier only in this browser are merged in once. */
+    _ensureProfiles(force) {
+      if (this._profLoading || !this._cfg || !this._hass?.callWS) return;
+      if (!force && (this._profLoaded || Date.now() < (this._profRetry || 0))) return;
+      if (force && Date.now() - (this._profAt || 0) < 3000) return;
+      this._profLoading = true; this._profAt = Date.now();
+      const key = this._profKey();
+      this._hass.callWS({ type: 'frontend/get_user_data', key }).then(r => {
+        this._profLoading = false;
+        if (key !== this._profKey()) return;
+        const remote = this._remoteProfiles(r);
+        const pending = this._profPending();
+        let list = remote ? remote.slice() : this._profiles();
         if (!this._load('profiles_synced', false)) {
-          for (const x of local) {
+          for (const x of this._profiles()) {
             if (list.some(y => y.id === x.id || y.slot === x.slot)) continue;
-            list.push(x); upload = true;
+            list.push(x); pending.push({ op: 'put', rec: x });
           }
+          if (!remote && list.length) for (const x of list) if (!pending.some(o => o.rec && o.rec.id === x.id)) pending.push({ op: 'put', rec: x });
+          this._save('profiles_synced', true);
         }
-        this._profLoading = false; this._profLoaded = true;
-        try { localStorage.setItem(`${this._key}:profiles`, JSON.stringify(list)); } catch (_) { /* storage unavailable */ }
-        this._save('profiles_synced', true);
-        if (upload) this._save('profiles', list);
+        this._profLoaded = true;
+        this._save('profiles', this._applyProfOps(list, pending));
+        this._save('profiles_pending', pending);
+        if (pending.length) this._flushProfiles();
         this._profSig = '';
         if (this._built) { this._update(); if (this._page === 'profiles') this._renderProfiles(); }
       }).catch(() => { this._profLoading = false; this._profRetry = Date.now() + 30000; });
@@ -5032,6 +5086,7 @@
     }
     _showPage(page) {
       this._page = ['home', 'charts', 'profiles', 'settings', 'battery'].includes(page) ? page : 'home';
+      if (this._page === 'profiles') this._ensureProfiles(true);
       this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
       this.shadowRoot.querySelectorAll('.nav button, .mnav button').forEach(b => b.classList.toggle('active', b.dataset.go === this._page));
       if (this._page === 'charts') { this._renderSeriesPicker(); this._loadChartHistory(); this._drawBig(true); }
@@ -6086,7 +6141,7 @@
     _deleteProfile(id) {
       const pr = this._profiles().find(x => x.id === id); if (!pr) return;
       this._confirmAsk(this._t('pf_del_q', { x: pr.name }), this._t('pf_del'), () => {
-        this._save('profiles', this._profiles().filter(x => x.id !== id));
+        this._profOp({ op: 'del', id });
         this._profSig = ''; this._renderProfiles();
       }, true, this._t('pf_title'));
     }
@@ -6465,14 +6520,13 @@
       const old = n >= 0 ? list[n] : null;
       const rec = { id: pm.id || `p${Date.now().toString(36)}`, name, slot: pm.slot, chem: pm.chem, cfg: pm.cfg, target: pm.target, rate: pm.rate, ah: pm.ah,
         ov: { ...pm.ov }, written: !!(old && old.written && old.slot === pm.slot), writtenAt: old && old.slot === pm.slot ? old.writtenAt || null : null };
-      if (n >= 0) list[n] = rec; else list.push(rec);
-      this._save('profiles', list);
+      this._profOp({ op: 'put', rec });
       pm.id = rec.id; pm.name = name; this._profSig = ''; this._renderProfiles();
       return rec;
     }
     _markWritten(id) {
-      const list = this._profiles(), n = list.findIndex(x => x.id === id); if (n < 0) return;
-      list[n] = { ...list[n], written: true, writtenAt: Date.now() }; this._save('profiles', list);
+      if (!this._profiles().some(x => x.id === id)) return;
+      this._profOp({ op: 'mark', id, at: Date.now() });
       this._profSig = ''; this._renderProfiles();
     }
     _slotWritten(slot) { return this._profiles().some(x => x.slot === slot && x.written); }
