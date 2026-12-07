@@ -166,20 +166,6 @@ globals:
   - id: cutoff_counter
     type: int
     initial_value: "0"
-  # Втрата вхідного живлення: прапорець тримається, доки вихід не увімкнуть знову
-  - id: input_lost
-    type: bool
-    initial_value: "false"
-  - id: input_lost_ms
-    type: uint32_t
-    initial_value: "0"
-  # Останній відомий стан виходу, поки є зв'язок, і чи чекає вихід повторного увімкнення
-  - id: out_was_on
-    type: bool
-    initial_value: "false"
-  - id: resume_pending
-    type: bool
-    initial_value: "false"
   - id: ramp_target
     type: float
     initial_value: "0"
@@ -196,6 +182,20 @@ globals:
     type: uint32_t
     initial_value: "0"
   - id: bl_dimmed
+    type: bool
+    initial_value: "false"
+  # Втрата вхідного живлення: прапорець тримається, доки вихід не увімкнуть знову
+  - id: input_lost
+    type: bool
+    initial_value: "false"
+  - id: input_lost_ms
+    type: uint32_t
+    initial_value: "0"
+  # Останній відомий стан виходу, поки є зв'язок, і чи чекає вихід повторного увімкнення
+  - id: out_was_on
+    type: bool
+    initial_value: "false"
+  - id: resume_pending
     type: bool
     initial_value: "false"
 
