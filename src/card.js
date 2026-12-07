@@ -2523,7 +2523,8 @@ class HaSmartChargerCard extends HTMLElement {
     const v = rnd(cfg.cells * tgt.cv, 2);
     const iWanted = Number.isFinite(ah) && ah > 0 ? rnd(ah * pm.rate, 2) : NaN;
     const i = Number.isFinite(iWanted) ? Math.min(iWanted, maxI) : NaN;
-    const ovp = rnd(Math.ceil((v + 0.05 * cfg.cells) * 10) / 10, 1);
+    /* OVP margin: 0.05 V/cell, but never below OVP_MIN_MARGIN — XY6020L overshoots the setpoint at output turn-on */
+    const ovp = rnd(Math.ceil((v + Math.max(0.05 * cfg.cells, OVP_MIN_MARGIN)) * 10) / 10, 1);
     const ocp = Number.isFinite(i) ? Math.min(maxOcp, Math.max(rnd(i + 0.1, 1), rnd(Math.ceil((i * 1.15 + 0.1) * 10) / 10, 1))) : NaN;
     const totalMin = Number.isFinite(i) && i > 0 ? Math.min(99 * 60 + 59, Math.ceil((ah / i) * def.timeFactor * 60)) : NaN;
     const auto = {
