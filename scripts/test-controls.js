@@ -818,4 +818,38 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   delete ctx.document.hidden;
 }
 
+// Input loss guard and ESP auto restart: "Auto" uses the ESP switch when present and the alert explains it
+{
+  const Card = registry.get('ha-smart-charger');
+  const c = new Card();
+  c._cfg = { language: 'uk' };
+  const st = {
+    'switch.a_r': { state: 'on' }, 'number.a_d': { state: '7' }, 'switch.pon': { state: 'off' },
+    'binary_sensor.il': { state: 'on' }
+  };
+  const map = { auto_restart: 'switch.a_r', auto_restart_delay: 'number.a_d', power_on_output: 'switch.pon', input_lost: 'binary_sensor.il' };
+  c._ent = k => map[k];
+  c._st = k => st[map[k]];
+  c._ok = k => { const s = c._st(k); return !!s && !['unavailable', 'unknown'].includes(String(s.state).toLowerCase()); };
+  c._raw = k => c._ok(k) ? String(c._st(k).state) : null;
+  c._n = k => { const r = c._raw(k); return r === null ? NaN : Number(r); };
+  assert.equal(c._autoKey(), 'auto_restart', 'Auto uses the ESP auto restart switch');
+  assert.equal(c._autoOn(), true, 'Auto state comes from the ESP switch');
+  assert.ok(c._autoT('auto_title_on').includes('7'), 'Auto title shows the restart delay');
+  const calls = [];
+  c._call = (d, sv, data) => { calls.push([d, sv, data.entity_id]); return Promise.resolve(); };
+  c._toast = () => {};
+  c._toggleAutoOn();
+  assert.deepEqual(calls[0], ['switch', 'turn_off', 'switch.a_r'], 'Turning Auto off calls the ESP switch');
+  const el = () => { const e = new MockElement(); e.title = ''; return e; };
+  c._r = { alert: el(), alertTxt: el(), alertMore: el(), alertBtn: el(), alertHead: el(), psuProfCaption: el() };
+  c._txt = (e, v) => { e.textContent = v; };
+  c._css = () => {};
+  c._updateAlerts({ online: true, espOnline: true, fault: false, temp: NaN });
+  assert.ok(c._r.alert.classList.contains('show'), 'Input loss alert is shown');
+  assert.ok(c._r.alertMore.textContent.includes('7'), 'Input loss alert says the output turns back on after the delay');
+  delete st['switch.a_r'];
+  assert.equal(c._autoKey(), 'power_on_output', 'Older firmware falls back to the PSU Power-on output');
+}
+
 console.log('All control, limit, offline, source, and layout regression tests passed successfully!');

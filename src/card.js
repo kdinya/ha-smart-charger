@@ -807,29 +807,34 @@ class HaSmartChargerCard extends HTMLElement {
       this._update();
     }
   }
-  /* "Auto": the PSU's own Power-on output setting. When on, the output starts with the stored
-     setpoints as soon as the PSU gets input power. Turning it on asks for confirmation. */
-  _autoOn() { return this._raw('power_on_output') === 'on'; }
+  /* "Auto": with current firmware the ESP "Auto restart" switch (output back on after a delay once
+     input power returns, only if it was on when power was lost); older firmware falls back to the
+     PSU's own Power-on output. Turning it on asks for confirmation. */
+  _autoKey() { return this._ok('auto_restart') ? 'auto_restart' : 'power_on_output'; }
+  _autoDelay() { const d = this._n('auto_restart_delay'); return Number.isFinite(d) ? String(Math.round(d)) : '5'; }
+  _autoT(k) { return this._autoKey() === 'auto_restart' ? this._t(k + '_esp', { x: this._autoDelay() }) : this._t(k); }
+  _autoOn() { return this._raw(this._autoKey()) === 'on'; }
   _toggleAutoOn() {
-    const id = this._ent('power_on_output');
-    if (!id || !this._ok('power_on_output')) return this._toast(this._t('auto_na'));
+    const key = this._autoKey();
+    const id = this._ent(key);
+    if (!id || !this._ok(key)) return this._toast(this._t('auto_na'));
     if (this._autoOn()) {
       this._call('switch', 'turn_off', { entity_id: id }).then(() => this._toast(this._t('toast_auto_off'))).catch(() => this._toast(this._t('toast_err')));
       return undefined;
     }
-    return this._confirmAsk(this._t('confirm_auto_msg'), this._t('confirm_auto_btn'), () => {
+    return this._confirmAsk(this._autoT('confirm_auto_msg'), this._t('confirm_auto_btn'), () => {
       this._call('switch', 'turn_on', { entity_id: id }).then(() => this._toast(this._t('toast_auto_on'))).catch(() => this._toast(this._t('toast_err')));
     }, false);
   }
   _updateAutoOn() {
     const el = this._r.autoCell;
     if (!el) return;
-    const ok = this._ok('power_on_output');
+    const ok = this._ok(this._autoKey());
     const on = ok && this._autoOn();
     el.classList.toggle('on', on);
     el.classList.toggle('na', !ok);
     this._setAttr(el, 'aria-pressed', on ? 'true' : 'false');
-    const title = this._t(!ok ? 'auto_na' : on ? 'auto_title_on' : 'auto_title_off');
+    const title = !ok ? this._t('auto_na') : this._autoT(on ? 'auto_title_on' : 'auto_title_off');
     if (el.title !== title) el.title = title;
   }
   _moduleLocked() {
@@ -1238,6 +1243,11 @@ class HaSmartChargerCard extends HTMLElement {
       more = this._t(s.espOnline ? 'alert_modbus_d' : 'alert_offline_d');
     }
     else if (s.fault) { msg = this._t('alert_fault', { x: this._stateText(s.prot) }); more = this._t('alert_fault_d', { x: this._stateText(s.prot) }); btn = this._ok('clear_protection'); }
+    else if (this._raw('input_lost') === 'on') {
+      const auto = this._ok('auto_restart') && this._raw('auto_restart') === 'on';
+      msg = this._t('alert_inlost_s');
+      more = this._t('alert_inlost_d', { x: this._t(auto ? 'alert_inlost_auto' : 'alert_inlost_manual', { x: this._autoDelay() }) });
+    }
     else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
       msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
     }

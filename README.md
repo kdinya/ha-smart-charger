@@ -28,7 +28,7 @@ language: uk            # uk | en
 # step_i: 0.1           # крок кнопок +/− для струму
 ```
 
-Будь-яку сутність можна задати вручну в `entities:`, якщо автопошук знайшов не ту (наприклад, при двох БЖ). Ключі: `voltage`, `current`, `power`, `vin`, `energy`, `session_ah`, `session_wh`, `temperature`, `voltage_set`, `current_set`, `output`, `protection`, `mode`, `link`, `fault`, `soft_start`, `clear_protection`, `ovp`, `ocp`, `opp`, `otp`, `lvp`, `oah`, `owh`, `ohp_h`, `ohp_m`, `cutoff_enable`, `cutoff_current`, `cutoff_delay`, `ramp_time`, `mem_slot`, `mem_save`, `mem_recall`. Приклад зі сутностями ESPHome з українськими назвами:
+Будь-яку сутність можна задати вручну в `entities:`, якщо автопошук знайшов не ту (наприклад, при двох БЖ). Ключі: `voltage`, `current`, `power`, `vin`, `energy`, `session_ah`, `session_wh`, `temperature`, `voltage_set`, `current_set`, `output`, `protection`, `mode`, `link`, `fault`, `soft_start`, `clear_protection`, `ovp`, `ocp`, `opp`, `otp`, `lvp`, `oah`, `owh`, `ohp_h`, `ohp_m`, `cutoff_enable`, `cutoff_current`, `cutoff_delay`, `input_guard`, `input_margin`, `input_lost`, `auto_restart`, `auto_restart_delay`, `ramp_time`, `mem_slot`, `mem_save`, `mem_recall`. Приклад зі сутностями ESPHome з українськими назвами:
 
 ```yaml
 entities:
@@ -139,4 +139,4 @@ entities:
 
 ## Що підтримує ESPHome-конфігурація
 
-Керування виходом ON/OFF, напругою та струмом, CV/CC, захистами LVP/OVP/OCP/OPP/OTP/OHP/OAH/OWH, вимірювання Vout/Iout/Pout/Vin/Ah/Wh, температури, плавний старт, відсічка по малому струму, пам’ять M0–M9 і події `esphome.xy6020l_protection`.
+Керування виходом ON/OFF, напругою та струмом, CV/CC, захистами LVP/OVP/OCP/OPP/OTP/OHP/OAH/OWH, вимірювання Vout/Iout/Pout/Vin/Ah/Wh, температури, плавний старт, відсічка по малому струму, захист від втрати вхідного живлення з авто-увімкненням через затримку, пам’ять M0–M9 і події `esphome.xy6020l_protection`.

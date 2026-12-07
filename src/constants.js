@@ -128,6 +128,13 @@ const I18N = {
     auto_title_off: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
     auto_na: 'Перемикач «Power-on output» недоступний',
     confirm_auto_msg: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідну напругу, вихід увімкнеться з поточними уставками напруги та струму, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
+    auto_title_on_esp: 'Авто увімкнено: якщо живлення БЖ пропаде під час роботи виходу, після його повернення вихід увімкнеться через {x} с. Натисни, щоб вимкнути.',
+    auto_title_off_esp: 'Авто вимкнено: після повернення живлення вихід лишається вимкненим. Натисни, щоб увімкнути.',
+    confirm_auto_msg_esp: 'Увімкнути «Авто»? Якщо живлення БЖ пропаде, коли вихід увімкнено, то після повернення стабільної вхідної напруги вихід увімкнеться через {x} с з поточними уставками, і акумулятор продовжить заряджатися. Якщо вихід був вимкнений, він лишиться вимкненим.',
+    alert_inlost_s: 'Пропадало вхідне живлення',
+    alert_inlost_d: 'Вхідна напруга БЖ впала майже до напруги на виході: модуль живився від акумулятора, тому вихід вимкнено, щоб джерело могло нормально стартувати. {x}',
+    alert_inlost_auto: 'Увімкнено «Авто»: після повернення живлення вихід увімкнеться сам через {x} с.',
+    alert_inlost_manual: '«Авто» вимкнено: увімкни вихід вручну, коли живлення повернеться.',
     confirm_auto_btn: 'Увімкнути', toast_auto_on: 'Авто увімкнено', toast_auto_off: 'Авто вимкнено',
     lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
     set_minus: 'Зменшити', set_plus: 'Збільшити',
@@ -261,6 +268,13 @@ const I18N = {
     auto_title_off: 'Auto is off: the output stays off when the PSU gets input power. Tap to turn on.',
     auto_na: 'The "Power-on output" switch is unavailable',
     confirm_auto_msg: 'Turn on "Auto"? As soon as the PSU gets input voltage, the output turns on with the current voltage and current setpoints and the battery starts charging, even if the output is off now.',
+    auto_title_on_esp: 'Auto is on: if the PSU loses input power while the output is on, the output turns back on {x} s after power returns. Tap to turn off.',
+    auto_title_off_esp: 'Auto is off: the output stays off after power returns. Tap to turn on.',
+    confirm_auto_msg_esp: 'Turn on "Auto"? If the PSU loses input power while the output is on, the output turns back on with the current setpoints {x} s after a stable input voltage returns, and the battery keeps charging. If the output was off, it stays off.',
+    alert_inlost_s: 'Input power was lost',
+    alert_inlost_d: 'The PSU input voltage fell almost to the output voltage: the module was powered from the battery, so the output was turned off to let the source start cleanly. {x}',
+    alert_inlost_auto: 'Auto is on: the output turns back on by itself {x} s after power returns.',
+    alert_inlost_manual: 'Auto is off: turn the output on manually once power is back.',
     confirm_auto_btn: 'Turn on', toast_auto_on: 'Auto turned on', toast_auto_off: 'Auto turned off',
     lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
     set_minus: 'Decrease', set_plus: 'Increase',
@@ -295,6 +309,9 @@ const ENTITY_NAMES_EN = {
   'fw': 'PSU firmware (FW)', 'link': 'PSU link (Link)', 'fault': 'Fault', 'cc': 'CC mode (CC)', 'status': 'ESP status (Status)',
   'output': 'Output', 'key lock': 'Key lock', 'buzzer': 'Buzzer',
   'power-on output': 'Output on at power-up (Power-on output)', 'auto ovp': 'Auto-raise OVP (Auto OVP)', 'cutoff': 'Low-current cutoff (Cutoff)',
+  'input guard': 'Input loss guard (Input guard)', 'input margin': 'Min. input headroom over output (Input margin)',
+  'auto restart': 'Turn on after power returns (Auto restart)', 'restart delay': 'Turn-on delay (Restart delay)',
+  'input lost': 'Input power lost (Input lost)',
   'restart': 'Restart ESP (Restart)', 'v set': 'Voltage (setpoint) (V set)', 'i set': 'Current (limit) (I set)',
   'backlight': 'Backlight brightness (Backlight)', 'idle backlight': 'Idle backlight (Idle backlight)', 'dim delay': 'Dim after (Dim delay)',
   'backlight now': 'Current backlight (Backlight now)', 'sleep': 'Screen off after (Sleep)', 'lvp': 'LVP min. input voltage (LVP)',
@@ -446,6 +463,8 @@ const DEFAULT_ENTITIES = {
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
+  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart',
+  auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin',
   session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
 };
 
@@ -461,6 +480,9 @@ const ENTITY_CODES = {
   link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
   output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
   power_on_output: ['switch', ['power-on output'], ['power_on_output']],
+  input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
+  auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+  input_margin: ['number', ['input margin'], ['input_margin']],
   voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
   ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
   oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
@@ -475,10 +497,10 @@ const ENTITY_CODES = {
 /* Settings page groups by "(Code)" of the entity name */
 const SETTINGS_GROUPS = [
   ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'power-on output', 'clear protection', 'clear and on']],
-  ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
+  ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay', 'input guard', 'input margin', 'auto restart', 'restart delay']],
   ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
   ['grp_psu', ['key lock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep', 'temp unit', 'reset energy']],
-  ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'link']],
+  ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'link']],
   ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
 ];
 /* Shown on the home page, not repeated in settings */
