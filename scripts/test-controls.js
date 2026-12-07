@@ -852,4 +852,33 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   assert.equal(c._autoKey(), 'power_on_output', 'Older firmware falls back to the PSU Power-on output');
 }
 
-console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
+/* Profiles are stored in Home Assistant user data, shared by every device and browser */
+(async () => {
+  const mem = {};
+  ctx.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const c = Object.create(Card.prototype);
+  c._cfg = { name: 'XY6020L' }; c._key = 'ha-smart-charger:XY6020L'; c._built = false;
+  mem['ha-smart-charger:XY6020L:profiles'] = JSON.stringify([{ id: 'loc', slot: 'M2', name: 'Local' }]);
+  const ws = [];
+  let remote = { value: { list: [{ id: 'srv', slot: 'M1', name: 'Server' }] } };
+  c._hass = { callWS: m => { ws.push(m); return Promise.resolve(m.type === 'frontend/get_user_data' ? remote : null); } };
+  c._ensureProfiles();
+  await new Promise(r => setImmediate(r));
+  assert.equal(JSON.stringify(c._profiles().map(x => x.id).sort()), '["loc","srv"]', 'Server and browser-only profiles are merged once');
+  const up = ws.find(m => m.type === 'frontend/set_user_data');
+  assert.ok(up && up.key === 'ha-smart-charger-profiles:XY6020L' && up.value.list.length === 2, 'Merged list is uploaded to Home Assistant');
+  ws.length = 0;
+  c._save('profiles', [{ id: 'srv', slot: 'M1', name: 'Server' }]);
+  assert.equal(ws[0].type, 'frontend/set_user_data', 'Deleting or saving a profile updates Home Assistant user data');
+  assert.equal(ws[0].value.list.length, 1);
+  /* another browser with an empty localStorage gets the profiles from Home Assistant */
+  for (const k of Object.keys(mem)) delete mem[k];
+  const c2 = Object.create(Card.prototype);
+  c2._cfg = { name: 'XY6020L' }; c2._key = 'ha-smart-charger:XY6020L'; c2._built = false;
+  remote = { value: { list: [{ id: 'srv', slot: 'M1', name: 'Server' }] } };
+  c2._hass = c._hass;
+  c2._ensureProfiles();
+  await new Promise(r => setImmediate(r));
+  assert.equal(JSON.stringify(c2._profiles().map(x => x.id)), '["srv"]', 'A new browser shows profiles saved on another device');
+  console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
+})().catch(e => { console.error(e); process.exit(1); });

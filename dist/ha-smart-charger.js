@@ -4069,6 +4069,7 @@
     set hass(hass) {
       const prev = this._hass; this._hass = hass;
       this._ensureBatUser();
+      this._ensureProfiles();
       if (!this._built) return;
       if (prev && !this._changed(prev, hass)) return;
       /* a hidden card (closed/background tab, scrolled away) is not redrawn: the newest state is
@@ -4174,7 +4175,40 @@
       return s;
     }
     _load(k, d) { try { const v = localStorage.getItem(`${this._key}:${k}`); return v === null ? d : JSON.parse(v); } catch (_) { return d; } }
-    _save(k, v) { try { localStorage.setItem(`${this._key}:${k}`, JSON.stringify(v)); } catch (_) { /* storage unavailable */ } }
+    _save(k, v) {
+      try { localStorage.setItem(`${this._key}:${k}`, JSON.stringify(v)); } catch (_) { /* storage unavailable */ }
+      /* profiles also live in Home Assistant user data: the same list on every device and browser */
+      if (k === 'profiles' && this._profLoaded && this._hass?.callWS) {
+        this._hass.callWS({ type: 'frontend/set_user_data', key: this._profKey(), value: { list: Array.isArray(v) ? v : [] } }).catch(() => {});
+      }
+    }
+    _profKey() { return `ha-smart-charger-profiles:${this._cfg?.name || 'XY6020L'}`; }
+    /* Loads profiles from Home Assistant user data once; profiles saved earlier only in this browser
+       are merged in once and uploaded, after that Home Assistant is the single source */
+    _ensureProfiles() {
+      if (this._profLoading || this._profLoaded || !this._cfg || !this._hass?.callWS || Date.now() < (this._profRetry || 0)) return;
+      this._profLoading = true;
+      const key = this._profKey();
+      this._hass.callWS({ type: 'frontend/get_user_data', key }).then(r => {
+        if (key !== this._profKey()) { this._profLoading = false; return; }
+        const remote = r && r.value && Array.isArray(r.value.list) ? r.value.list.filter(x => x && x.id && x.slot) : null;
+        const local = this._profiles();
+        let list = remote ? remote.slice() : [];
+        let upload = !remote && local.length > 0;
+        if (!this._load('profiles_synced', false)) {
+          for (const x of local) {
+            if (list.some(y => y.id === x.id || y.slot === x.slot)) continue;
+            list.push(x); upload = true;
+          }
+        }
+        this._profLoading = false; this._profLoaded = true;
+        try { localStorage.setItem(`${this._key}:profiles`, JSON.stringify(list)); } catch (_) { /* storage unavailable */ }
+        this._save('profiles_synced', true);
+        if (upload) this._save('profiles', list);
+        this._profSig = '';
+        if (this._built) { this._update(); if (this._page === 'profiles') this._renderProfiles(); }
+      }).catch(() => { this._profLoading = false; this._profRetry = Date.now() + 30000; });
+    }
     _ent(k) {
       const states = this._hass?.states;
       if (!states) return null;
