@@ -12,12 +12,13 @@ Standalone Lovelace-картка для XY6020L + ESP32-C3 + Home Assistant (ESP
 1. Відкрий **HACS → Frontend / Dashboard**.
 2. Знайди **XY6020L Smart Charger Card**.
 3. Встанови картку і перезавантаж frontend.
-4. Додай у dashboard Manual card. Усі сутності мають значення за замовчуванням (`xy6020l_*`), тому достатньо мінімальної конфігурації; будь-яку сутність можна перевизначити окремо:
+4. Додай у dashboard Manual card. Сутності `xy6020l` картка знаходить автоматично за кодом у дужках у назві (`(Vout)`, `(V set)`, `(Output)` тощо), тому ID сутностей у HA можуть бути будь-якими, зокрема транслітерованими (`sensor.xy6020l_vikhidna_napruga_vout`). Достатньо мінімальної конфігурації:
 
 ```yaml
 type: custom:ha-smart-charger
 name: XY6020L
 language: uk            # uk | en
+# device: xy6020l       # префікс пристрою для автопошуку сутностей
 # read_only: true      # лише показ даних, без керування (за замовчуванням false)
 # auto_lock: true       # блокувати зміну V/A після увімкнення виходу
 # chart_minutes: 40     # вікно графіка, хв
@@ -25,35 +26,17 @@ language: uk            # uk | en
 # memory_slots: 10      # кількість програм модуля (M0–M9), якщо сутність слотів пам'яті не знайдена
 # step_v: 0.1           # крок кнопок +/− для напруги
 # step_i: 0.1           # крок кнопок +/− для струму
+```
+
+Будь-яку сутність можна задати вручну в `entities:`, якщо автопошук знайшов не ту (наприклад, при двох БЖ). Ключі: `voltage`, `current`, `power`, `vin`, `energy`, `session_ah`, `session_wh`, `temperature`, `voltage_set`, `current_set`, `output`, `protection`, `mode`, `link`, `fault`, `soft_start`, `clear_protection`, `ovp`, `ocp`, `opp`, `otp`, `lvp`, `oah`, `owh`, `ohp_h`, `ohp_m`, `cutoff_enable`, `cutoff_current`, `cutoff_delay`, `ramp_time`, `mem_slot`, `mem_save`, `mem_recall`. Приклад зі сутностями ESPHome з українськими назвами:
+
+```yaml
 entities:
-  voltage: sensor.xy6020l_vout
-  current: sensor.xy6020l_iout
-  power: sensor.xy6020l_pout
-  energy: sensor.xy6020l_energy_total
-  voltage_set: number.xy6020l_v_set
-  current_set: number.xy6020l_i_set
-  output: switch.xy6020l_output
-  protection: sensor.xy6020l_protection
-  mode: sensor.xy6020l_mode
-  temperature: sensor.xy6020l_t_in
-  link: binary_sensor.xy6020l_xy6020l_link
-  soft_start: button.xy6020l_soft_start
-  clear_protection: button.xy6020l_clear_protection
-  # необов'язкові сутності для захистів і профілів заряджання
-  ovp: number.xy6020l_ovp
-  ocp: number.xy6020l_ocp
-  otp: number.xy6020l_otp
-  oah: number.xy6020l_oah
-  ohp_h: number.xy6020l_ohp_h
-  ohp_m: number.xy6020l_ohp_m
-  # пам'ять модуля для прив'язки профілів (знаходиться автоматично)
-  mem_slot: select.xy6020l_memory_slot
-  mem_save: button.xy6020l_save_to_slot
-  cutoff_enable: switch.xy6020l_cutoff
-  cutoff_current: number.xy6020l_cutoff_current
-  cutoff_delay: number.xy6020l_cutoff_delay
-  session_ah: sensor.xy6020l_session_ah
-  session_wh: sensor.xy6020l_session_wh
+  voltage: sensor.xy6020l_vikhidna_napruga_vout
+  current: sensor.xy6020l_vikhidnii_strum_iout
+  voltage_set: number.xy6020l_napruga_ustavka_v_set
+  current_set: number.xy6020l_strum_obmezhennia_i_set
+  output: switch.xy6020l_vikhid_output
 ```
 
 Текстові сенсори ESPHome в Home Assistant мають домен `sensor.`, а не `text_sensor.`. Старі значення `text_sensor.*` у конфігурації картка автоматично переносить на `sensor.*`.
