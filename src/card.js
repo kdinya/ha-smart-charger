@@ -117,6 +117,11 @@ class HaSmartChargerCard extends HTMLElement {
     /* an expanded alert collapses on any tap, inside or outside the card */
     this._docDown = e => { if (this._alertOpen && !e.composedPath().includes(this._r.alertHead)) this._setAlertOpen(false); };
     document.addEventListener('pointerdown', this._docDown, true);
+    /* a finger can leave the card before it is lifted, so the end of a slider drag is also caught on the window */
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('pointerup', this._dragEndFn(), true);
+      window.addEventListener('pointercancel', this._dragEndFn(), true);
+    }
     if (this._built) this._observeLayout();
     /* ha-bms-ble-card may be loaded after this card: refresh the Battery tab once it is defined */
     if (typeof customElements !== 'undefined' && customElements.whenDefined) {
@@ -125,10 +130,22 @@ class HaSmartChargerCard extends HTMLElement {
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    for (const k of ['v', 'i']) if (this._q?.[k]) this._flushSet(k, true); /* do not lose a queued setpoint */
+    if (this._dragEnd && typeof window !== 'undefined' && window.removeEventListener) {
+      window.removeEventListener('pointerup', this._dragEnd, true);
+      window.removeEventListener('pointercancel', this._dragEnd, true);
+    }
     document.removeEventListener('pointerdown', this._docDown, true);
     if (this._visFn) document.removeEventListener('visibilitychange', this._visFn);
     this._io?.disconnect(); this._io = null; this._inView = undefined;
     this._ro_obs?.disconnect(); this._ro_obs = null;
+  }
+
+  _dragEndFn() {
+    return this._dragEnd || (this._dragEnd = () => {
+      for (const k of ['v', 'i']) if (this._drag[k]) this._hold[k] = Date.now();
+      this._drag = {};
+    });
   }
 
   /* ---- helpers ---- */
@@ -618,7 +635,8 @@ class HaSmartChargerCard extends HTMLElement {
       if (e.target?.dataset?.r === 'bigChart' && this._cHover !== null) { this._cHover = null; this._drawBig(true); }
     }, true);
     root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
-    root.addEventListener('pointerup', () => { this._drag = {}; });
+    root.addEventListener('pointerup', this._dragEndFn());
+    root.addEventListener('pointercancel', this._dragEndFn());
     root.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (this._r.dropPopover?.classList.contains('show')) { this._closeCustomDropdown(); return; }
@@ -846,7 +864,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (!this._guard(kind)) return;
     const step = kind === 'v' ? 0.1 : 0.05;
     const max = this._setpointMax(kind);
-    const cur = Number(this._drag[`val${kind}`] ?? this._n(key));
+    const cur = Number(this._q?.[kind]?.value ?? this._drag[`val${kind}`] ?? this._n(key));
     if (!Number.isFinite(cur)) return;
     let next;
     if (kind === 'v') {
@@ -857,7 +875,43 @@ class HaSmartChargerCard extends HTMLElement {
       next = Number(next.toFixed(2));
     }
     this._scheduleAutoLock();
-    this._setNumber(key, next).catch(() => this._toast(this._t('toast_err')));
+    this._queueSet(kind, next, STEP_SEND_MS, STEP_MAX_WAIT_MS);
+  }
+  /* Main V/I controls do not write on every tap or slider move: the requested value is shown at
+     once and sent to the PSU as one command when the user pauses (fewer Modbus writes, no queue
+     of stale values, no Auto OVP write per tap). */
+  _queueSet(kind, value, delay, maxWait) {
+    const q = this._q || (this._q = {});
+    const now = Date.now();
+    const e = q[kind] || (q[kind] = { first: now });
+    e.value = value;
+    clearTimeout(e.timer);
+    const wait = maxWait ? Math.max(0, Math.min(delay, e.first + maxWait - now)) : delay;
+    e.timer = setTimeout(() => this._flushSet(kind), wait);
+    this._showSet(kind, value);
+  }
+  _flushSet(kind, now) {
+    const e = this._q?.[kind]; if (!e) return;
+    clearTimeout(e.timer);
+    if (!now && this._drag[kind]) { e.timer = setTimeout(() => this._flushSet(kind), SLIDER_SEND_MS); return; } /* still dragging */
+    delete this._q[kind];
+    this._hold[kind] = Date.now();
+    if (!this._guard(kind)) { if (this._update) this._update(true); return; }
+    this._setNumber(kind === 'v' ? 'voltage_set' : 'current_set', e.value).catch(() => this._toast(this._t('toast_err')));
+  }
+  _cancelQueued() {
+    for (const k of ['v', 'i']) { const e = this._q?.[k]; if (e) { clearTimeout(e.timer); delete this._q[k]; } }
+  }
+  _showSet(kind, v) {
+    const r = this._r || {};
+    const sl = r[kind === 'v' ? 'vSlider' : 'aSlider'];
+    const dec = kind === 'v' ? 1 : 2;
+    if (sl) {
+      const max = Number(sl.max) || this._setpointMax(kind);
+      if (!this._drag[kind]) this._prop(sl, 'value', v.toFixed(dec));
+      this._css(sl, '--p', `${clamp(v / max * 100, 0, 100)}%`);
+    }
+    this._txt(r[kind === 'v' ? 'vVal' : 'aVal'], `${v.toFixed(dec)} ${this._t(kind === 'v' ? 'v' : 'a')}`);
   }
   _sliderInput(el) {
     const kind = el.dataset.slider;
@@ -892,13 +946,15 @@ class HaSmartChargerCard extends HTMLElement {
     }
     this._scheduleAutoLock();
     delete this._drag[`val${kind}`]; this._drag[kind] = false; this._hold[kind] = Date.now();
-    if (!this._guard(kind)) { this._update(true); return; }
-    this._setNumber(key, val).catch(() => this._toast(this._t('toast_err')));
+    if (!Number.isFinite(val) || !this._ent(key)) return;
+    if (!this._guard(kind)) { this._cancelQueued(); this._update(true); return; }
+    this._queueSet(kind, val, SLIDER_SEND_MS);
   }
   async _preset(n) {
     if (!this._guard('v') || !this._guard('i')) return;
     this._scheduleAutoLock();
     const x = (this._cfg.presets || DEFAULT_PRESETS)[n]; if (!x) return;
+    this._cancelQueued();
     try {
       await this._setNumber('voltage_set', x.voltage);
       await this._setNumber('current_set', x.currentValue);
@@ -1122,7 +1178,7 @@ class HaSmartChargerCard extends HTMLElement {
       const val = s[kind === 'v' ? 'vs' : 'is'];
       this._prop(sl, 'max', String(max)); this._prop(sl, 'step', String(step));
       this._prop(sl, 'disabled', dis); this._prop(m, 'disabled', dis); this._prop(p, 'disabled', dis);
-      if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && Date.now() - (this._hold[kind] || 0) > 1500) {
+      if (!this._drag[kind] && this._drag[`val${kind}`] === undefined && !this._q?.[kind] && Date.now() - (this._hold[kind] || 0) > 1500) {
         if (!s.espOnline) {
           this._prop(sl, 'value', '0');
           this._css(sl, '--p', '0%');
@@ -2486,6 +2542,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (!this._pmChecks(p).every(c => c[0]) || !pm.confirmed) return;
     if (pm.writeSlot && this._memOk() && !pm.owOk && this._slotWritten(pm.slot)) { pm.ask = startAfter ? 'on' : 'plain'; this._pmRefresh(); return; }
     const rec = this._pmStore(); if (!rec) return;
+    this._cancelQueued();
     pm.busy = true; pm.kind = ''; pm.status = this._t('applying'); this._pmRefresh();
     const plan = []; const add = (key, value) => { if (this._ok(key) && Number.isFinite(value)) plan.push([key, value]); };
     const oldOvp = this._n('ovp'), oldOcp = this._n('ocp');

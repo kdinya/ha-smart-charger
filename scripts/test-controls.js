@@ -64,7 +64,7 @@ const ctx = {
   setInterval() { return 1; },
   clearInterval() {},
   setTimeout(fn, ms) {
-    const id = ctx._timers.length + 1;
+    const id = ++ctx._timerSeq;
     ctx._timers.push({ id, fn, ms });
     return id;
   },
@@ -72,6 +72,7 @@ const ctx = {
     ctx._timers = ctx._timers.filter(t => t.id !== id);
   },
   _timers: [],
+  _timerSeq: 0,
   window: {},
   console
 };
@@ -81,6 +82,7 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
 const Card = registry.get('ha-smart-charger');
+const STEP_SEND_MS_T = Number(src.match(/const STEP_SEND_MS = (\d+)/)[1]);
 assert.ok(Card, 'Card class must be defined in customElements');
 
 // Basic test with dummy card instance using the prototype methods
@@ -181,13 +183,55 @@ assert.equal(services[0][1], 'set_value');
 assert.equal(services[0][2].value, 14.2);
 assert.equal(services[1][2].value, 2.5);
 
+// 3b. Rapid +/- taps are added up locally and sent once after a pause
+const flush = kind => Card.prototype._flushSet.call(card, kind);
+let before = services.length;
+for (let n = 0; n < 5; n++) Card.prototype._step.call(card, 'voltage_set', 'v', 1);
+Card.prototype._step.call(card, 'voltage_set', 'v', -1);
+assert.equal(services.length, before, 'Taps must not write to the PSU one by one');
+assert.equal(card._q.v.value, 12.4, 'Taps add up from the pending value, not from the stale entity state');
+const stepTimer = ctx._timers.find(t => t.id === card._q.v.timer);
+assert.ok(stepTimer && stepTimer.ms <= STEP_SEND_MS_T, 'Queued taps are sent after a short pause');
+flush('v');
+assert.equal(services.length, before + 1, 'Accumulated taps are sent as one command');
+assert.equal(services[services.length - 1][2].value, 12.4);
+assert.equal(card._q.v, undefined, 'Queue is empty after sending');
+
+// 3c. Continuous tapping still reaches the PSU at least every STEP_MAX_WAIT_MS
+card._q = { i: { first: Date.now() - 10000, value: 2 } };
+Card.prototype._step.call(card, 'current_set', 'i', 1);
+assert.equal(ctx._timers.find(t => t.id === card._q.i.timer).ms, 0, 'Long tapping run is flushed without further delay');
+flush('i');
+assert.equal(services[services.length - 1][2].value, 2.05);
+
+// 3d. Slider: sent only after release, with a short delay; never while still dragging
+before = services.length;
+const sl = { dataset: { slider: 'v' }, value: '13.37' };
+card._drag.v = true;
+Card.prototype._sliderCommit.call(card, sl);
+card._drag.v = true; /* a browser that fires change during the drag */
+assert.equal(services.length, before, 'Slider change is not written immediately');
+flush('v');
+assert.equal(services.length, before, 'Nothing is written while the slider is still held');
+card._drag = {};
+flush('v');
+assert.equal(services.length, before + 1, 'Released slider value is written once');
+assert.equal(services[services.length - 1][2].value, 13.4, 'Slider value is rounded to the 0.1 V step');
+
+// 3e. A preset cancels queued taps so a late flush cannot override it
+Card.prototype._step.call(card, 'voltage_set', 'v', 1);
+Card.prototype._cancelQueued.call(card);
+assert.equal(card._q.v, undefined, 'Queued taps are dropped');
+
 // 4. Test step clamp does not exceed 24 V and 20 A
 Card.prototype._step.call(card, 'voltage_set', 'v', 200); // large step up
+flush('v');
 let lastCall = services[services.length - 1];
 assert.equal(lastCall[2].entity_id, 'number.test_v_set');
 assert.equal(lastCall[2].value, 24, 'Voltage stepping must clamp to 24V');
 
 Card.prototype._step.call(card, 'current_set', 'i', 1000); // large step up to test clamp to 20A
+flush('i');
 lastCall = services[services.length - 1];
 assert.equal(lastCall[2].entity_id, 'number.test_i_set');
 assert.equal(lastCall[2].value, 20, 'Current stepping must clamp to 20A');
@@ -196,6 +240,7 @@ assert.equal(lastCall[2].value, 20, 'Current stepping must clamp to 20A');
 card._lockedV = true;
 const lenBefore = services.length;
 Card.prototype._step.call(card, 'voltage_set', 'v', 1);
+assert.equal(card._q.v, undefined, 'Locked voltage must not queue commands');
 assert.equal(services.length, lenBefore, 'Locked voltage must not send commands');
 
 // 6. Test Offline State: when ESP is offline, all telemetry returns NaN and dashes

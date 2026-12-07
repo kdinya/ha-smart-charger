@@ -5,6 +5,12 @@ const CARD_VERSION = '2026.12.1-beta';
    value is held against a late Modbus read of the old value */
 const PEND_MS = 5000;
 const PEND_CONFIRM_MS = 2000;
+/* V/I setpoint writes from the main controls: a slider is sent once, SLIDER_SEND_MS after it is
+   released; rapid +/- taps are added up locally and sent as one value STEP_SEND_MS after the
+   last tap, but at least every STEP_MAX_WAIT_MS while tapping continues */
+const SLIDER_SEND_MS = 350;
+const STEP_SEND_MS = 450;
+const STEP_MAX_WAIT_MS = 1500;
 
 /* ------------------------------------------------------------------ */
 /*  Localization                                                       */
