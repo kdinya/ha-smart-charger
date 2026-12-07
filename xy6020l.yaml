@@ -165,6 +165,13 @@ globals:
   - id: i_write_ms
     type: uint32_t
     initial_value: "0"
+  # Автозатемнення підсвітки: час останньої дії та чи екран зараз затемнений
+  - id: bl_act_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: bl_dimmed
+    type: bool
+    initial_value: "false"
 
 # ---------------------------------------------------------------------
 #  Сенсори
@@ -490,6 +497,21 @@ sensor:
     web_server:
       sorting_group_id: grp_diag
 
+  - platform: modbus_controller
+    modbus_controller_id: xy_slow
+    id: bl_hw
+    name: "Підсвітка зараз (Backlight now)"
+    icon: mdi:brightness-6
+    register_type: holding
+    address: 0x0014
+    value_type: U_WORD
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    filters:
+      - delta: 0.5
+    web_server:
+      sorting_group_id: grp_diag
+
   # --- розрахункові ---
   - platform: template
     id: load_r
@@ -800,17 +822,55 @@ number:
       sorting_weight: 3
 
   # --- налаштування БЖ ---
-  - platform: modbus_controller
-    modbus_controller_id: xy
+  # Яскравість, яку задає користувач. Фактичний регістр БЖ 0x0014 керується автозатемненням
+  # (див. interval нижче) і показується як "Підсвітка зараз (Backlight now)"
+  - platform: template
+    id: bl_user
     name: "Яскравість підсвітки (Backlight)"
     icon: mdi:brightness-6
-    register_type: holding
-    address: 0x0014
-    value_type: U_WORD
     min_value: 1
     max_value: 5
     step: 1
     mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+    entity_category: config
+    set_action:
+      - lambda: |-
+          // зміна яскравості — теж дія: одразу показати її на екрані
+          id(bl_act_ms) = millis();
+          id(bl_dimmed) = false;
+          id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+              id(xy), 0x0014, (uint16_t) x));
+    web_server:
+      sorting_group_id: grp_dev
+  - platform: template
+    id: bl_idle
+    name: "Яскравість у простої (Idle backlight)"
+    icon: mdi:brightness-4
+    min_value: 0
+    max_value: 5
+    step: 1
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 1
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_dev
+  - platform: template
+    id: bl_delay
+    name: "Затемнення через (Dim delay)"
+    icon: mdi:timer-outline
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 3600
+    step: 1
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 60
     entity_category: config
     web_server:
       sorting_group_id: grp_dev
@@ -1216,6 +1276,55 @@ script:
             reason: !lambda return reason;
 
 interval:
+  # Автозатемнення: якщо "Затемнення через" секунд не змінювались уставки, вихід чи стан захисту
+  # (з панелі БЖ, HA або картки), підсвітка йде на "Яскравість у простої"; при будь-якій зміні
+  # повертається "Яскравість підсвітки". Натискання на панелі, що нічого не змінюють
+  # (наприклад, лише гортання меню), ESP не бачить: Modbus не повідомляє про кнопки.
+  - interval: 1s
+    then:
+      - lambda: |-
+          static bool init = false;
+          static float last_v = NAN, last_i = NAN;
+          static int last_o = -1, last_p = -1;
+          if (id(xy)->get_module_offline()) return;
+          auto write_bl = [](float lvl) {
+            id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                id(xy), 0x0014, (uint16_t) lroundf(lvl)));
+          };
+          float v = id(v_set_raw).state, i = id(i_set_raw).state;
+          int o = id(output_sw).state ? 1 : 0;
+          int p = isnan(id(protect_raw).state) ? -1 : (int) id(protect_raw).state;
+          if (!init) {
+            if (isnan(v) || isnan(i)) return;
+            init = true;
+            last_v = v; last_i = i; last_o = o; last_p = p;
+            id(bl_act_ms) = millis();
+            id(bl_dimmed) = false;
+            write_bl(id(bl_user).state);   // після старту ESP — яскравість користувача
+            return;
+          }
+          bool changed = (!isnan(v) && fabsf(v - last_v) > 0.004f) ||
+                         (!isnan(i) && fabsf(i - last_i) > 0.004f) ||
+                         o != last_o || p != last_p;
+          if (!isnan(v)) last_v = v;
+          if (!isnan(i)) last_i = i;
+          last_o = o; last_p = p;
+          if (changed) {
+            id(bl_act_ms) = millis();
+            if (id(bl_dimmed)) {
+              id(bl_dimmed) = false;
+              ESP_LOGI("xy", "Підсвітка: дія, яскравість %.0f", id(bl_user).state);
+              write_bl(id(bl_user).state);
+            }
+            return;
+          }
+          float d = id(bl_delay).state;
+          if (!id(bl_dimmed) && d > 0 && millis() - id(bl_act_ms) >= (uint32_t) (d * 1000)) {
+            id(bl_dimmed) = true;
+            ESP_LOGI("xy", "Підсвітка: простій, яскравість %.0f", id(bl_idle).state);
+            write_bl(id(bl_idle).state);
+          }
+
   # Відсічка по струму: в режимі CV струм впав нижче порогу на N секунд -> вимкнути вихід
   - interval: 1s
     then:
