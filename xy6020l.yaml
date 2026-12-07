@@ -17,6 +17,10 @@ substitutions:
   max_voltage: "24"
   max_current: "20"
   max_power: "480"
+  # Auto OVP: підняти OVP, лише коли запас над V set менший за поріг,
+  # і тоді до V set + headroom (як у профілях картки: ~+0.05 В/комірку)
+  auto_ovp_min_margin: "0.1"
+  auto_ovp_headroom: "0.3"
 
 esphome:
   name: ${name}
@@ -615,7 +619,9 @@ binary_sensor:
     name: "Зв'язок з БЖ (Link)"
     device_class: connectivity
     entity_category: diagnostic
-    lambda: return id(xy_online);
+    # Стан беремо прямо з modbus_controller: глобальна змінна оновлювалась
+    # лише після переходу offline->online, тож після старту ESP лишалась false
+    lambda: return !id(xy)->get_module_offline();
     web_server:
       sorting_group_id: grp_diag
   - platform: template
@@ -738,8 +744,8 @@ number:
       - script.stop: soft_start
       - lambda: |-
           float v = x;
-          if (id(auto_ovp).state && !isnan(id(ovp_num).state) && v + 0.5f > id(ovp_num).state) {
-            float new_ovp = std::min(v + 1.0f, 62.0f);
+          if (id(auto_ovp).state && !isnan(id(ovp_num).state) && v + ${auto_ovp_min_margin}f > id(ovp_num).state) {
+            float new_ovp = std::min(v + ${auto_ovp_headroom}f, 62.0f);
             ESP_LOGI("xy", "Піднімаю OVP до %.2f В", new_ovp);
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
                 id(xy), 0x0053, (uint16_t) lroundf(new_ovp * 100)));
