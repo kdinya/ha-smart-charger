@@ -69,6 +69,15 @@ git status --short
 
 When firmware or entity mappings change, also validate the ESPHome YAML with the user's configured ESPHome environment. Do not claim live Home Assistant validation unless it was actually performed.
 
+### Live Home Assistant
+
+- Before editing the repository, check whether a Home Assistant connector (MCP) is available in the current session. If it is, use it as part of the work, not as an optional extra.
+- Diagnose on the real system first: read the live ESPHome config of the XY6020L device and compare it with `xy6020l.yaml`, check entity IDs, current states, history, logs and Modbus link, and base fixes on what the real device actually does.
+- After firmware changes: validate and compile the live config, flash the device only when the owner asked for it, then confirm on the real HA that the device is back online, the output state and setpoints are preserved and the changed entities behave as intended.
+- Keep the repository `xy6020l.yaml` and the live ESPHome config identical (except for secrets). Never copy secrets or local network values from HA into the repository.
+- After card changes, check that the card's entity discovery works with the real entity IDs and names in HA.
+- If no Home Assistant connector is available, say so and state which checks were not performed on the live system.
+
 For UI changes, verify the complete flow: rendered DOM element, stable `data-action`/`data-preset` selector, event listener, Home Assistant service call, unavailable-state fallback and a subsequent `set hass()` re-render.
 
 ## 8. Git discipline
