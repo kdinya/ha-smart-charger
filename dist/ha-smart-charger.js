@@ -139,13 +139,14 @@
       auto_title_off: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
       auto_na: 'Перемикач «Power-on output» недоступний',
       confirm_auto_msg: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідну напругу, вихід увімкнеться з поточними уставками напруги та струму, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
-      auto_title_on_esp: 'Авто увімкнено: якщо живлення БЖ пропаде під час роботи виходу, після його повернення вихід увімкнеться через {x} с. Натисни, щоб вимкнути.',
-      auto_title_off_esp: 'Авто вимкнено: після повернення живлення вихід лишається вимкненим. Натисни, щоб увімкнути.',
-      confirm_auto_msg_esp: 'Увімкнути «Авто»? Якщо живлення БЖ пропаде, коли вихід увімкнено, то після повернення стабільної вхідної напруги вихід увімкнеться через {x} с з поточними уставками, і акумулятор продовжить заряджатися. Якщо вихід був вимкнений, він лишиться вимкненим.',
+      auto_title_on_esp: 'Авто увімкнено: щойно на БЖ подадуть вхідне живлення, вихід увімкнеться з поточними уставками через {x} с стабільної напруги. Натисни, щоб вимкнути.',
+      auto_title_off_esp: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
+      confirm_auto_msg_esp: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідне живлення, вихід увімкнеться з поточними уставками напруги та струму через {x} с стабільної вхідної напруги, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
       alert_inlost_s: 'Пропадало вхідне живлення',
       alert_inlost_d: 'Вхідна напруга БЖ впала майже до напруги на виході: модуль живився від акумулятора, тому вихід вимкнено, щоб джерело могло нормально стартувати. {x}',
       alert_inlost_auto: 'Увімкнено «Авто»: після повернення живлення вихід увімкнеться сам через {x} с.',
       alert_inlost_manual: '«Авто» вимкнено: увімкни вихід вручну, коли живлення повернеться.',
+      auto_wait_esp: 'Чекає подачі живлення: вихід увімкнеться через {x} с після появи стабільної вхідної напруги.',
       confirm_auto_btn: 'Увімкнути', toast_auto_on: 'Авто увімкнено', toast_auto_off: 'Авто вимкнено',
       lbl_ontime: 'Час роботи', lbl_ontime_s: 'Вихід увімкнено', lbl_load: 'Навантаження', ontime_off: 'вимкнено',
       set_minus: 'Зменшити', set_plus: 'Збільшити',
@@ -280,13 +281,14 @@
       auto_title_off: 'Auto is off: the output stays off when the PSU gets input power. Tap to turn on.',
       auto_na: 'The "Power-on output" switch is unavailable',
       confirm_auto_msg: 'Turn on "Auto"? As soon as the PSU gets input voltage, the output turns on with the current voltage and current setpoints and the battery starts charging, even if the output is off now.',
-      auto_title_on_esp: 'Auto is on: if the PSU loses input power while the output is on, the output turns back on {x} s after power returns. Tap to turn off.',
-      auto_title_off_esp: 'Auto is off: the output stays off after power returns. Tap to turn on.',
-      confirm_auto_msg_esp: 'Turn on "Auto"? If the PSU loses input power while the output is on, the output turns back on with the current setpoints {x} s after a stable input voltage returns, and the battery keeps charging. If the output was off, it stays off.',
+      auto_title_on_esp: 'Auto is on: as soon as the PSU gets input power, the output turns on with the current setpoints after {x} s of stable voltage. Tap to turn off.',
+      auto_title_off_esp: 'Auto is off: when the PSU gets input power, the output stays off. Tap to turn on.',
+      confirm_auto_msg_esp: 'Turn on "Auto"? As soon as the PSU gets input power, the output turns on with the current voltage and current setpoints after {x} s of stable input voltage and the battery starts charging, even if the output is off now.',
       alert_inlost_s: 'Input power was lost',
       alert_inlost_d: 'The PSU input voltage fell almost to the output voltage: the module was powered from the battery, so the output was turned off to let the source start cleanly. {x}',
       alert_inlost_auto: 'Auto is on: the output turns back on by itself {x} s after power returns.',
       alert_inlost_manual: 'Auto is off: turn the output on manually once power is back.',
+      auto_wait_esp: 'Waiting for input power: the output turns on {x} s after a stable input voltage appears.',
       confirm_auto_btn: 'Turn on', toast_auto_on: 'Auto turned on', toast_auto_off: 'Auto turned off',
       lbl_ontime: 'On time', lbl_ontime_s: 'Output on', lbl_load: 'Load', ontime_off: 'off',
       set_minus: 'Decrease', set_plus: 'Increase',
@@ -475,7 +477,7 @@
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
     vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-    input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart',
+    input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', auto_pending: 'binary_sensor.xy6020l_auto_pending',
     auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin',
     session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
   };
@@ -493,7 +495,7 @@
     output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
     power_on_output: ['switch', ['power-on output'], ['power_on_output']],
     input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
-    auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+    auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
     input_margin: ['number', ['input margin'], ['input_margin']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
@@ -508,8 +510,8 @@
 
   /* Settings page groups by "(Code)" of the entity name */
   const SETTINGS_GROUPS = [
-    ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'power-on output', 'clear protection', 'clear and on']],
-    ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay', 'input guard', 'input margin', 'auto restart', 'restart delay']],
+    ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'clear protection', 'clear and on']],
+    ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay', 'input margin', 'auto restart', 'auto pending', 'restart delay']],
     ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
     ['grp_psu', ['key lock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep', 'temp unit', 'reset energy']],
     ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'link']],
@@ -3080,6 +3082,11 @@
   .head-temp-row .auto-cell.on .temp-icon,.head-temp-row .auto-cell.on .temp-label{color:#15803d}
   .auto-cell.on .auto-sw{background:#22c55e}
   .auto-cell.on .auto-knob{transform:translateX(10px)}
+  .head-temp-row .auto-cell.wait{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5)}
+  .head-temp-row .auto-cell.wait .temp-icon,.head-temp-row .auto-cell.wait .temp-label{color:#b45309}
+  .auto-cell.wait .auto-sw{background:#f59e0b;animation:autoWait 1.6s ease-in-out infinite}
+  @keyframes autoWait{50%{opacity:.45}}
+  @media (prefers-reduced-motion: reduce){.auto-cell.wait .auto-sw{animation:none}}
   .head-temp-row .auto-cell.na{opacity:.55}
   .shell.ro .auto-cell{pointer-events:none}
 
@@ -4939,10 +4946,13 @@
       if (!el) return;
       const ok = this._ok(this._autoKey());
       const on = ok && this._autoOn();
+      const wait = on && this._autoKey() === 'auto_restart' && this._raw('auto_pending') === 'on';
       el.classList.toggle('on', on);
+      el.classList.toggle('wait', wait);
       el.classList.toggle('na', !ok);
       this._setAttr(el, 'aria-pressed', on ? 'true' : 'false');
-      const title = !ok ? this._t('auto_na') : this._autoT(on ? 'auto_title_on' : 'auto_title_off');
+      let title = !ok ? this._t('auto_na') : this._autoT(on ? 'auto_title_on' : 'auto_title_off');
+      if (wait) title += ' ' + this._t('auto_wait_esp', { x: this._autoDelay() });
       if (el.title !== title) el.title = title;
     }
     _moduleLocked() {

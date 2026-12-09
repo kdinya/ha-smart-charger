@@ -2461,6 +2461,11 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .head-temp-row .auto-cell.on .temp-icon,.head-temp-row .auto-cell.on .temp-label{color:#15803d}
 .auto-cell.on .auto-sw{background:#22c55e}
 .auto-cell.on .auto-knob{transform:translateX(10px)}
+.head-temp-row .auto-cell.wait{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5)}
+.head-temp-row .auto-cell.wait .temp-icon,.head-temp-row .auto-cell.wait .temp-label{color:#b45309}
+.auto-cell.wait .auto-sw{background:#f59e0b;animation:autoWait 1.6s ease-in-out infinite}
+@keyframes autoWait{50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){.auto-cell.wait .auto-sw{animation:none}}
 .head-temp-row .auto-cell.na{opacity:.55}
 .shell.ro .auto-cell{pointer-events:none}
 

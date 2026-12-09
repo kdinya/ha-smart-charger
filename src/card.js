@@ -917,10 +917,13 @@ class HaSmartChargerCard extends HTMLElement {
     if (!el) return;
     const ok = this._ok(this._autoKey());
     const on = ok && this._autoOn();
+    const wait = on && this._autoKey() === 'auto_restart' && this._raw('auto_pending') === 'on';
     el.classList.toggle('on', on);
+    el.classList.toggle('wait', wait);
     el.classList.toggle('na', !ok);
     this._setAttr(el, 'aria-pressed', on ? 'true' : 'false');
-    const title = !ok ? this._t('auto_na') : this._autoT(on ? 'auto_title_on' : 'auto_title_off');
+    let title = !ok ? this._t('auto_na') : this._autoT(on ? 'auto_title_on' : 'auto_title_off');
+    if (wait) title += ' ' + this._t('auto_wait_esp', { x: this._autoDelay() });
     if (el.title !== title) el.title = title;
   }
   _moduleLocked() {
