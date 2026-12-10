@@ -780,10 +780,10 @@ switch:
   - platform: modbus_controller
     modbus_controller_id: xy_slow
     id: power_on_sw
+    name: "Вихід увімкнено при подачі живлення (Power-on output)"
     # Власне "Power-on output" БЖ приховане: увімкнення при подачі живлення робить ESP
     # (перемикач "Авто"), а цей регістр прошивка завжди тримає вимкненим
     internal: true
-    name: "Вихід увімкнено при подачі живлення (Power-on output)"
     register_type: holding
     address: 0x005D
     bitmask: 1
@@ -1489,31 +1489,29 @@ interval:
   # вмикаємо вихід. Подачу живлення ESP бачить так:
   #  - ESP увімкнувся разом із БЖ (on_boot, причина скидання - увімкнення живлення);
   #  - вихід вимкнений, а Vin < Vout + запас: входу немає, БЖ живиться від АКБ через вихід;
-  #  - зв'язку з БЖ немає щонайменше 10 с (БЖ був знеструмлений);
   #  - спрацював захист від втрати входу.
   # Без "Авто" вихід лишається вимкненим. Перезавантаження лише ESP нічого не вмикає.
   - interval: 1s
     then:
       - lambda: |-
-          static int ok_s = 0, absent_s = 0, offline_s = 0;
+          static int ok_s = 0, absent_s = 0;
+          static bool locked = false;
           bool online = !id(xy)->get_module_offline();
           float vi = id(uin).state, vo = id(vout).state;
           if (online && !id(resume_pending)) id(out_was_on) = id(output_sw).state;
           if (!id(auto_restart).state) {
             if (id(resume_pending))
               ESP_LOGI("xy", "«Авто» вимкнене: вихід лишається вимкненим");
-            id(resume_pending) = false; ok_s = 0; absent_s = 0; offline_s = 0;
+            id(resume_pending) = false; ok_s = 0; absent_s = 0; locked = false;
             return;
           }
-          if (!online) {
-            if (++offline_s >= 10 && !id(resume_pending)) {
-              ESP_LOGI("xy", "Немає зв'язку з БЖ 10 с: після появи живлення вихід увімкнеться");
-              id(resume_pending) = true;
-            }
-            ok_s = 0;
-            return;
-          }
-          offline_s = 0;
+          // Немає зв'язку з БЖ: нічого не вирішуємо. Збій Modbus не вважається подачею живлення
+          // (ESP живиться від БЖ, справжнє знеструмлення - це on_boot після увімкнення живлення)
+          if (!online) { ok_s = 0; return; }
+          // Блокування після 3 авто-увімкнень за 10 хв: знімається, коли вихід увімкнули вручну
+          // або перемкнули "Авто"
+          if (id(output_sw).state) locked = false;
+          if (locked) { id(resume_pending) = false; ok_s = 0; absent_s = 0; return; }
           if (!id(resume_pending)) {
             ok_s = 0;
             bool absent = !id(output_sw).state && !isnan(vi) && !isnan(vo) && vo > 1.0f &&
@@ -1544,8 +1542,9 @@ interval:
             static int tries = 0;
             if (millis() - win_ms > 600000) { win_ms = millis(); tries = 0; }
             if (++tries > 3) {
-              ESP_LOGW("xy", "Живлення нестабільне: забагато авто-увімкнень, вихід лишається вимкненим");
-              id(resume_pending) = false; ok_s = 0;
+              ESP_LOGW("xy", "Живлення нестабільне: 3 авто-увімкнення за 10 хв, «Авто» заблоковане до ручного увімкнення виходу");
+              id(resume_pending) = false; ok_s = 0; locked = true;
+              id(protect_event).execute(std::string("Авто заблоковане: нестабільне живлення"));
               return;
             }
             ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід", vi);
