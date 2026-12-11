@@ -148,27 +148,14 @@ let state = card._state();
 assert.equal(state.espOnline, true, 'ESP must be online');
 assert.equal(state.online, true, 'PSU must be treated as online if live telemetry/controls are active');
 assert.equal(state.on, true, 'Output must be reported as on');
-assert.equal(state.source, 'mains', 'Source at 24V should detect mains');
+assert.equal('source' in state, false, 'Source is no longer guessed from voltages');
 
-// 2b. Test source battery detection at 12.8V
 // 2c. Test Ah formatting with exactly 1 decimal digit
 mockStates['sensor.test_session_ah'] = { state: '15.482' };
 card._ent_orig = card._ent;
 card._ent = key => (key === 'session_ah' ? 'sensor.test_session_ah' : card._ent_orig(key));
 const ahNum = card._n('session_ah');
 assert.equal(ahNum.toFixed(1), '15.5', 'Ah data must be formatted with 1 decimal digit');
-
-mockStates['sensor.test_vin'].state = '12.8';
-state = card._state();
-assert.equal(state.source, 'battery', 'Source at 12.8V should detect battery');
-
-// 2d. Test combined source: Mains + Battery (VIN=24V, output OFF, VOUT=13.2V)
-mockStates['sensor.test_vin'].state = '24.0';
-mockStates['sensor.test_vout'].state = '13.2';
-mockStates['switch.test_output'].state = 'off';
-state = card._state();
-assert.equal(state.source, 'both', 'Vin>=20V with battery present on output terminals should detect both');
-mockStates['switch.test_output'].state = 'on';
 
 // 3. Test that setpoints execute service calls when unlocked
 const services = [];
@@ -370,8 +357,8 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   c._hass = b;
   const d = { states: { ...b.states, 'sensor.xy6020l_vout': { ...own, state: '12.01' } } };
   assert.equal(c._changed(b, d), true, 'Own entity change must re-render the card');
-  // a foreign "*_source" sensor must not be taken as the PSU source
-  assert.equal(c._findEntity('source'), null, 'Entity search must not match another device by suffix only');
+  // a foreign sensor must not be taken by suffix only
+  assert.equal(c._findEntity('fan'), null, 'Entity search must not match another device by suffix only');
   // a missing entity is not searched again on every render
   c._resolvedEntities = {}; let scans = 0; const orig = c._findEntity; c._findEntity = k => { scans++; return orig.call(c, k); };
   c._ent('fault'); c._ent('fault'); c._ent('fault');
@@ -909,5 +896,23 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
   c2._ensureProfiles();
   await new Promise(r => setImmediate(r));
   assert.equal(JSON.stringify(c2._profiles().map(x => x.id)), '["srv"]', 'A new browser shows profiles saved on another device');
+  /* chart zoom: the visible range stays inside the window, zooming out past it returns to the whole period */
+  {
+    const cz = Object.create(Card.prototype);
+    cz._cWin = 60; cz._cView = null; cz._drawBig = () => {};
+    const t = Date.now();
+    cz._setView(t - 40 * 60000, t - 20 * 60000);
+    let r = cz._chartRange(t);
+    assert.ok(!r.live && Math.abs((r.t1 - r.t0) - 20 * 60000) < 5, 'Drag zoom keeps the selected 20 min range');
+    cz._setView(t - 90 * 60000, t - 70 * 60000);
+    r = cz._chartRange(t);
+    assert.ok(r.t0 >= t - 60 * 60000 - 5, 'Panning cannot leave the loaded window');
+    cz._zoomChart(10);
+    assert.equal(cz._cView, null, 'Zooming out past the window shows the whole period again');
+    cz._setView(t - 10 * 60000, t);
+    assert.ok(cz._chartRange(t + 60000).live && cz._chartRange(t + 60000).t1 === t + 60000, 'A zoomed range at "now" keeps following live data');
+    const arr = [{ t: 0, x: 1 }, { t: 10, x: NaN }, { t: 20, x: 3 }];
+    assert.ok(cz._cAt(arr, 5) === 1 && Number.isNaN(cz._cAt(arr, 15)) && cz._cAt(arr, 25) === 3, 'Hover readout returns the value at that moment and a gap inside outages');
+  }
   console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
 })().catch(e => { console.error(e); process.exit(1); });

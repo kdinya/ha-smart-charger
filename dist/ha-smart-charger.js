@@ -28,7 +28,9 @@
   const I18N = {
     uk: {
       esp32: 'ESP32', lbl_temp_psu: 'БЖ', lbl_temp_esp: 'ESP', esp_on: 'ESP32 онлайн', esp_off: 'ESP32 немає в мережі',
-      ch_title: 'Усі параметри', ch_hint: 'Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
+      ch_title: 'Усі параметри', ch_hint: 'Колесо миші або два пальці — масштаб. Потягни мишею по графіку — збільшити ділянку; Shift + потягнути або один палець на збільшеному графіку — зсув; подвійний клік — увесь період. Наведи на графік, щоб побачити всі значення в той момент. Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
+      z_in: 'Збільшити', z_out: 'Зменшити', z_left: 'Раніше', z_right: 'Пізніше', z_reset: 'Увесь період', ch_live: 'наживо', ch_gap: 'немає даних',
+      st_min: 'мін', st_avg: 'сер', st_max: 'макс', w4320: '3 доби',
       ch_none: 'Вибери хоча б один параметр', ch_nodata: 'Ще немає даних за цей період', ch_loading: 'Завантаження історії…',
       w15: '15 хв', w60: '1 год', w360: '6 год', w1440: '24 год',
       s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
@@ -76,7 +78,7 @@
       ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
       alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
       alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
-      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_both: 'Мережа + АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
+      chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
       pm_title: 'Профіль заряджання', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Свинцева АКБ',
       pm_cfg: 'Конфігурація', pm_target: 'Напруга заряду', pm_ah: 'Ємність АКБ, Ач', pm_rate: 'Струм заряду',
       pm_params: 'Параметри, що будуть записані', pm_checks: 'Перевірки перед запуском',
@@ -89,7 +91,7 @@
       applying: 'Запис параметрів…', verified: 'Параметри записано й перевірено', mismatch: 'Розбіжність після запису',
       failed: 'Помилка запису', skipped: 'Не налаштовано (пропущено)', clipped: 'Струм обмежено діапазоном БЖ',
       p_v: 'Напруга', p_i: 'Струм', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
-      p_cut: 'Відсічка', p_cut_val: '{i} А / {s} с', hours: 'год', min: 'хв',
+      p_cut: 'Відсічка', p_cut_val: '{i} А / {s} с', hours: 'год', min: 'хв', days_s: 'д',
       lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Рідкий електроліт',
       lead_12: '12 В · 6 комірок', lead_24: '24 В · 12 комірок', cell: 'на комірку',
       confirm_unlock_v_title: 'Розблокування напруги',
@@ -143,7 +145,9 @@
       auto_title_off_esp: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
       confirm_auto_msg_esp: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідне живлення, вихід увімкнеться з поточними уставками напруги та струму через {x} с стабільної вхідної напруги, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
       alert_inlost_s: 'Пропадало вхідне живлення',
-      alert_inlost_d: 'Вхідна напруга БЖ впала майже до напруги на виході: модуль живився від акумулятора, тому вихід вимкнено, щоб джерело могло нормально стартувати. {x}',
+      alert_inlost_d: 'Вхідна напруга XY6020L просіла майже до напруги на виході: запасу для регулювання не вистачало або мережа зникала, тому вихід вимкнено. {x}',
+      alert_inov_s: 'Перенапруга на вході',
+      alert_inov_d: 'Вхідна напруга {x} В перевищила поріг «Макс. вхідна напруга» {y} В, тому вихід вимкнено і «Авто» заблоковано. Перевір мережевий БЖ і діод між XY та АКБ, потім увімкни вихід вручну або скинь захист.',
       alert_inlost_auto: 'Увімкнено «Авто»: після повернення живлення вихід увімкнеться сам через {x} с.',
       alert_inlost_manual: '«Авто» вимкнено: увімкни вихід вручну, коли живлення повернеться.',
       auto_wait_esp: 'Чекає подачі живлення: вихід увімкнеться через {x} с після появи стабільної вхідної напруги.',
@@ -170,7 +174,9 @@
     },
     en: {
       esp32: 'ESP32', lbl_temp_psu: 'PSU', lbl_temp_esp: 'ESP', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
-      ch_title: 'All parameters', ch_hint: 'Each parameter has its own scale: left axis is the first selected, right axis the second.',
+      ch_title: 'All parameters', ch_hint: 'Mouse wheel or two fingers zoom. Drag across the chart to zoom into a range; Shift + drag or one finger on a zoomed chart pans; double-click shows the whole period. Hover the chart to see every value at that moment. Each parameter has its own scale: left axis is the first selected, right axis the second.',
+      z_in: 'Zoom in', z_out: 'Zoom out', z_left: 'Earlier', z_right: 'Later', z_reset: 'Whole period', ch_live: 'live', ch_gap: 'no data',
+      st_min: 'min', st_avg: 'avg', st_max: 'max', w4320: '3 days',
       ch_none: 'Select at least one parameter', ch_nodata: 'No data for this period yet', ch_loading: 'Loading history…',
       w15: '15 min', w60: '1 h', w360: '6 h', w1440: '24 h',
       s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
@@ -218,7 +224,7 @@
       ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
       alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
       alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
-      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_both: 'Mains + Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
+      chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
       pm_title: 'Charging profile', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Lead-acid',
       pm_cfg: 'Configuration', pm_target: 'Charge voltage', pm_ah: 'Battery capacity, Ah', pm_rate: 'Charge current',
       pm_params: 'Parameters to be written', pm_checks: 'Pre-start checks',
@@ -231,7 +237,7 @@
       applying: 'Writing parameters…', verified: 'Parameters written and verified', mismatch: 'Mismatch after writing',
       failed: 'Write failed', skipped: 'Not configured (skipped)', clipped: 'Current limited to PSU range',
       p_v: 'Voltage', p_i: 'Current', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
-      p_cut: 'Cut-off', p_cut_val: '{i} A / {s} s', hours: 'h', min: 'min',
+      p_cut: 'Cut-off', p_cut_val: '{i} A / {s} s', hours: 'h', min: 'min', days_s: 'd',
       lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Flooded',
       lead_12: '12 V · 6 cells', lead_24: '24 V · 12 cells', cell: 'per cell',
       confirm_unlock_v_title: 'Unlock Voltage',
@@ -285,7 +291,9 @@
       auto_title_off_esp: 'Auto is off: when the PSU gets input power, the output stays off. Tap to turn on.',
       confirm_auto_msg_esp: 'Turn on "Auto"? As soon as the PSU gets input power, the output turns on with the current voltage and current setpoints after {x} s of stable input voltage and the battery starts charging, even if the output is off now.',
       alert_inlost_s: 'Input power was lost',
-      alert_inlost_d: 'The PSU input voltage fell almost to the output voltage: the module was powered from the battery, so the output was turned off to let the source start cleanly. {x}',
+      alert_inlost_d: 'The XY6020L input voltage sagged almost to the output voltage: there was not enough headroom to regulate or mains was lost, so the output was turned off. {x}',
+      alert_inov_s: 'Input overvoltage',
+      alert_inov_d: 'The input voltage {x} V exceeded the Input max threshold of {y} V, so the output was turned off and Auto is blocked. Check the mains PSU and the diode between the XY and the battery, then turn the output on manually or clear protection.',
       alert_inlost_auto: 'Auto is on: the output turns back on by itself {x} s after power returns.',
       alert_inlost_manual: 'Auto is off: turn the output on manually once power is back.',
       auto_wait_esp: 'Waiting for input power: the output turns on {x} s after a stable input voltage appears.',
@@ -478,8 +486,8 @@
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
     vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
     input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', auto_pending: 'binary_sensor.xy6020l_auto_pending',
-    auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin',
-    session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
+    auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
+    session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
   };
 
   /* Entity lookup: domain, code in the trailing "(Code)" of the ESPHome entity name, object_id suffixes.
@@ -490,13 +498,13 @@
     session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
     temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
     load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
-    wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
+    wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
     link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
     output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
     power_on_output: ['switch', ['power-on output'], ['power_on_output']],
     input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
     auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
-    input_margin: ['number', ['input margin'], ['input_margin']],
+    input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
     oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
@@ -521,6 +529,7 @@
   const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
 
   /* Charts page series: entity key, label key, colour, decimals */
+  const CHART_WINS = [15, 60, 360, 1440, 4320];
   const CHART_SERIES = [
     ['voltage', 's_vout', '#0a7cff', 2], ['current', 's_iout', '#10b350', 2], ['power', 's_pout', '#ff8a00', 1],
     ['vin', 's_vin', '#7c3aed', 2], ['temperature', 's_tin', '#e11d48', 0], ['temp_ext', 's_tex', '#f472b6', 0],
@@ -615,6 +624,7 @@
   const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
   const niceCeil = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.log10(v)); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
   const fmtTick = v => { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); };
+  const ddmm = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const hhmm = (ms, sec) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${sec ? `:${String(d.getSeconds()).padStart(2, '0')}` : ''}`; };
 
 
@@ -1253,8 +1263,6 @@
     visibility: visible;
     transform: translateX(-50%) translateY(0);
   }
-  .srcb.both{color:#6d28d9;background:rgba(245,243,255,.9);border-color:rgba(167,139,250,.65)}
-  .srcb.both .src-ico{color:#7c3aed}
   .pwr-status-text{display:none !important;}
   .mhead {
     display: flex;
@@ -1937,8 +1945,6 @@
     background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:4px 10px;box-shadow:0 2px 6px rgba(50,70,110,.08);vertical-align:middle;transition:all .2s ease}
   .srcb .src-ico{display:inline-flex;align-items:center;color:#0a7cff}
   .srcb .src-ico svg{width:16px;height:16px}
-  .srcb.battery{color:#047857;background:rgba(236,253,245,.8);border-color:rgba(52,211,153,.5)}
-  .srcb.battery .src-ico{color:#059669}
   .srcb.mains{color:#0369a1;background:rgba(240,249,255,.8);border-color:rgba(56,189,248,.5)}
   .srcb.mains .src-ico{color:#0284c7}
   .srcb.off{color:#64748b;background:rgba(241,245,249,.6);border-color:rgba(203,213,225,.6)}
@@ -1994,7 +2000,29 @@
   .cs input{margin:0;accent-color:#0a7cff}
   .cs i{width:10px;height:10px;border-radius:3px}
   .cs b{font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
-  .cread{min-height:16px;font-size:12px;font-weight:700;color:#475569}
+  .ctools{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  .czoom{display:flex;gap:6px;flex-wrap:wrap}
+  .zb{min-width:34px;height:32px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.7);color:#1e293b;
+    font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(50,70,110,.08)}
+  .zb.wide{font-size:12.5px}
+  .zb:hover{background:#fff}
+  .zb.act{background:#0a7cff;color:#fff;border-color:#0a7cff}
+  .crange{font-size:12.5px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}
+  .crange .live{color:#10b350}
+  .cbox{position:relative}
+  .ctip{position:absolute;top:10px;min-width:170px;max-width:260px;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,.92);color:#e2e8f0;
+    font-size:12px;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(15,23,42,.3);z-index:2}
+  .ctip.show{opacity:1}
+  .ctip .th{font-weight:800;color:#fff;margin-bottom:4px;font-variant-numeric:tabular-nums}
+  .ctip .tr{display:flex;align-items:center;gap:6px;line-height:1.55}
+  .ctip .tr i{width:8px;height:8px;border-radius:2px;flex:none}
+  .ctip .tr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctip .tr b{font-variant-numeric:tabular-nums;color:#fff}
+  .cstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 10px}
+  .cst{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);font-size:12px;color:#334155}
+  .cst i{width:10px;height:10px;border-radius:3px;flex:none}
+  .cst span{flex:1 1 auto;font-weight:700}
+  .cst b{font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap}
   .bigchart{width:100%;height:340px;display:block;touch-action:none}
   .cnote{font-size:12px;color:#64748b}
 
@@ -4068,7 +4096,7 @@
       this._profile = this._load('profile', null);
       this._events = this._load('events', []);
       this._cSel = this._load('csel', ['voltage', 'current', 'power']);
-      this._cWin = [15, 60, 360, 1440].includes(this._load('cwin', 60)) ? this._load('cwin', 60) : 60;
+      this._cWin = CHART_WINS.includes(this._load('cwin', 60)) ? this._load('cwin', 60) : 60; this._cView = null; this._cDrag = null; this._cPtrs = new Map();
       /* battery choice from the Battery tab: local copy for an instant first paint, Home Assistant user data is the source */
       this._batUser = this._load('battery', null); this._batUserLoaded = false; this._batEntsCache = null; this._batSig = '';
       this._build();
@@ -4416,55 +4444,18 @@
       const normal = prot !== null && ['норма', 'normal', 'ok', 'none'].includes(prot.toLowerCase());
       const on = espOnline && this._raw('output') === 'on';
 
-      let source = 'unknown';
-      if (espOnline) {
-        const srcRaw = this._raw('source') || this._raw('power_source');
-        if (srcRaw) {
-          const sLow = srcRaw.toLowerCase();
-          if ((sLow.includes('мереж') || sLow.includes('grid') || sLow.includes('mains')) && (sLow.includes('акб') || sLow.includes('batt'))) {
-            source = 'both';
-          } else if (sLow.includes('both') || sLow.includes('обидва') || sLow.includes('разом') || sLow.includes('+')) {
-            source = 'both';
-          } else if (sLow.includes('batt') || sLow.includes('акб') || sLow.includes('battery')) {
-            source = 'battery';
-          } else if (sLow.includes('grid') || sLow.includes('mains') || sLow.includes('мереж')) {
-            source = 'mains';
-          } else {
-            source = srcRaw;
-          }
-        } else {
-          const vin = this._n('vin');
-          const vout = this._n('voltage');
-          const hasVin = Number.isFinite(vin) && vin > 0;
-          const hasVout = Number.isFinite(vout) && vout >= 8.0;
-          const isBattConnected = hasVout && (!on || !!this._profile);
-          if (hasVin && vin >= 20.0 && isBattConnected) {
-            source = 'both';
-          } else if (hasVin && vin >= 20.0) {
-            source = 'mains';
-          } else if (hasVin && vin < 20.0) {
-            source = 'battery';
-          } else if (hasVout) {
-            source = 'battery';
-          } else {
-            source = 'mains';
-          }
-        }
-      }
-
       if (!espOnline) {
         return {
           v: NaN, i: NaN, p: NaN, on: false, online: false, espOnline: false,
           prot: null, protKnown: false, fault: false,
-          temp: NaN, tempEsp: NaN, vs: NaN, is: NaN, source: 'unknown'
+          temp: NaN, tempEsp: NaN, vs: NaN, is: NaN
         };
       }
 
       const v = this._n('voltage'), i = this._n('current'), p = this._n('power');
       return {
         v, i, p, on, online, espOnline, prot, protKnown: prot !== null, fault: prot !== null && !normal,
-        temp: this._n('temperature'), tempEsp: this._n('temp_esp'), vs: this._n('voltage_set'), is: this._n('current_set'),
-        source
+        temp: this._n('temperature'), tempEsp: this._n('temp_esp'), vs: this._n('voltage_set'), is: this._n('current_set')
       };
     }
 
@@ -4488,7 +4479,7 @@
       const mnavHtml = nav.slice(0, 5).map(([ic, lb, go]) =>
         `<button class="${go === this._page ? 'active' : ''}" data-action="nav" data-go="${go}">${esc(t(lb))}</button>`).join('');
       const name = this._cfg.name || 'XY6020L';
-      const wins = [15, 60, 360, 1440].map(w => `<button class="tab ${w === this._cWin ? 'act' : ''}" data-action="cwin" data-win="${w}">${esc(t(`w${w}`))}</button>`).join('');
+      const wins = CHART_WINS.map(w => `<button class="tab ${w === this._cWin ? 'act' : ''}" data-action="cwin" data-win="${w}">${esc(t(`w${w}`))}</button>`).join('');
 
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>
   <ha-card><div class="wrap"><div class="shell${this._ro ? ' ro' : ''}" data-r="shell">
@@ -4661,8 +4652,21 @@
       <section class="glass cpage">
         <div class="chead"><h3>${ICON.pulse}${esc(t('ch_title'))}</h3><div class="cwins">${wins}</div></div>
         <div class="csel" data-r="cSel"></div>
-        <div class="cread" data-r="cRead"></div>
-        <svg class="bigchart" data-r="bigChart" viewBox="0 0 960 340" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="ctools">
+          <div class="czoom">
+            <button class="zb" data-action="czoom" data-z="out" title="${esc(t('z_out'))}" aria-label="${esc(t('z_out'))}">−</button>
+            <button class="zb" data-action="czoom" data-z="in" title="${esc(t('z_in'))}" aria-label="${esc(t('z_in'))}">+</button>
+            <button class="zb" data-action="czoom" data-z="left" title="${esc(t('z_left'))}" aria-label="${esc(t('z_left'))}">‹</button>
+            <button class="zb" data-action="czoom" data-z="right" title="${esc(t('z_right'))}" aria-label="${esc(t('z_right'))}">›</button>
+            <button class="zb wide" data-action="czoom" data-z="reset" data-r="cReset">${esc(t('z_reset'))}</button>
+          </div>
+          <div class="crange" data-r="cRange"></div>
+        </div>
+        <div class="cbox">
+          <svg class="bigchart" data-r="bigChart" viewBox="0 0 960 340" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="ctip" data-r="cTip"></div>
+        </div>
+        <div class="cstats" data-r="cStats"></div>
         <div class="cnote" data-r="cNote">${esc(t('ch_hint'))}</div>
       </section>
     </div>
@@ -4741,14 +4745,78 @@
         if (t.dataset?.set) this._setChange(t);
         if (t.dataset?.qprof) this._quickProfile(t);
       });
+      /* charts page: hover readout, drag-to-zoom, pan, pinch and wheel zoom */
+      const cFrac = (svg, x) => {
+        const b = svg.getBoundingClientRect(); if (!b.width) return 0;
+        /* the plot area is the viewBox minus the axis margins (58 of 960 on each side) */
+        return clamp(((x - b.left) / b.width * 960 - 58) / 844, 0, 1);
+      };
+      root.addEventListener('pointerdown', e => {
+        const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
+        this._cPtrs.set(e.pointerId, e.clientX);
+        try { svg.setPointerCapture(e.pointerId); } catch (_) { /* optional */ }
+        const f = cFrac(svg, e.clientX);
+        if (this._cPtrs.size === 2) {
+          const xs = [...this._cPtrs.values()];
+          this._cDrag = { pinch: true, d0: Math.abs(xs[0] - xs[1]) || 1, at: cFrac(svg, (xs[0] + xs[1]) / 2), range: this._chartRange(Date.now()) };
+          return;
+        }
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const pan = e.shiftKey || (e.pointerType !== 'mouse' && !!this._cView);
+        this._cDrag = { pan, f0: f, f1: f, range: this._chartRange(Date.now()) };
+        if (e.pointerType !== 'mouse' && !pan) { this._cHover = f; this._drawBig(true); }
+      });
       root.addEventListener('pointermove', e => {
         const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
-        const box = svg.getBoundingClientRect(); if (!box.width) return;
-        this._cHover = clamp((e.clientX - box.left) / box.width, 0, 1); this._drawBig(true);
+        const f = cFrac(svg, e.clientX), d = this._cDrag;
+        if (this._cPtrs.has(e.pointerId)) this._cPtrs.set(e.pointerId, e.clientX);
+        if (d?.pinch) {
+          if (this._cPtrs.size < 2) return;
+          const xs = [...this._cPtrs.values()], k = d.d0 / (Math.abs(xs[0] - xs[1]) || 1);
+          this._cHover = null; this._zoomChart(k, d.at, d.range); return;
+        }
+        if (d?.pan) {
+          const span = d.range.t1 - d.range.t0;
+          this._setView(d.range.t0 - (f - d.f0) * span, d.range.t1 - (f - d.f0) * span);
+          this._cHover = null; this._drawBig(true); return;
+        }
+        /* touch without zoom: the finger is a readout cursor, not a range selection */
+        if (d && e.pointerType === 'mouse') d.f1 = f;
+        this._cHover = f; this._drawBig(true);
       });
+      const cUp = e => {
+        if (!this._cPtrs.has(e.pointerId)) return;
+        this._cPtrs.delete(e.pointerId);
+        const d = this._cDrag; if (!d) return;
+        if (d.pinch) { if (!this._cPtrs.size) this._cDrag = null; return; }
+        this._cDrag = null;
+        if (!d.pan && Math.abs(d.f1 - d.f0) > 0.012) {
+          const span = d.range.t1 - d.range.t0, a = Math.min(d.f0, d.f1), b = Math.max(d.f0, d.f1);
+          this._setView(d.range.t0 + a * span, d.range.t0 + b * span);
+        }
+        this._drawBig(true);
+      };
+      root.addEventListener('pointerup', cUp);
+      root.addEventListener('pointercancel', cUp);
       root.addEventListener('pointerleave', e => {
-        if (e.target?.dataset?.r === 'bigChart' && this._cHover !== null) { this._cHover = null; this._drawBig(true); }
+        if (e.target?.dataset?.r === 'bigChart' && this._cHover !== null && !this._cDrag) { this._cHover = null; this._drawBig(true); }
       }, true);
+      root.addEventListener('dblclick', e => {
+        if (!e.target.closest?.('[data-r="bigChart"]')) return;
+        this._cView = null; this._drawBig(true);
+      });
+      root.addEventListener('wheel', e => {
+        const svg = e.target.closest?.('[data-r="bigChart"]'); if (!svg) return;
+        e.preventDefault();
+        const r = this._chartRange(Date.now()), span = r.t1 - r.t0;
+        const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+        if (e.shiftKey || horiz) {
+          const dx = (horiz ? e.deltaX : e.deltaY) / 600;
+          this._setView(r.t0 + dx * span, r.t1 + dx * span);
+          this._drawBig(true); return;
+        }
+        this._zoomChart(e.deltaY > 0 ? 1.25 : 0.8, cFrac(svg, e.clientX));
+      }, { passive: false });
       root.addEventListener('pointerdown', e => { if (e.target.dataset?.slider) this._drag[e.target.dataset.slider] = true; });
       root.addEventListener('pointerup', this._dragEndFn());
       root.addEventListener('pointercancel', this._dragEndFn());
@@ -4771,7 +4839,7 @@
 
     /* ---- actions ---- */
     _action(a, el) {
-      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show', 'bat-sel'].includes(a)) return undefined; /* read-only: no service calls */
+      if (this._ro && !['tab', 'nav', 'modal-close', 'cwin', 'czoom', 'param-info', 'confirm-unlock', 'alert-toggle', 'bat-pick', 'bat-clear', 'bat-show', 'bat-sel'].includes(a)) return undefined; /* read-only: no service calls */
       switch (a) {
         case 'toggle-power': return this._togglePower();
         case 'on': return this._turnOn();
@@ -4822,6 +4890,13 @@
         case 'nav': return this._nav(el.dataset.go);
         case 'modal-close': return this._closeModal();
         case 'cwin': return this._setWin(Number(el.dataset.win));
+        case 'czoom': {
+          const z = el.dataset.z;
+          if (z === 'in') return this._zoomChart(0.5);
+          if (z === 'out') return this._zoomChart(2);
+          if (z === 'left' || z === 'right') { const r = this._chartRange(Date.now()), d = (r.t1 - r.t0) * (z === 'left' ? -0.4 : 0.4); this._setView(r.t0 + d, r.t1 + d); return this._drawBig(true); }
+          this._cView = null; return this._drawBig(true);
+        }
         case 'set-toggle': return this._setToggle(el.dataset.eid);
         case 'set-press': return this._setPress(el.dataset.eid);
         case 'set-step': return this._setStep(el.dataset.eid, Number(el.dataset.dir));
@@ -5184,13 +5259,11 @@
           this._cls(r.srcBadge, 'srcb off');
           this._prop(r.srcBadge, 'title', t('src_offline'));
         } else {
-          const isBoth = s.source === 'both';
-          const isBat = s.source === 'battery';
-          const srcKey = isBoth ? 'src_both' : (isBat ? 'src_battery' : 'src_mains');
-          if (r.srcLbl) this._txt(r.srcLbl, t(srcKey));
-          this._html(r.srcIco, isBoth ? ICON.plug : (isBat ? ICON.battery : ICON.plug));
-          this._cls(r.srcBadge, `srcb ${isBoth ? 'both' : (isBat ? 'battery' : 'mains')}`);
-          this._prop(r.srcBadge, 'title', `${t('src_title')}: ${t(srcKey)}`);
+          /* the XY6020L is powered only from the mains PSU: online means mains is present */
+          if (r.srcLbl) this._txt(r.srcLbl, t('src_mains'));
+          this._html(r.srcIco, ICON.plug);
+          this._cls(r.srcBadge, 'srcb mains');
+          this._prop(r.srcBadge, 'title', `${t('src_title')}: ${t('src_mains')}`);
         }
       }
       const fanState = this._raw('fan');
@@ -5362,6 +5435,12 @@
         more = this._t(s.espOnline ? 'alert_modbus_d' : 'alert_offline_d');
       }
       else if (s.fault) { msg = this._t('alert_fault', { x: this._stateText(s.prot) }); more = this._t('alert_fault_d', { x: this._stateText(s.prot) }); btn = this._ok('clear_protection'); }
+      else if (this._raw('input_ov') === 'on') {
+        const vin = this._n('vin'), mx = this._n('input_max');
+        msg = this._t('alert_inov_s');
+        more = this._t('alert_inov_d', { x: Number.isFinite(vin) ? vin.toFixed(1) : '—', y: Number.isFinite(mx) ? mx.toFixed(1) : '—' });
+        btn = this._ok('clear_protection');
+      }
       else if (this._raw('input_lost') === 'on') {
         const auto = this._ok('auto_restart') && this._raw('auto_restart') === 'on';
         msg = this._t('alert_inlost_s');
@@ -5492,14 +5571,19 @@
     /* ---- charts page: all parameters on one chart ---- */
     _chartSeries() { return CHART_SERIES.filter(([k]) => this._st(k) !== undefined); }
     _sampleSeries(now) {
+      const cut = now - (CHART_WINS[CHART_WINS.length - 1] + 5) * 60000;
       for (const [k] of CHART_SERIES) {
-        const x = this._n(k); if (!Number.isFinite(x)) continue;
+        const x = this._n(k);
         const arr = this._cData[k] || (this._cData[k] = []);
         const last = arr[arr.length - 1];
+        if (!Number.isFinite(x)) {
+          /* offline or unavailable: a break in the line, never a flat bridge over the gap */
+          if (last && Number.isFinite(last.x)) arr.push({ t: now, x: NaN });
+          continue;
+        }
         if (!last || last.x !== x || now - last.t > 30000) arr.push({ t: now, x });
-        const cut = now - 1445 * 60000;
         while (arr.length && arr[0].t < cut) arr.shift();
-        if (arr.length > 6000) arr.splice(0, arr.length - 6000);
+        if (arr.length > 20000) arr.splice(0, arr.length - 20000);
       }
     }
     _toggleSeries(k, on) {
@@ -5507,10 +5591,29 @@
       this._save('csel', this._cSel); this._loadChartHistory(); this._drawBig(true);
     }
     _setWin(w) {
-      if (![15, 60, 360, 1440].includes(w)) return;
-      this._cWin = w; this._save('cwin', w);
+      if (!CHART_WINS.includes(w)) return;
+      this._cWin = w; this._cView = null; this._save('cwin', w);
       this.shadowRoot.querySelectorAll('[data-action="cwin"]').forEach(b => b.classList.toggle('act', Number(b.dataset.win) === w));
       this._loadChartHistory(); this._drawBig(true);
+    }
+    /* visible time range: the whole window, or a zoomed part of it; a zoomed range touching "now" keeps following live data */
+    _chartRange(now) {
+      const v = this._cView;
+      if (!v) return { t0: now - this._cWin * 60000, t1: now, live: true };
+      if (v.live) { const span = v.t1 - v.t0; return { t0: now - span, t1: now, live: true }; }
+      return { t0: v.t0, t1: v.t1, live: false };
+    }
+    _setView(a, b) {
+      const now = Date.now(), minT = now - this._cWin * 60000, full = now - minT;
+      let span = clamp(b - a, 60000, full);
+      if (span >= full - 1000) { this._cView = null; return; }
+      a = clamp(a, minT, now - span);
+      this._cView = { t0: a, t1: a + span, live: a + span >= now - 1500 };
+    }
+    _zoomChart(f, at = 0.5, base) {
+      const r = base || this._chartRange(Date.now()), span = r.t1 - r.t0, c = r.t0 + span * at, ns = span * f;
+      this._setView(c - ns * at, c - ns * at + ns);
+      this._drawBig(true);
     }
     _renderSeriesPicker() {
       const el = this._r.cSel; if (!el) return;
@@ -5533,7 +5636,8 @@
         (res || []).forEach(arr => {
           if (!arr?.length) return;
           const k = keys[ids.indexOf(arr[0].entity_id)]; if (!k) return;
-          const hist = arr.map(x => ({ t: Date.parse(x.last_changed || x.last_updated), x: Number(x.state) })).filter(x => Number.isFinite(x.t) && Number.isFinite(x.x));
+          /* unavailable/unknown states stay in as NaN, so outages show as gaps */
+          const hist = arr.map(x => ({ t: Date.parse(x.last_changed || x.last_updated), x: x.state === '' || x.state === null ? NaN : Number(x.state) })).filter(x => Number.isFinite(x.t));
           const live = (this._cData[k] || []).filter(x => x.t > (hist.length ? hist[hist.length - 1].t : 0));
           this._cData[k] = hist.concat(live);
         });
@@ -5542,65 +5646,169 @@
       this._cLoading = false; this._txt(this._r.cNote, this._t('ch_hint'));
       this._drawBig(true);
     }
+    /* value of a step series at a moment (NaN inside a gap) */
+    _cAt(arr, ms) {
+      let lo = 0, hi = arr.length - 1, v = NaN;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m].t <= ms) { v = arr[m].x; lo = m + 1; } else hi = m - 1; }
+      return v;
+    }
+    /* time-axis ticks on round local times for the visible span */
+    _cTicks(t0, t1) {
+      const M = 60000, H = 60 * M, steps = [M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 6 * H, 12 * H, 24 * H];
+      const step = steps.find(s => (t1 - t0) / s <= 7) || 24 * H;
+      const mid = new Date(t0); mid.setHours(0, 0, 0, 0);
+      const out = [];
+      for (let t = mid.getTime() + Math.ceil((t0 - mid.getTime()) / step) * step; t <= t1; t += step) {
+        const d = new Date(t);
+        out.push({ t, lbl: d.getHours() === 0 && d.getMinutes() === 0 ? ddmm(t) : hhmm(t) });
+      }
+      return out;
+    }
     _drawBig(force) {
       const svg = this._r.bigChart; if (!svg || this._page !== 'charts') return;
-      const now = Date.now();
-      if (!force && now - this._lastCDraw < 2000) return;
+      const now = Date.now(), rng = this._chartRange(now);
+      /* a zoomed range in the past does not change by itself: redraw only on interaction or new history */
+      if (!force && (!rng.live || now - this._lastCDraw < 2000)) return;
       this._lastCDraw = now;
       this._renderSeriesPicker();
+      const t = k => this._t(k);
       const W = 960, H = 340, L = 58, R = 58, T = 14, B = 30, pw = W - L - R, ph = H - T - B;
-      const t0 = now - this._cWin * 60000, X = ms => L + ((ms - t0) / (now - t0)) * pw;
+      const { t0, t1 } = rng, span = Math.max(t1 - t0, 1), X = ms => L + ((ms - t0) / span) * pw;
       const sel = this._chartSeries().filter(([k]) => this._cSel.includes(k));
-      const at = (arr, ms) => { let v = NaN; for (const p of arr) { if (p.t <= ms) v = p.x; else break; } return v; };
       let g = `<rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="rgba(242,246,252,.75)" stroke="rgba(200,215,240,.6)"/>`;
       for (let n = 0; n <= 4; n++) {
         const y = T + ph - (n / 4) * ph;
         g += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbd7ea" stroke-dasharray="3 4"/>`;
       }
-      for (let n = 0; n <= 4; n++) {
-        const ms = t0 + (n / 4) * (now - t0);
-        g += `<text x="${X(ms).toFixed(1)}" y="${H - 9}" text-anchor="${n === 0 ? 'start' : n === 4 ? 'end' : 'middle'}" fill="#64748b" font-size="12" font-weight="600">${hhmm(ms)}</text>`;
+      for (const tk of this._cTicks(t0, t1)) {
+        const x = X(tk.t); if (x < L + 14 || x > W - R - 14) continue;
+        g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${T + ph}" stroke="#dbe4f2" stroke-width="1"/>` +
+          `<text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${tk.lbl.includes('.') ? '#0f172a' : '#64748b'}" font-size="12" font-weight="${tk.lbl.includes('.') ? 800 : 600}">${tk.lbl}</text>`;
       }
-      const hoverT = this._cHover === null ? null : t0 + this._cHover * (now - t0);
-      for (const [k, , , dec] of this._chartSeries()) {
-        const valEl = this._r.cSel?.querySelector(`[data-cval="${k}"]`); if (!valEl) continue;
-        const v = hoverT !== null && this._cSel.includes(k) ? at(this._cData[k] || [], hoverT) : this._n(k);
-        const unit = this._attr(k, 'unit_of_measurement') || '';
-        this._txt(valEl, Number.isFinite(v) ? `${v.toFixed(dec)} ${unit}` : '—');
-      }
-      let drawn = 0;
+      const hoverT = this._cHover === null || this._cDrag?.pan ? null : t0 + this._cHover * span;
+      const tipRows = [], stats = [];
+      let drawn = 0, gaps = '';
       sel.forEach(([k, lb, c, dec], idx) => {
         const all = this._cData[k] || [];
         const prev = all.filter(p => p.t < t0).pop();
-        const pts = (prev ? [{ t: t0, x: prev.x }] : []).concat(all.filter(p => p.t >= t0));
-        const vals = pts.map(p => p.x);
-        if (pts.length < 1) return;
-        let lo = Math.min(...vals), hi = Math.max(...vals);
-        if (lo >= 0) lo = 0; else lo = -niceCeil(-lo);
-        hi = hi <= 0 ? 0 : niceCeil(hi);
-        if (hi - lo < 1e-9) hi = lo + 1;
-        const Y = v => T + ph - ((v - lo) / (hi - lo)) * ph;
-        let d = `M${X(pts[0].t).toFixed(1)} ${Y(pts[0].x).toFixed(1)}`;
-        for (let n = 1; n < pts.length; n++) d += ` H${X(pts[n].t).toFixed(1)} V${Y(pts[n].x).toFixed(1)}`;
-        d += ` H${X(now).toFixed(1)}`;
-        g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        const pts = (prev ? [{ t: t0, x: prev.x }] : []).concat(all.filter(p => p.t >= t0 && p.t <= t1));
+        const fin = pts.filter(p => Number.isFinite(p.x));
+        const unit = this._attr(k, 'unit_of_measurement') || '';
+        if (!fin.length) return;
+        let lo = Infinity, hi = -Infinity;
+        for (const p of fin) { if (p.x < lo) lo = p.x; if (p.x > hi) hi = p.x; }
+        /* scale to the visible data; keep zero in view when the data is close to it */
+        const pad = Math.max((hi - lo) * 0.08, Math.abs(hi) * 0.01, 0.01);
+        let a = lo - pad, b = hi + pad;
+        if (lo >= 0 && a < 0) a = 0;
+        if (lo >= 0 && lo < hi * 0.25) a = 0;
+        const stepY = niceCeil((b - a) / 4); a = Math.floor(a / stepY) * stepY; b = a + stepY * 4;
+        if (b < hi) b = a + niceCeil((hi - a) / 4) * 4;
+        const Y = v => T + ph - ((v - a) / (b - a)) * ph;
+        /* path: steps for sparse data, per-pixel min/max for dense data, a break at every gap */
+        let d = '', open = false;
+        const dense = pts.length > pw * 2;
+        if (dense) {
+          const cols = new Map();
+          for (const p of pts) {
+            const cx = Math.round(X(p.t));
+            if (!Number.isFinite(p.x)) { cols.set(cx, null); continue; }
+            const cc = cols.get(cx);
+            if (cc === undefined || cc === null) cols.set(cx, { mn: p.x, mx: p.x, last: p.x });
+            else { cc.mn = Math.min(cc.mn, p.x); cc.mx = Math.max(cc.mx, p.x); cc.last = p.x; }
+          }
+          for (const [cx, cc] of [...cols.entries()].sort((p, q) => p[0] - q[0])) {
+            if (!cc) { open = false; continue; }
+            d += `${open ? 'L' : 'M'}${cx} ${Y(cc.mx).toFixed(1)} L${cx} ${Y(cc.mn).toFixed(1)} L${cx} ${Y(cc.last).toFixed(1)} `;
+            open = true;
+          }
+        } else {
+          for (let n = 0; n < pts.length; n++) {
+            const p = pts[n], x = X(p.t).toFixed(1);
+            if (!Number.isFinite(p.x)) { open = false; continue; }
+            d += open ? `H${x} V${Y(p.x).toFixed(1)} ` : `M${x} ${Y(p.x).toFixed(1)} `;
+            open = true;
+          }
+        }
+        const lastP = pts[pts.length - 1];
+        if (open && lastP && Number.isFinite(lastP.x)) d += `H${X(Math.min(t1, now)).toFixed(1)}`;
+        g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
         drawn++;
+        /* outages of the first selected parameter shaded on the chart */
+        if (idx === 0) {
+          for (let n = 0; n < pts.length; n++) {
+            if (Number.isFinite(pts[n].x) || (n > 0 && !Number.isFinite(pts[n - 1].x))) continue;
+            const nx = pts.slice(n + 1).find(p => Number.isFinite(p.x));
+            const xa = X(pts[n].t), xb = X(nx ? nx.t : Math.min(t1, now));
+            if (xb - xa < 1) continue;
+            gaps += `<rect x="${xa.toFixed(1)}" y="${T}" width="${(xb - xa).toFixed(1)}" height="${ph}" fill="rgba(148,163,184,.16)"/>`;
+            if (xb - xa > 70) gaps += `<text x="${((xa + xb) / 2).toFixed(1)}" y="${T + 16}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">${esc(t('ch_gap'))}</text>`;
+          }
+        }
         if (idx < 2) {
           for (let n = 0; n <= 4; n++) {
-            const v = lo + (n / 4) * (hi - lo), y = T + ph - (n / 4) * ph;
+            const v = a + (n / 4) * (b - a), y = T + ph - (n / 4) * ph;
             g += `<text x="${idx === 0 ? L - 8 : W - R + 8}" y="${(y + 4).toFixed(1)}" text-anchor="${idx === 0 ? 'end' : 'start'}" fill="${c}" font-size="11.5" font-weight="700">${fmtTick(v)}</text>`;
           }
         }
+        /* min / time-weighted average / max for the visible range */
+        let area = 0, dur = 0;
+        for (let n = 0; n < pts.length; n++) {
+          if (!Number.isFinite(pts[n].x)) continue;
+          const te = n + 1 < pts.length ? pts[n + 1].t : Math.min(t1, now);
+          const dt = Math.max(te - Math.max(pts[n].t, t0), 0); area += pts[n].x * dt; dur += dt;
+        }
+        const avg = dur > 0 ? area / dur : fin[fin.length - 1].x;
+        stats.push(`<div class="cst"><i style="background:${c}"></i><span>${esc(t(lb))}</span><b>${esc(t('st_min'))} ${lo.toFixed(dec)} · ${esc(t('st_avg'))} ${avg.toFixed(dec)} · ${esc(t('st_max'))} ${hi.toFixed(dec)}${unit ? ` ${esc(unit)}` : ''}</b></div>`);
+        if (hoverT !== null) {
+          const v = this._cAt(all, hoverT);
+          tipRows.push(`<div class="tr"><i style="background:${c}"></i><span>${esc(t(lb))}</span><b>${Number.isFinite(v) ? `${v.toFixed(dec)}${unit ? ` ${esc(unit)}` : ''}` : '—'}</b></div>`);
+          if (Number.isFinite(v)) g += `<circle cx="${X(hoverT).toFixed(1)}" cy="${Y(clamp(v, a, b)).toFixed(1)}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.4"/>`;
+        }
       });
+      g = gaps ? g.replace(/(<rect[^>]*\/>)/, `$1${gaps}`) : g;
+      /* values next to the parameter names: at the hovered moment, otherwise the live value */
+      for (const [k, , , dec] of this._chartSeries()) {
+        const valEl = this._r.cSel?.querySelector(`[data-cval="${k}"]`); if (!valEl) continue;
+        const v = hoverT !== null && this._cSel.includes(k) ? this._cAt(this._cData[k] || [], hoverT) : this._n(k);
+        const unit = this._attr(k, 'unit_of_measurement') || '';
+        this._txt(valEl, Number.isFinite(v) ? `${v.toFixed(dec)} ${unit}` : '—');
+      }
+      const dr = this._cDrag;
+      if (dr && !dr.pan && !dr.pinch && Math.abs(dr.f1 - dr.f0) > 0.003) {
+        const xa = L + Math.min(dr.f0, dr.f1) * pw, xb = L + Math.max(dr.f0, dr.f1) * pw;
+        g += `<rect x="${xa.toFixed(1)}" y="${T}" width="${(xb - xa).toFixed(1)}" height="${ph}" fill="rgba(10,124,255,.12)" stroke="#0a7cff" stroke-dasharray="4 3"/>`;
+      }
       if (hoverT !== null) {
         const x = X(hoverT).toFixed(1);
-        g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>`;
+        g = g.replace(/(<circle)/, `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>$1`);
+        if (!g.includes('stroke="#334155"')) g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>`;
       }
       if (!sel.length || !drawn) {
-        g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="15" font-weight="700">${esc(this._t(sel.length ? (this._cLoading ? 'ch_loading' : 'ch_nodata') : 'ch_none'))}</text>`;
+        g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="15" font-weight="700">${esc(t(sel.length ? (this._cLoading ? 'ch_loading' : 'ch_nodata') : 'ch_none'))}</text>`;
       }
       svg.innerHTML = g;
-      this._txt(this._r.cRead, hoverT !== null ? hhmm(hoverT, true) : '');
+      /* floating readout */
+      const tip = this._r.cTip;
+      if (tip) {
+        if (hoverT !== null && tipRows.length) {
+          const day = new Date(t0).toDateString() !== new Date(t1).toDateString();
+          const head = `${day ? `${ddmm(hoverT)} ` : ''}${hhmm(hoverT, span <= 3 * 3600000)}`;
+          tip.innerHTML = `<div class="th">${head}</div>${tipRows.join('')}`;
+          const px = (L + this._cHover * pw) / W;
+          tip.style.left = px > 0.6 ? '' : `calc(${(px * 100).toFixed(2)}% + 14px)`;
+          tip.style.right = px > 0.6 ? `calc(${((1 - px) * 100).toFixed(2)}% + 14px)` : '';
+          tip.classList.add('show');
+        } else tip.classList.remove('show');
+      }
+      if (this._r.cStats) this._html(this._r.cStats, stats.join(''));
+      if (this._r.cRange) {
+        const day = new Date(t0).toDateString() !== new Date(t1).toDateString() || new Date(t1).toDateString() !== new Date(now).toDateString();
+        const f = ms => `${day ? `${ddmm(ms)} ` : ''}${hhmm(ms)}`;
+        const mins = Math.round(span / 60000), dur = mins >= 1440 ? `${Math.floor(mins / 1440)} ${t('days_s')} ${Math.floor((mins % 1440) / 60)} ${t('hours')}` : mins >= 60 ? `${Math.floor(mins / 60)} ${t('hours')} ${mins % 60} ${t('min')}` : `${mins} ${t('min')}`;
+        this._html(this._r.cRange, `${f(t0)} — ${rng.live ? `<span class="live">${esc(t('ch_live'))}</span>` : f(t1)} · ${esc(dur)}`);
+      }
+      if (this._r.cReset) this._r.cReset.classList.toggle('act', !!this._cView);
     }
 
     /* ---- settings page: every ESPHome entity of the device ---- */

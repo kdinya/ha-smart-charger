@@ -632,8 +632,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
-.srcb.both{color:#6d28d9;background:rgba(245,243,255,.9);border-color:rgba(167,139,250,.65)}
-.srcb.both .src-ico{color:#7c3aed}
 .pwr-status-text{display:none !important;}
 .mhead {
   display: flex;
@@ -1316,8 +1314,6 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
   background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:4px 10px;box-shadow:0 2px 6px rgba(50,70,110,.08);vertical-align:middle;transition:all .2s ease}
 .srcb .src-ico{display:inline-flex;align-items:center;color:#0a7cff}
 .srcb .src-ico svg{width:16px;height:16px}
-.srcb.battery{color:#047857;background:rgba(236,253,245,.8);border-color:rgba(52,211,153,.5)}
-.srcb.battery .src-ico{color:#059669}
 .srcb.mains{color:#0369a1;background:rgba(240,249,255,.8);border-color:rgba(56,189,248,.5)}
 .srcb.mains .src-ico{color:#0284c7}
 .srcb.off{color:#64748b;background:rgba(241,245,249,.6);border-color:rgba(203,213,225,.6)}
@@ -1373,7 +1369,29 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .cs input{margin:0;accent-color:#0a7cff}
 .cs i{width:10px;height:10px;border-radius:3px}
 .cs b{font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
-.cread{min-height:16px;font-size:12px;font-weight:700;color:#475569}
+.ctools{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.czoom{display:flex;gap:6px;flex-wrap:wrap}
+.zb{min-width:34px;height:32px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.7);color:#1e293b;
+  font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(50,70,110,.08)}
+.zb.wide{font-size:12.5px}
+.zb:hover{background:#fff}
+.zb.act{background:#0a7cff;color:#fff;border-color:#0a7cff}
+.crange{font-size:12.5px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}
+.crange .live{color:#10b350}
+.cbox{position:relative}
+.ctip{position:absolute;top:10px;min-width:170px;max-width:260px;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,.92);color:#e2e8f0;
+  font-size:12px;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(15,23,42,.3);z-index:2}
+.ctip.show{opacity:1}
+.ctip .th{font-weight:800;color:#fff;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.ctip .tr{display:flex;align-items:center;gap:6px;line-height:1.55}
+.ctip .tr i{width:8px;height:8px;border-radius:2px;flex:none}
+.ctip .tr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctip .tr b{font-variant-numeric:tabular-nums;color:#fff}
+.cstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 10px}
+.cst{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);font-size:12px;color:#334155}
+.cst i{width:10px;height:10px;border-radius:3px;flex:none}
+.cst span{flex:1 1 auto;font-weight:700}
+.cst b{font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bigchart{width:100%;height:340px;display:block;touch-action:none}
 .cnote{font-size:12px;color:#64748b}
 

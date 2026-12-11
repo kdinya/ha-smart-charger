@@ -25,6 +25,8 @@ substitutions:
   auto_ovp_headroom: "0.8"
   # Захист від втрати входу: скільки секунд поспіль Vin має бути нижче Vout + запас
   input_loss_delay: "2"
+  # Перенапруга входу: скільки опитувань поспіль Vin має бути вище порогу (опитування раз на 1 с)
+  input_ov_delay: "1"
 
 esphome:
   name: ${name}
@@ -41,12 +43,20 @@ esphome:
       # власне миттєве Power-on output БЖ завжди вимикаємо, щоб не було двох незалежних "Авто"
       - lambda: |-
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x005D, 0));
-          // ESP живиться від БЖ: увімкнення живлення (не перезавантаження ESP/OTA) = подача живлення на БЖ.
-          // З "Авто" чекаємо стабільну вхідну напругу і вмикаємо вихід
+          // XY6020L живиться лише від мережевого БЖ (між XY і АКБ стоїть ідеальний діод), ESP - від XY.
+          // Тож увімкнення живлення ESP (не перезавантаження ESP/OTA) = подача мережі.
+          // Після подачі мережі вихід завжди вимкнений; лише з "Авто" він увімкнеться
+          // після "Затримки увімкнення" за стабільного і безпечного входу.
+          // Перезавантаження лише ESP (OTA, збій) стан виходу не змінює.
           esp_reset_reason_t rr = esp_reset_reason();
-          if (id(auto_restart).state && (rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT)) {
-            ESP_LOGI("xy", "Подача живлення, «Авто» увімкнене: вихід увімкнеться після стабільного входу");
-            id(resume_pending) = true;
+          if (rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT) {
+            id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
+            if (id(auto_restart).state) {
+              ESP_LOGI("xy", "Подача мережі: вихід вимкнений, «Авто» увімкне його після стабільного входу");
+              id(resume_pending) = true;
+            } else {
+              ESP_LOGI("xy", "Подача мережі: вихід вимкнений, «Авто» вимкнене - вихід лишається вимкненим");
+            }
           }
 
 esp32:
@@ -199,6 +209,10 @@ globals:
     type: bool
     initial_value: "false"
   - id: resume_pending
+    type: bool
+    initial_value: "false"
+  # Перенапруга входу: прапорець тримається, доки вихід не увімкнуть вручну або не скинуть захист
+  - id: input_ov
     type: bool
     initial_value: "false"
 
@@ -703,6 +717,15 @@ binary_sensor:
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 24
+  - platform: template
+    id: input_ov_bs
+    name: "Перенапруга входу (Input overvoltage)"
+    device_class: problem
+    icon: mdi:flash-alert
+    lambda: return id(input_ov);
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 25
   # "Авто" чекає подачі вхідного живлення, щоб увімкнути вихід
   - platform: template
     id: auto_pending_bs
@@ -738,6 +761,12 @@ switch:
             id(input_lost_bs).publish_state(false);
           }
           if (millis() - id(input_lost_ms) > 3000) id(resume_pending) = false;
+          // вихід увімкнули вручну після перенапруги: попередження знімається,
+          // але якщо Vin досі зависока, захист вимкне вихід знову
+          if (id(input_ov) && millis() - id(input_lost_ms) > 3000) {
+            id(input_ov) = false;
+            id(input_ov_bs).publish_state(false);
+          }
     on_turn_off:
       # Вихід вимкнули посеред плавного старту: зупинити розгін і повернути в БЖ цільову
       # уставку, щоб у БЖ і HA не лишилась проміжна напруга
@@ -1191,6 +1220,22 @@ number:
       sorting_group_id: grp_auto
       sorting_weight: 14
   - platform: template
+    id: input_max
+    name: "Макс. вхідна напруга (Input max)"
+    icon: mdi:flash-alert-outline
+    unit_of_measurement: V
+    min_value: 6
+    max_value: 70
+    step: 0.5
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 32
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_auto
+      sorting_weight: 15
+  - platform: template
     id: auto_restart_delay
     name: "Затримка увімкнення (Restart delay)"
     icon: mdi:timer-play-outline
@@ -1249,6 +1294,8 @@ button:
           id(last_protect) = 0;
           id(input_lost) = false;
           id(input_lost_bs).publish_state(false);
+          id(input_ov) = false;
+          id(input_ov_bs).publish_state(false);
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 30
@@ -1263,6 +1310,8 @@ button:
           id(last_protect) = 0;
           id(input_lost) = false;
           id(input_lost_bs).publish_state(false);
+          id(input_ov) = false;
+          id(input_ov_bs).publish_state(false);
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 31
@@ -1485,16 +1534,43 @@ interval:
             id(protect_event).execute(std::string("Втрата вхідного живлення"));
           }
 
-  # "Авто": подача вхідного живлення -> після стабільного входу протягом "Затримки увімкнення"
-  # вмикаємо вихід. Подачу живлення ESP бачить так:
-  #  - ESP увімкнувся разом із БЖ (on_boot, причина скидання - увімкнення живлення);
-  #  - вихід вимкнений, а Vin < Vout + запас: входу немає, БЖ живиться від АКБ через вихід;
-  #  - спрацював захист від втрати входу.
-  # Без "Авто" вихід лишається вимкненим. Перезавантаження лише ESP нічого не вмикає.
+  # Перенапруга входу (завжди увімкнено): Vin вище "Макс. вхідної напруги" -> вимкнути вихід,
+  # тримати попередження і не давати "Авто" вмикати вихід, доки його не увімкнуть вручну.
+  # Це додатковий програмний захист з реакцією ~1-2 с; від зворотного струму з АКБ захищає
+  # ідеальний діод між XY і АКБ, а не прошивка.
   - interval: 1s
     then:
       - lambda: |-
-          static int ok_s = 0, absent_s = 0;
+          static int cnt = 0;
+          float vi = id(uin).state;
+          if (id(xy)->get_module_offline() || isnan(vi) || vi <= id(input_max).state) {
+            cnt = 0;
+            return;
+          }
+          if (++cnt < ${input_ov_delay}) return;
+          cnt = 0;
+          if (!id(input_ov)) {
+            ESP_LOGW("xy", "Перенапруга входу: Vin %.2f В > %.1f В, вимикаю вихід", vi, id(input_max).state);
+            id(input_ov) = true;
+            id(input_ov_bs).publish_state(true);
+            id(protect_event).execute(std::string("Перенапруга на вході"));
+          }
+          id(input_lost_ms) = millis();
+          id(resume_pending) = false;
+          if (id(output_sw).state)
+            id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
+
+  # "Авто": подача мережі -> після стабільного і безпечного входу протягом "Затримки увімкнення"
+  # вмикаємо вихід. Подачу мережі ESP бачить так:
+  #  - ESP увімкнувся разом із XY (on_boot, причина скидання - увімкнення живлення);
+  #  - спрацював захист від втрати входу (Vin просіла майже до Vout під навантаженням).
+  # XY живиться лише від мережі (АКБ відділена ідеальним діодом), тому окремого визначення
+  # "живлення від АКБ" немає. Без "Авто" вихід лишається вимкненим. Перезавантаження лише ESP
+  # нічого не вмикає. Після перенапруги входу "Авто" не вмикає вихід до ручного увімкнення.
+  - interval: 1s
+    then:
+      - lambda: |-
+          static int ok_s = 0;
           static bool locked = false;
           bool online = !id(xy)->get_module_offline();
           float vi = id(uin).state, vo = id(vout).state;
@@ -1502,7 +1578,7 @@ interval:
           if (!id(auto_restart).state) {
             if (id(resume_pending))
               ESP_LOGI("xy", "«Авто» вимкнене: вихід лишається вимкненим");
-            id(resume_pending) = false; ok_s = 0; absent_s = 0; locked = false;
+            id(resume_pending) = false; ok_s = 0; locked = false;
             return;
           }
           // Немає зв'язку з БЖ: нічого не вирішуємо. Збій Modbus не вважається подачею живлення
@@ -1511,25 +1587,11 @@ interval:
           // Блокування після 3 авто-увімкнень за 10 хв: знімається, коли вихід увімкнули вручну
           // або перемкнули "Авто"
           if (id(output_sw).state) locked = false;
-          if (locked) { id(resume_pending) = false; ok_s = 0; absent_s = 0; return; }
-          if (!id(resume_pending)) {
-            ok_s = 0;
-            bool absent = !id(output_sw).state && !isnan(vi) && !isnan(vo) && vo > 1.0f &&
-                          vi < vo + id(input_margin).state;
-            if (absent) {
-              if (++absent_s >= 2) {
-                ESP_LOGI("xy", "Немає вхідного живлення (Vin %.2f В, Vout %.2f В): вихід увімкнеться, коли воно з'явиться", vi, vo);
-                id(resume_pending) = true;
-                absent_s = 0;
-              }
-            } else {
-              absent_s = 0;
-            }
-            return;
-          }
-          absent_s = 0;
+          if (locked || id(input_ov)) { id(resume_pending) = false; ok_s = 0; return; }
+          if (!id(resume_pending)) { ok_s = 0; return; }
           bool fault = !isnan(id(protect_raw).state) && id(protect_raw).state != 0;
-          bool vin_ok = !isnan(vi) && vi > 1.0f &&
+          // вхід має бути вище уставки на запас і нижче "Макс. вхідної напруги" весь час затримки
+          bool vin_ok = !isnan(vi) && vi > 1.0f && vi <= id(input_max).state &&
                         (isnan(vo) || vi >= std::max(vo, id(v_set_num).state) + id(input_margin).state);
           if (id(output_sw).state || fault || !vin_ok) {
             if (id(output_sw).state) id(resume_pending) = false;  // вихід уже увімкнений

@@ -18,7 +18,9 @@ const STEP_MAX_WAIT_MS = 1500;
 const I18N = {
   uk: {
     esp32: 'ESP32', lbl_temp_psu: 'БЖ', lbl_temp_esp: 'ESP', esp_on: 'ESP32 онлайн', esp_off: 'ESP32 немає в мережі',
-    ch_title: 'Усі параметри', ch_hint: 'Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
+    ch_title: 'Усі параметри', ch_hint: 'Колесо миші або два пальці — масштаб. Потягни мишею по графіку — збільшити ділянку; Shift + потягнути або один палець на збільшеному графіку — зсув; подвійний клік — увесь період. Наведи на графік, щоб побачити всі значення в той момент. Кожен параметр має власну шкалу: ліва вісь — перший вибраний, права — другий.',
+    z_in: 'Збільшити', z_out: 'Зменшити', z_left: 'Раніше', z_right: 'Пізніше', z_reset: 'Увесь період', ch_live: 'наживо', ch_gap: 'немає даних',
+    st_min: 'мін', st_avg: 'сер', st_max: 'макс', w4320: '3 доби',
     ch_none: 'Вибери хоча б один параметр', ch_nodata: 'Ще немає даних за цей період', ch_loading: 'Завантаження історії…',
     w15: '15 хв', w60: '1 год', w360: '6 год', w1440: '24 год',
     s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
@@ -66,7 +68,7 @@ const I18N = {
     ev_lock_a_on: 'Зміну струму (A) заблоковано', ev_lock_a_off: 'Зміну струму (A) розблоковано',
     alert_offline: 'Немає зв’язку з БЖ. Вихід може залишатися увімкненим — захисти працюють у БЖ та ESPHome.',
     alert_fault: 'Спрацював захист: {x}', alert_hot: 'Висока температура БЖ: {x} °C',
-    chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_battery: 'АКБ', src_both: 'Мережа + АКБ', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
+    chg_title: 'Заряджання', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Стабілізація напруги (CV)', reg_cc: 'Стабілізація струму (CC)', reg_off: 'Вихід вимкнено', psu_is_on: 'УВІМКНЕНО', psu_is_off: 'ВИМКНЕНО', src_title: 'Джерело живлення / підключення', src_mains: 'Мережа', src_offline: 'Немає зв’язку', src_unknown: '—', elapsed: 'Час', capacity: 'Ємність',
     pm_title: 'Профіль заряджання', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Свинцева АКБ',
     pm_cfg: 'Конфігурація', pm_target: 'Напруга заряду', pm_ah: 'Ємність АКБ, Ач', pm_rate: 'Струм заряду',
     pm_params: 'Параметри, що будуть записані', pm_checks: 'Перевірки перед запуском',
@@ -79,7 +81,7 @@ const I18N = {
     applying: 'Запис параметрів…', verified: 'Параметри записано й перевірено', mismatch: 'Розбіжність після запису',
     failed: 'Помилка запису', skipped: 'Не налаштовано (пропущено)', clipped: 'Струм обмежено діапазоном БЖ',
     p_v: 'Напруга', p_i: 'Струм', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
-    p_cut: 'Відсічка', p_cut_val: '{i} А / {s} с', hours: 'год', min: 'хв',
+    p_cut: 'Відсічка', p_cut_val: '{i} А / {s} с', hours: 'год', min: 'хв', days_s: 'д',
     lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Рідкий електроліт',
     lead_12: '12 В · 6 комірок', lead_24: '24 В · 12 комірок', cell: 'на комірку',
     confirm_unlock_v_title: 'Розблокування напруги',
@@ -133,7 +135,9 @@ const I18N = {
     auto_title_off_esp: 'Авто вимкнено: при подачі живлення на БЖ вихід лишається вимкненим. Натисни, щоб увімкнути.',
     confirm_auto_msg_esp: 'Увімкнути «Авто»? Щойно на БЖ подадуть вхідне живлення, вихід увімкнеться з поточними уставками напруги та струму через {x} с стабільної вхідної напруги, і акумулятор почне заряджатися, навіть якщо зараз вихід вимкнено.',
     alert_inlost_s: 'Пропадало вхідне живлення',
-    alert_inlost_d: 'Вхідна напруга БЖ впала майже до напруги на виході: модуль живився від акумулятора, тому вихід вимкнено, щоб джерело могло нормально стартувати. {x}',
+    alert_inlost_d: 'Вхідна напруга XY6020L просіла майже до напруги на виході: запасу для регулювання не вистачало або мережа зникала, тому вихід вимкнено. {x}',
+    alert_inov_s: 'Перенапруга на вході',
+    alert_inov_d: 'Вхідна напруга {x} В перевищила поріг «Макс. вхідна напруга» {y} В, тому вихід вимкнено і «Авто» заблоковано. Перевір мережевий БЖ і діод між XY та АКБ, потім увімкни вихід вручну або скинь захист.',
     alert_inlost_auto: 'Увімкнено «Авто»: після повернення живлення вихід увімкнеться сам через {x} с.',
     alert_inlost_manual: '«Авто» вимкнено: увімкни вихід вручну, коли живлення повернеться.',
     auto_wait_esp: 'Чекає подачі живлення: вихід увімкнеться через {x} с після появи стабільної вхідної напруги.',
@@ -160,7 +164,9 @@ const I18N = {
   },
   en: {
     esp32: 'ESP32', lbl_temp_psu: 'PSU', lbl_temp_esp: 'ESP', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
-    ch_title: 'All parameters', ch_hint: 'Each parameter has its own scale: left axis is the first selected, right axis the second.',
+    ch_title: 'All parameters', ch_hint: 'Mouse wheel or two fingers zoom. Drag across the chart to zoom into a range; Shift + drag or one finger on a zoomed chart pans; double-click shows the whole period. Hover the chart to see every value at that moment. Each parameter has its own scale: left axis is the first selected, right axis the second.',
+    z_in: 'Zoom in', z_out: 'Zoom out', z_left: 'Earlier', z_right: 'Later', z_reset: 'Whole period', ch_live: 'live', ch_gap: 'no data',
+    st_min: 'min', st_avg: 'avg', st_max: 'max', w4320: '3 days',
     ch_none: 'Select at least one parameter', ch_nodata: 'No data for this period yet', ch_loading: 'Loading history…',
     w15: '15 min', w60: '1 h', w360: '6 h', w1440: '24 h',
     s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
@@ -208,7 +214,7 @@ const I18N = {
     ev_lock_a_on: 'Current (A) changes locked', ev_lock_a_off: 'Current (A) changes unlocked',
     alert_offline: 'No link to the power supply. Output may stay on — protections run in the PSU and ESPHome.',
     alert_fault: 'Protection tripped: {x}', alert_hot: 'High PSU temperature: {x} °C',
-    chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_battery: 'Battery', src_both: 'Mains + Battery', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
+    chg_title: 'Charging', stage_cc: 'CC', stage_cv: 'CV', reg_cv: 'Voltage regulation (CV)', reg_cc: 'Current regulation (CC)', reg_off: 'Output off', psu_is_on: 'ON', psu_is_off: 'OFF', src_title: 'Power source / connection', src_mains: 'Mains', src_offline: 'Offline', src_unknown: '—', elapsed: 'Time', capacity: 'Capacity',
     pm_title: 'Charging profile', pm_chem_life: 'LiFePO4', pm_chem_lead: 'Lead-acid',
     pm_cfg: 'Configuration', pm_target: 'Charge voltage', pm_ah: 'Battery capacity, Ah', pm_rate: 'Charge current',
     pm_params: 'Parameters to be written', pm_checks: 'Pre-start checks',
@@ -221,7 +227,7 @@ const I18N = {
     applying: 'Writing parameters…', verified: 'Parameters written and verified', mismatch: 'Mismatch after writing',
     failed: 'Write failed', skipped: 'Not configured (skipped)', clipped: 'Current limited to PSU range',
     p_v: 'Voltage', p_i: 'Current', p_ovp: 'OVP', p_ocp: 'OCP', p_otp: 'OTP', p_oah: 'OAH', p_ohp: 'OHP',
-    p_cut: 'Cut-off', p_cut_val: '{i} A / {s} s', hours: 'h', min: 'min',
+    p_cut: 'Cut-off', p_cut_val: '{i} A / {s} s', hours: 'h', min: 'min', days_s: 'd',
     lead_agm: 'AGM / VRLA', lead_gel: 'Gel', lead_flood: 'Flooded',
     lead_12: '12 V · 6 cells', lead_24: '24 V · 12 cells', cell: 'per cell',
     confirm_unlock_v_title: 'Unlock Voltage',
@@ -275,7 +281,9 @@ const I18N = {
     auto_title_off_esp: 'Auto is off: when the PSU gets input power, the output stays off. Tap to turn on.',
     confirm_auto_msg_esp: 'Turn on "Auto"? As soon as the PSU gets input power, the output turns on with the current voltage and current setpoints after {x} s of stable input voltage and the battery starts charging, even if the output is off now.',
     alert_inlost_s: 'Input power was lost',
-    alert_inlost_d: 'The PSU input voltage fell almost to the output voltage: the module was powered from the battery, so the output was turned off to let the source start cleanly. {x}',
+    alert_inlost_d: 'The XY6020L input voltage sagged almost to the output voltage: there was not enough headroom to regulate or mains was lost, so the output was turned off. {x}',
+    alert_inov_s: 'Input overvoltage',
+    alert_inov_d: 'The input voltage {x} V exceeded the Input max threshold of {y} V, so the output was turned off and Auto is blocked. Check the mains PSU and the diode between the XY and the battery, then turn the output on manually or clear protection.',
     alert_inlost_auto: 'Auto is on: the output turns back on by itself {x} s after power returns.',
     alert_inlost_manual: 'Auto is off: turn the output on manually once power is back.',
     auto_wait_esp: 'Waiting for input power: the output turns on {x} s after a stable input voltage appears.',
@@ -468,8 +476,8 @@ const DEFAULT_ENTITIES = {
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
   input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', auto_pending: 'binary_sensor.xy6020l_auto_pending',
-  auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin',
-  session_wh: 'sensor.xy6020l_session_wh', source: 'sensor.xy6020l_source', esp_status: 'binary_sensor.xy6020l_status'
+  auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
+  session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
 };
 
 /* Entity lookup: domain, code in the trailing "(Code)" of the ESPHome entity name, object_id suffixes.
@@ -480,13 +488,13 @@ const ENTITY_CODES = {
   session_ah: ['sensor', ['ah'], ['session_ah']], session_wh: ['sensor', ['wh'], ['session_wh']],
   temperature: ['sensor', ['t in'], ['t_in']], temp_ext: ['sensor', ['t ext'], ['t_ext']], temp_esp: ['sensor', ['esp temp', 'internal temperature'], ['esp_temp', 'esp_temperature', 'internal_temperature']],
   load_r: ['sensor', ['r'], ['load_r']], on_time: ['sensor', ['on time'], ['on_time']], protection: ['sensor', ['protection'], ['protection']], mode: ['sensor', ['cv cc', 'mode'], ['cv_cc', 'mode', 'rezhim_cv_cc']],
-  wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']], source: ['sensor', ['source'], ['source', 'power_source', 'power_source_txt']],
+  wifi: ['sensor', [], ['wi_fi_signal', 'wifi_signal']],
   link: ['binary_sensor', ['link'], ['link']], esp_status: ['binary_sensor', ['status'], ['status']], fault: ['binary_sensor', ['fault'], ['fault']],
   output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
   power_on_output: ['switch', ['power-on output'], ['power_on_output']],
   input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
   auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
-  input_margin: ['number', ['input margin'], ['input_margin']],
+  input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
   voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
   ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
   oah: ['number', ['oah'], ['oah']], owh: ['number', ['owh'], ['owh']], lvp: ['number', ['lvp'], ['lvp']],
@@ -511,6 +519,7 @@ const SETTINGS_GROUPS = [
 const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
 
 /* Charts page series: entity key, label key, colour, decimals */
+const CHART_WINS = [15, 60, 360, 1440, 4320];
 const CHART_SERIES = [
   ['voltage', 's_vout', '#0a7cff', 2], ['current', 's_iout', '#10b350', 2], ['power', 's_pout', '#ff8a00', 1],
   ['vin', 's_vin', '#7c3aed', 2], ['temperature', 's_tin', '#e11d48', 0], ['temp_ext', 's_tex', '#f472b6', 0],
@@ -605,4 +614,5 @@ const BAT_ICON = {
 const BAD_STATES = ['unknown', 'unavailable', 'none', ''];
 const niceCeil = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.log10(v)); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
 const fmtTick = v => { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); };
+const ddmm = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const hhmm = (ms, sec) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${sec ? `:${String(d.getSeconds()).padStart(2, '0')}` : ''}`; };
