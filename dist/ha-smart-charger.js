@@ -36,9 +36,9 @@
       s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
       s_tin: 'Температура БЖ (внутр.)', s_tex: 'Температура зовн. датчика', s_tesp: 'Температура ESP32',
       s_ah: 'Ємність за сесію', s_wh: 'Енергія за сесію', s_r: 'Опір навантаження', s_rssi: 'Wi‑Fi сигнал',
-      set_title: 'Налаштування', grp_prot: 'Захист', grp_power: 'Подача мережі', grp_auto: 'Автоматика ESP', qp_manual: 'Без профілю', to_top: 'На початок', prot_info: 'Про XY6020L і захист',
-      ss_title: 'Зберегти в слот', ss_name: 'Назва', ss_slot: 'Програма (слот)', ss_save: 'Зберегти', ss_over: 'У {x} вже є профіль «{n}» — його буде замінено.', ss_done: 'Збережено в {x}', ss_snap: 'Збережено з БЖ', grp_mem: 'Пам’ять M0–M9',
-      grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
+      set_title: 'Налаштування', grp_prot: 'Захист', grp_power: 'Подача мережі', grp_auto: 'Плавний старт і відсічка', grp_meas: 'Вимірювання', qp_manual: 'Без профілю', to_top: 'На початок', prot_info: 'Про XY6020L і захист',
+      ss_title: 'Зберегти в слот', ss_name: 'Назва', ss_slot: 'Програма (слот)', ss_save: 'Зберегти', ss_over: 'У {x} вже є профіль «{n}» — його буде замінено.', ss_done: 'Збережено в {x}', ss_snap: 'Збережено з БЖ', grp_mem: 'Пам’ять і профілі',
+      grp_psu: 'Панель БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
       set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
       confirm_title: 'Підтвердження', set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
       lock_short_on: 'V/A заблоковано', lock_short_off: 'V/A розблоковано',
@@ -183,9 +183,9 @@
       s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
       s_tin: 'PSU temperature (internal)', s_tex: 'External probe temperature', s_tesp: 'ESP32 temperature',
       s_ah: 'Session capacity', s_wh: 'Session energy', s_r: 'Load resistance', s_rssi: 'Wi‑Fi signal',
-      set_title: 'Settings', grp_prot: 'Protection', grp_power: 'Mains power', grp_auto: 'ESP automation', qp_manual: 'No profile', to_top: 'Back to top', prot_info: 'About XY6020L and protection',
-      ss_title: 'Save to slot', ss_name: 'Name', ss_slot: 'Program (slot)', ss_save: 'Save', ss_over: '{x} already holds profile “{n}” — it will be replaced.', ss_done: 'Saved to {x}', ss_snap: 'Saved from PSU', grp_mem: 'Memory M0–M9',
-      grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
+      set_title: 'Settings', grp_prot: 'Protection', grp_power: 'Mains power', grp_auto: 'Soft start and cutoff', grp_meas: 'Measurement', qp_manual: 'No profile', to_top: 'Back to top', prot_info: 'About XY6020L and protection',
+      ss_title: 'Save to slot', ss_name: 'Name', ss_slot: 'Program (slot)', ss_save: 'Save', ss_over: '{x} already holds profile “{n}” — it will be replaced.', ss_done: 'Saved to {x}', ss_snap: 'Saved from PSU', grp_mem: 'Memory and profiles',
+      grp_psu: 'PSU panel', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
       set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
       confirm_title: 'Confirm', set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
       lock_short_on: 'V/A locked', lock_short_off: 'V/A unlocked',
@@ -344,13 +344,14 @@
     'owh': 'OWH energy limit (OWH)', 'otp': 'OTP max. temperature (OTP)', 'ramp time': 'Soft start duration (Ramp time)',
     'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
     'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
-    'soft start': 'Soft start', 'soft start on': 'Soft start on output turn-on (Soft start on)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
+    'soft start': 'Run soft start (Soft start)', 'soft start mode': 'Soft start on output turn-on (Soft start mode)', 'key autolock': 'Auto-lock buttons after (Key autolock)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
     'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
     'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
     'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
   };
   /* English for text states the firmware reports in Ukrainian */
   const STATE_TEXT_EN = {
+    'Вимкнено': 'Off', 'Напруга': 'Voltage', 'Струм': 'Current',
     'Норма': 'Normal', 'OVP: перенапруга виходу': 'OVP: output over-voltage', 'OCP: перевищення струму': 'OCP: over-current',
     'OPP: перевищення потужності': 'OPP: over-power', 'LVP: низька вхідна напруга': 'LVP: low input voltage',
     'OAH: ліміт ємності (Ah)': 'OAH: capacity limit (Ah)', 'OHP: ліміт часу роботи': 'OHP: run time limit', 'OTP: перегрів': 'OTP: overheating',
@@ -373,7 +374,8 @@
       "clear protection": {"w": "Скидання аварії після спрацювання захисту (OVP, OCP, OPP, OTP, LVP тощо).", "h": "Знімає прапорець аварії в БЖ. Вихід після цього залишається вимкненим — увімкніть його окремо.", "t": "Спершу з’ясуйте причину аварії (вона показана в статусі), інакше захист спрацює знову."},
       "clear and on": {"w": "Скидання аварії та одразу повторне ввімкнення виходу.", "h": "Одна дія замість двох: знімає прапорець захисту і вмикає вихід.", "x": "Використовуйте лише якщо впевнені, що причину аварії усунуто."},
       "auto ovp": {"w": "Автоматичне підняття порогу OVP, коли ви встановлюєте нову напругу.", "h": "Якщо нова уставка V set підходить до OVP ближче ніж на 0,8 В, ESP спершу піднімає OVP до «уставка + 0,8 В» (максимум 62 В). Поріг лише піднімається, автоматично не знижується. Без цього БЖ відмовився б прийняти уставку вище OVP.", "t": "Зручно лишати увімкненим. Вимкніть, якщо хочете, щоб OVP завжди був строго таким, як ви його задали."},
-      "soft start on": {"w": "Вмикати вихід з плавним наростанням напруги.", "h": "Коли увімкнено, кнопка живлення картки і «Авто» після подачі мережі вмикають вихід через плавний старт: напруга росте від 0 до V set за «Плавний старт, тривалість».", "t": "Для навантажень з великими конденсаторами, двигунів і LED-драйверів. Для заряджання АКБ зазвичай не потрібен — струм і так обмежує I set."},
+      "soft start mode": {"w": "Як вмикати вихід: одразу або з плавним наростанням.", "h": "Діє на кнопку живлення картки і «Авто» після подачі мережі. «Напруга» — напруга росте від 0 до V set за «Плавний старт, тривалість». «Струм» — від 0 до I set струм обмеження. «Вимкнено» — вихід вмикається одразу.", "t": "Заряд АКБ — «Струм»: без кидка струму в момент увімкнення. Лабораторний БЖ, конденсатори, двигуни, LED-драйвери — «Напруга»."},
+      "key autolock": {"w": "Через скільки секунд після розблокування кнопки БЖ знову блокуються.", "h": "ESP вмикає «Блокування кнопок», коли воно вимкнене довше за цей час. 0 — автоблокування вимкнено.", "t": "Для зарядного, що довго працює без нагляду, — 60–300 с. Для роботи за столом як лабораторний БЖ — 0."},
       "ramp time": {"w": "Тривалість плавного старту в секундах (1–120 с, типово 5 с).", "h": "Під час плавного старту напруга на виході піднімається від 0 до уставки поступово, кроками кожні 0,5 с.", "t": "Корисно для навантажень з великими конденсаторами, двигунів і LED-драйверів — зменшує кидок струму при ввімкненні."},
       "soft start": {"w": "Увімкнення виходу з плавним наростанням напруги.", "h": "Встановлює напругу 0 В, вмикає вихід і за час «Плавний старт, тривалість» піднімає напругу до уставки V set.", "t": "Якщо на головній увімкнено плавний старт, кнопка живлення картки використовує саме цей режим."},
       "cutoff": {"w": "Автоматичне вимкнення виходу, коли струм заряду впав до малого значення — ознака того, що акумулятор заряджений.", "h": "Працює лише в режимі CV: якщо струм тримається нижче «Струму відсічки» довше за «Затримку відсічки», ESP вимикає вихід. Під час плавного старту не діє.", "t": "Типово для заряду: струм відсічки 2–5 % від ємності АКБ (для 60 А·г — 1,2–3 А; менше значення дає повніший заряд), затримка 30–120 с."},
@@ -428,7 +430,8 @@
       "clear protection": {"w": "Clears a fault after a protection trip (OVP, OCP, OPP, OTP, LVP etc.).", "h": "Resets the fault flag in the PSU. The output stays off afterwards — turn it on separately.", "t": "Find the cause first (shown in the status), otherwise the protection will trip again."},
       "clear and on": {"w": "Clears the fault and turns the output back on.", "h": "One action instead of two: resets the protection flag and enables the output.", "x": "Use only when you are sure the cause has been fixed."},
       "auto ovp": {"w": "Automatically raises OVP when you set a new voltage.", "h": "If a new V set comes within 0.8 V of OVP, the ESP first raises OVP to “setpoint + 0.8 V” (max 62 V). OVP is only raised, never lowered automatically. Without it the PSU would reject a setpoint above OVP.", "t": "Convenient to keep on. Turn off if OVP must always stay exactly as you set it."},
-      "soft start on": {"w": "Turns the output on with a gradual voltage ramp.", "h": "When on, the card power button and “Auto” after mains returns turn the output on through soft start: the voltage rises from 0 to V set over “Ramp time”.", "t": "For loads with large capacitors, motors and LED drivers. Usually not needed for battery charging — I set already limits the current."},
+      "soft start mode": {"w": "How the output turns on: at once or with a gradual ramp.", "h": "Applies to the card power button and “Auto” after mains returns. “Voltage” ramps from 0 to V set over “Ramp time”. “Current” ramps the current limit from 0 to I set. “Off” turns the output on at once.", "t": "Battery charging — “Current”: no current surge at turn-on. Bench PSU, capacitors, motors, LED drivers — “Voltage”."},
+      "key autolock": {"w": "Seconds after unlocking before the PSU buttons lock again.", "h": "The ESP turns “Key lock” on once it has been off longer than this. 0 disables auto-lock.", "t": "Unattended charging — 60–300 s. Bench use — 0."},
       "ramp time": {"w": "Soft start duration in seconds (1–120 s, default 5 s).", "h": "During soft start the output voltage rises from 0 to the setpoint gradually, in steps every 0.5 s.", "t": "Useful for loads with large capacitors, motors and LED drivers — reduces inrush current."},
       "soft start": {"w": "Turns the output on with a gradual voltage ramp.", "h": "Sets 0 V, enables the output and raises the voltage to V set over “Ramp time”.", "t": "When soft start is enabled on the home page, the card power button uses this mode."},
       "cutoff": {"w": "Turns the output off when charge current drops to a small value — a sign the battery is full.", "h": "Works only in CV mode: if current stays below “Cutoff current” longer than “Cutoff delay”, the ESP turns the output off. Inactive during soft start.", "t": "Typical for charging: cut-off current 2–5 % of capacity, delay 30–120 s."},
@@ -507,7 +510,7 @@
     output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
     power_on_output: ['switch', ['power-on output'], ['power_on_output']],
     input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
-    auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['switch', ['soft start on'], ['soft_start_on']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+    auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['select', ['soft start mode'], ['soft_start_mode']], key_autolock: ['number', ['key autolock'], ['key_autolock']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
     input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
@@ -523,17 +526,18 @@
   /* Settings page groups by "(Code)" of the entity name */
   const SETTINGS_GROUPS = [
     ['grp_power', ['auto restart', 'restart delay', 'auto pending', 'input max', 'input margin']],
-    ['grp_prot', ['lvp', 'ovp', 'auto ovp', 'ocp', 'opp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
-    ['grp_auto', ['soft start on', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
+    ['grp_prot', ['ovp', 'auto ovp', 'ocp', 'opp', 'lvp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
+    ['grp_auto', ['soft start mode', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
     ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
-    ['grp_psu', ['key lock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep', 'temp unit', 'reset energy']],
-    ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
+    ['grp_psu', ['key lock', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
+    ['grp_meas', ['temp unit', 't in offset', 't ext offset', 'reset energy']],
+    ['grp_info', ['model', 'fw', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
     ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
   ];
   /* rows shown only while the switch they belong to is on */
   const SETTINGS_DEPS = {
     'restart delay': 'auto restart', 'auto pending': 'auto restart',
-    'ramp time': 'soft start on', 'soft start': 'soft start on',
+    'ramp time': 'soft start mode', 'soft start': 'soft start mode',
     'cutoff current': 'cutoff', 'cutoff delay': 'cutoff'
   };
   /* Shown on the home page, not repeated in settings */
@@ -643,14 +647,12 @@
     uk: [
       ['Що це за модуль', 'XY6020L — понижувальний (buck) регульований DC-DC перетворювач із цифровим керуванням і Modbus RTU. Вхід 6–70 В постійного струму, вихід 0–60 В і до 20 А (до ~1200 Вт). Вихідна напруга завжди нижча за вхідну приблизно на 1–2 В і більше під навантаженням. Режими CV (стабілізація напруги) і CC (обмеження струму) перемикаються автоматично.'],
       ['Що означають захисти', 'LVP — мінімальна вхідна напруга; OVP — максимальна вихідна напруга; OCP — максимальний струм; OPP — максимальна потужність; OTP — перегрів; OHP — ліміт часу роботи; OAH і OWH — ліміт відданої ємності та енергії. Коли поріг перевищено, БЖ вимикає вихід і показує причину, доки захист не скинуть.'],
-      ['Чому раніше було «M0»', 'Пороги захисту зберігаються в наборах пам\'яті. M0 — активний набір, з яким БЖ працює зараз і стартує після подачі живлення; саме його показує цей блок. M1–M9 — збережені програми, вони копіюються в M0 при завантаженні.'],
       ['Зворотний струм від АКБ', 'Коли до виходу підключено акумулятор, а вхід знеструмлений, АКБ може віддавати струм назад у вихідні кола модуля. Модуль від цього не захищений: можливі розряд АКБ, нагрів і вихід з ладу силових елементів, а при повторній подачі живлення — сильний кидок струму. Між виходом і АКБ ставте діод Шотткі або «ідеальний діод» на MOSFET, розрахований із запасом на ваш струм, та запобіжник біля клеми АКБ. Діод дає невелике падіння напруги — враховуйте його в уставці.'],
       ['Що ще зробити', 'Запобіжник на вході і на АКБ, перетин дротів під струм, охолодження при струмі понад ~10 А, перевірена полярність перед підключенням. Захисти модуля й ця картка — не заміна BMS акумулятора та апаратних запобіжників.']
     ],
     en: [
       ['What the module is', 'XY6020L is a digitally controlled step-down (buck) DC-DC converter with Modbus RTU. Input 6–70 V DC, output 0–60 V and up to 20 A (about 1200 W). The output is always about 1–2 V below the input, more under load. CV (constant voltage) and CC (current limit) switch automatically.'],
       ['What the protections mean', 'LVP — minimum input voltage; OVP — maximum output voltage; OCP — maximum current; OPP — maximum power; OTP — overheating; OHP — run time limit; OAH and OWH — delivered capacity and energy limits. When a limit is exceeded the PSU turns the output off and shows the reason until the protection is cleared.'],
-      ['Why it used to say “M0”', 'Protection limits live in memory sets. M0 is the active set the PSU works with now and starts with after power-up; this block shows it. M1–M9 are stored programs copied into M0 when loaded.'],
       ['Reverse current from a battery', 'With a battery on the output and no input power, the battery can push current back into the module output stage. The module is not protected against this: the battery drains, parts heat up and can fail, and re-applying power can cause a large inrush. Put a Schottky diode or a MOSFET “ideal diode” rated with margin for your current between the output and the battery, and a fuse near the battery terminal. The diode drops some voltage — account for it in the setpoint.'],
       ['What else to do', 'Fuses on the input and the battery, wire gauge for the current, cooling above about 10 A, check polarity before connecting. Module protections and this card do not replace the battery BMS and hardware fuses.']
     ]
@@ -3346,13 +3348,17 @@
     display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);
     box-shadow:0 6px 18px rgba(0,80,200,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
   .to-top.show{opacity:1;transform:none;pointer-events:auto}
-  /* narrow screens: the top navigation stays visible while the page scrolls */
+  /* narrow screens: every page scrolls inside the card like Settings, so the top navigation stays put */
   @media (max-width: 820px){
-    .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+    .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   }
   @container (max-width: 760px){
-    .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+    .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   }
+  /* home header: Mains, temperatures and Auto have one width */
+  .head-net-badges .srcb,.head-temp-row .temp-mini-cell{width:112px;min-width:0;box-sizing:border-box}
+  @media (max-width: 600px){.head-net-badges .srcb,.head-temp-row .temp-mini-cell{width:100px}}
+  .prot-card-title-row .sinfo-btn{margin-left:4px}
   `;
 
 
@@ -4233,8 +4239,10 @@
          view container, so the scrolling element is taken from the event. */
       window.removeEventListener('scroll', this._scrollFn, true);
       this._scrollFn = e => {
-        const el = e.target && e.target.nodeType === 1 ? e.target : (document.scrollingElement || document.documentElement);
-        if (!el.contains || !(el.contains(this) || el === document.scrollingElement || el === document.documentElement)) return;
+        const el = e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget
+          : (e.target && e.target.nodeType === 1 ? e.target : (document.scrollingElement || document.documentElement));
+        if (!el.contains || !(el.contains(this) || this.shadowRoot.contains(el) || el === document.scrollingElement || el === document.documentElement)) return;
+        if (el.classList?.contains('page') && !el.classList.contains('act')) return;
         const y = el.scrollTop || 0, last = this._scrollY ?? y; this._scrollY = y; this._scrollEl = el;
         const btn = this._r.toTop; if (!btn) return;
         let show = btn.classList.contains('show');
@@ -4672,6 +4680,7 @@
               <div class="prot-card-title-row">
                 <span class="prot-card-icon">${ICON.shield}</span>
                 <span class="prot-card-title">${esc(t('protections'))}</span>
+                <button type="button" class="sinfo-btn" data-action="xy-info" aria-label="${esc(t('prot_info'))}" title="${esc(t('prot_info'))}">i</button>
               </div>
               <span class="prot-card-actions">
                 <button class="prot-reset-btn" data-action="prot-reset" data-r="protResetBtn" hidden title="${esc(t('reset_prot'))}">${esc(t('reset_prot_short'))}</button>
@@ -4750,6 +4759,8 @@
 
       this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
       this.shadowRoot.querySelectorAll('[data-r]').forEach(el => { this._r[el.dataset.r] = el; });
+      /* pages scroll inside the card (the top panel stays put): the "to top" button follows the active page */
+      this.shadowRoot.querySelectorAll('.page').forEach(pg => pg.addEventListener('scroll', e => this._scrollFn?.(e), { passive: true }));
       this._r.haCard = this.shadowRoot.querySelector('ha-card');
       this._r.gvArc = this.shadowRoot.querySelector('[data-r="gvArc"]');
       this._r.gaArc = this.shadowRoot.querySelector('[data-r="gaArc"]');
@@ -5006,7 +5017,7 @@
           this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
         }
       }
-      const soft = this._ok('soft_start_on') ? this._raw('soft_start_on') === 'on' : this._soft;
+      const soft = this._ok('soft_start_on') ? !['Вимкнено', 'off', 'unknown', 'unavailable'].includes(String(this._raw('soft_start_on'))) : this._soft;
       if (soft && this._ok('soft_start')) return this._press('soft_start');
       const id = this._ent('output'); if (!id) return;
       return this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
@@ -5237,6 +5248,7 @@
       return this._showPage(go);
     }
     _showPage(page) {
+      this._r.toTop?.classList.remove('show'); this._scrollY = 0;
       this._page = ['home', 'charts', 'profiles', 'settings', 'battery'].includes(page) ? page : 'home';
       if (this._page === 'profiles') this._ensureProfiles(true);
       this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
@@ -6121,9 +6133,7 @@
         const codeOf = id => this._code(this._hass.states[id]?.attributes?.friendly_name) || '';
         const byCode = {}; ids.forEach(id => { const c = codeOf(id); if (c && !byCode[c]) byCode[c] = id; });
         const rank = (g, id) => { const l = (SETTINGS_GROUPS.find(x => x[0] === g) || [, []])[1], n = l.indexOf(codeOf(id)); return n < 0 ? 100 + this._domRank(id) : n; };
-        const head = g => g === 'grp_prot'
-          ? `<h3 class="sgrp-h">${esc(this._t(g))}<button class="sinfo-btn" data-action="xy-info" aria-label="${esc(this._t('prot_info'))}" title="${esc(this._t('prot_info'))}">i</button></h3>`
-          : `<h3>${esc(this._t(g))}</h3>`;
+        const head = g => `<h3>${esc(this._t(g))}</h3>`;
         body.innerHTML = order.length ? order.map(g => `<div class="glass sgrp">${head(g)}` +
           groups[g].sort((a, b) => rank(g, a) - rank(g, b)).map(id => this._setRow(id, byCode[SETTINGS_DEPS[codeOf(id)]] || '')).join('') + '</div>').join('')
           : `<div class="glass sgrp"><p class="sempty">${esc(this._t('set_empty'))}</p></div>`;
@@ -6163,7 +6173,7 @@
         }
       });
       body.querySelectorAll('[data-dep]').forEach(row => {
-        const hide = !!this._hass.states[row.dataset.dep] && this._eff(row.dataset.dep) !== 'on';
+        const dv = this._eff(row.dataset.dep), hide = !!this._hass.states[row.dataset.dep] && (dv === 'off' || dv === 'Вимкнено');
         if (row.hidden !== hide) row.hidden = hide;
       });
     }
@@ -6318,8 +6328,10 @@
       });
     }
     _toTop() {
+      const pg = this.shadowRoot.querySelector('.page.act');
+      if (pg && pg.scrollTop > 0) pg.scrollTo({ top: 0, behavior: 'smooth' });
       const el = this._scrollEl || document.scrollingElement || document.documentElement;
-      if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
+      if (el && el !== pg && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
       window.scrollTo?.({ top: 0, behavior: 'smooth' });
       this._r.toTop?.classList.remove('show');
     }
@@ -6327,7 +6339,7 @@
       const secs = XY_INFO[this._lang] || XY_INFO.uk, t = k => this._t(k);
       this._r.modal.innerHTML = `<div class="mcard" role="document">
         <div class="mhead"><h3>ℹ️ ${esc(t('prot_info'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
-        <div class="param-info-body">${secs.map(([h, x], n) => `<div class="pi-sec ${n === 3 ? 'x' : 'w'}"><h5>${esc(h)}</h5><p>${esc(x)}</p></div>`).join('')}</div>
+        <div class="param-info-body">${secs.map(([h, x], n) => `<div class="pi-sec ${n === 2 ? 'x' : 'w'}"><h5>${esc(h)}</h5><p>${esc(x)}</p></div>`).join('')}</div>
         <div class="mfoot" style="justify-content:flex-end;"><button class="primary" data-action="modal-close">${esc(t('close'))}</button></div></div>`;
       this._showModal();
     }
