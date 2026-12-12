@@ -26,7 +26,8 @@ const I18N = {
     s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
     s_tin: 'Температура БЖ (внутр.)', s_tex: 'Температура зовн. датчика', s_tesp: 'Температура ESP32',
     s_ah: 'Ємність за сесію', s_wh: 'Енергія за сесію', s_r: 'Опір навантаження', s_rssi: 'Wi‑Fi сигнал',
-    set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M0–M9',
+    set_title: 'Налаштування', grp_prot: 'Захист', grp_power: 'Подача мережі', grp_auto: 'Автоматика ESP', qp_manual: 'Без профілю', to_top: 'На початок', prot_info: 'Про XY6020L і захист',
+    ss_title: 'Зберегти в слот', ss_name: 'Назва', ss_slot: 'Програма (слот)', ss_save: 'Зберегти', ss_over: 'У {x} вже є профіль «{n}» — його буде замінено.', ss_done: 'Збережено в {x}', ss_snap: 'Збережено з БЖ', grp_mem: 'Пам’ять M0–M9',
     grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
     set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
     confirm_title: 'Підтвердження', set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
@@ -172,7 +173,8 @@ const I18N = {
     s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
     s_tin: 'PSU temperature (internal)', s_tex: 'External probe temperature', s_tesp: 'ESP32 temperature',
     s_ah: 'Session capacity', s_wh: 'Session energy', s_r: 'Load resistance', s_rssi: 'Wi‑Fi signal',
-    set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M0–M9',
+    set_title: 'Settings', grp_prot: 'Protection', grp_power: 'Mains power', grp_auto: 'ESP automation', qp_manual: 'No profile', to_top: 'Back to top', prot_info: 'About XY6020L and protection',
+    ss_title: 'Save to slot', ss_name: 'Name', ss_slot: 'Program (slot)', ss_save: 'Save', ss_over: '{x} already holds profile “{n}” — it will be replaced.', ss_done: 'Saved to {x}', ss_snap: 'Saved from PSU', grp_mem: 'Memory M0–M9',
     grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
     set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
     confirm_title: 'Confirm', set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
@@ -332,7 +334,7 @@ const ENTITY_NAMES_EN = {
   'owh': 'OWH energy limit (OWH)', 'otp': 'OTP max. temperature (OTP)', 'ramp time': 'Soft start duration (Ramp time)',
   'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
   'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
-  'soft start': 'Soft start', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
+  'soft start': 'Soft start', 'soft start on': 'Soft start on output turn-on (Soft start on)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
   'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
   'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
   'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
@@ -361,6 +363,7 @@ const PARAM_DESCRIPTIONS = {
     "clear protection": {"w": "Скидання аварії після спрацювання захисту (OVP, OCP, OPP, OTP, LVP тощо).", "h": "Знімає прапорець аварії в БЖ. Вихід після цього залишається вимкненим — увімкніть його окремо.", "t": "Спершу з’ясуйте причину аварії (вона показана в статусі), інакше захист спрацює знову."},
     "clear and on": {"w": "Скидання аварії та одразу повторне ввімкнення виходу.", "h": "Одна дія замість двох: знімає прапорець захисту і вмикає вихід.", "x": "Використовуйте лише якщо впевнені, що причину аварії усунуто."},
     "auto ovp": {"w": "Автоматичне підняття порогу OVP, коли ви встановлюєте нову напругу.", "h": "Якщо нова уставка V set підходить до OVP ближче ніж на 0,8 В, ESP спершу піднімає OVP до «уставка + 0,8 В» (максимум 62 В). Поріг лише піднімається, автоматично не знижується. Без цього БЖ відмовився б прийняти уставку вище OVP.", "t": "Зручно лишати увімкненим. Вимкніть, якщо хочете, щоб OVP завжди був строго таким, як ви його задали."},
+    "soft start on": {"w": "Вмикати вихід з плавним наростанням напруги.", "h": "Коли увімкнено, кнопка живлення картки і «Авто» після подачі мережі вмикають вихід через плавний старт: напруга росте від 0 до V set за «Плавний старт, тривалість».", "t": "Для навантажень з великими конденсаторами, двигунів і LED-драйверів. Для заряджання АКБ зазвичай не потрібен — струм і так обмежує I set."},
     "ramp time": {"w": "Тривалість плавного старту в секундах (1–120 с, типово 5 с).", "h": "Під час плавного старту напруга на виході піднімається від 0 до уставки поступово, кроками кожні 0,5 с.", "t": "Корисно для навантажень з великими конденсаторами, двигунів і LED-драйверів — зменшує кидок струму при ввімкненні."},
     "soft start": {"w": "Увімкнення виходу з плавним наростанням напруги.", "h": "Встановлює напругу 0 В, вмикає вихід і за час «Плавний старт, тривалість» піднімає напругу до уставки V set.", "t": "Якщо на головній увімкнено плавний старт, кнопка живлення картки використовує саме цей режим."},
     "cutoff": {"w": "Автоматичне вимкнення виходу, коли струм заряду впав до малого значення — ознака того, що акумулятор заряджений.", "h": "Працює лише в режимі CV: якщо струм тримається нижче «Струму відсічки» довше за «Затримку відсічки», ESP вимикає вихід. Під час плавного старту не діє.", "t": "Типово для заряду: струм відсічки 2–5 % від ємності АКБ (для 60 А·г — 1,2–3 А; менше значення дає повніший заряд), затримка 30–120 с."},
@@ -415,6 +418,7 @@ const PARAM_DESCRIPTIONS = {
     "clear protection": {"w": "Clears a fault after a protection trip (OVP, OCP, OPP, OTP, LVP etc.).", "h": "Resets the fault flag in the PSU. The output stays off afterwards — turn it on separately.", "t": "Find the cause first (shown in the status), otherwise the protection will trip again."},
     "clear and on": {"w": "Clears the fault and turns the output back on.", "h": "One action instead of two: resets the protection flag and enables the output.", "x": "Use only when you are sure the cause has been fixed."},
     "auto ovp": {"w": "Automatically raises OVP when you set a new voltage.", "h": "If a new V set comes within 0.8 V of OVP, the ESP first raises OVP to “setpoint + 0.8 V” (max 62 V). OVP is only raised, never lowered automatically. Without it the PSU would reject a setpoint above OVP.", "t": "Convenient to keep on. Turn off if OVP must always stay exactly as you set it."},
+    "soft start on": {"w": "Turns the output on with a gradual voltage ramp.", "h": "When on, the card power button and “Auto” after mains returns turn the output on through soft start: the voltage rises from 0 to V set over “Ramp time”.", "t": "For loads with large capacitors, motors and LED drivers. Usually not needed for battery charging — I set already limits the current."},
     "ramp time": {"w": "Soft start duration in seconds (1–120 s, default 5 s).", "h": "During soft start the output voltage rises from 0 to the setpoint gradually, in steps every 0.5 s.", "t": "Useful for loads with large capacitors, motors and LED drivers — reduces inrush current."},
     "soft start": {"w": "Turns the output on with a gradual voltage ramp.", "h": "Sets 0 V, enables the output and raises the voltage to V set over “Ramp time”.", "t": "When soft start is enabled on the home page, the card power button uses this mode."},
     "cutoff": {"w": "Turns the output off when charge current drops to a small value — a sign the battery is full.", "h": "Works only in CV mode: if current stays below “Cutoff current” longer than “Cutoff delay”, the ESP turns the output off. Inactive during soft start.", "t": "Typical for charging: cut-off current 2–5 % of capacity, delay 30–120 s."},
@@ -475,7 +479,7 @@ const DEFAULT_ENTITIES = {
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', auto_pending: 'binary_sensor.xy6020l_auto_pending',
+  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'switch.xy6020l_soft_start_on', auto_pending: 'binary_sensor.xy6020l_auto_pending',
   auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
   session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
 };
@@ -493,7 +497,7 @@ const ENTITY_CODES = {
   output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
   power_on_output: ['switch', ['power-on output'], ['power_on_output']],
   input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
-  auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+  auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['switch', ['soft start on'], ['soft_start_on']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
   input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
   voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
   ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
@@ -508,13 +512,20 @@ const ENTITY_CODES = {
 
 /* Settings page groups by "(Code)" of the entity name */
 const SETTINGS_GROUPS = [
-  ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'clear protection', 'clear and on']],
-  ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay', 'input margin', 'auto restart', 'auto pending', 'restart delay']],
+  ['grp_power', ['auto restart', 'restart delay', 'auto pending', 'input max', 'input margin']],
+  ['grp_prot', ['lvp', 'ovp', 'auto ovp', 'ocp', 'opp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
+  ['grp_auto', ['soft start on', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
   ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
   ['grp_psu', ['key lock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep', 'temp unit', 'reset energy']],
-  ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'link']],
+  ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
   ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
 ];
+/* rows shown only while the switch they belong to is on */
+const SETTINGS_DEPS = {
+  'restart delay': 'auto restart', 'auto pending': 'auto restart',
+  'ramp time': 'soft start on', 'soft start': 'soft start on',
+  'cutoff current': 'cutoff', 'cutoff delay': 'cutoff'
+};
 /* Shown on the home page, not repeated in settings */
 const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
 
@@ -616,3 +627,21 @@ const niceCeil = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.
 const fmtTick = v => { const a = Math.abs(v); return a >= 100 ? v.toFixed(0) : a >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100); };
 const ddmm = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const hhmm = (ms, sec) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${sec ? `:${String(d.getSeconds()).padStart(2, '0')}` : ''}`; };
+
+/* "i" next to the Protection group: what the module is and how to protect it */
+const XY_INFO = {
+  uk: [
+    ['Що це за модуль', 'XY6020L — понижувальний (buck) регульований DC-DC перетворювач із цифровим керуванням і Modbus RTU. Вхід 6–70 В постійного струму, вихід 0–60 В і до 20 А (до ~1200 Вт). Вихідна напруга завжди нижча за вхідну приблизно на 1–2 В і більше під навантаженням. Режими CV (стабілізація напруги) і CC (обмеження струму) перемикаються автоматично.'],
+    ['Що означають захисти', 'LVP — мінімальна вхідна напруга; OVP — максимальна вихідна напруга; OCP — максимальний струм; OPP — максимальна потужність; OTP — перегрів; OHP — ліміт часу роботи; OAH і OWH — ліміт відданої ємності та енергії. Коли поріг перевищено, БЖ вимикає вихід і показує причину, доки захист не скинуть.'],
+    ['Чому раніше було «M0»', 'Пороги захисту зберігаються в наборах пам\'яті. M0 — активний набір, з яким БЖ працює зараз і стартує після подачі живлення; саме його показує цей блок. M1–M9 — збережені програми, вони копіюються в M0 при завантаженні.'],
+    ['Зворотний струм від АКБ', 'Коли до виходу підключено акумулятор, а вхід знеструмлений, АКБ може віддавати струм назад у вихідні кола модуля. Модуль від цього не захищений: можливі розряд АКБ, нагрів і вихід з ладу силових елементів, а при повторній подачі живлення — сильний кидок струму. Між виходом і АКБ ставте діод Шотткі або «ідеальний діод» на MOSFET, розрахований із запасом на ваш струм, та запобіжник біля клеми АКБ. Діод дає невелике падіння напруги — враховуйте його в уставці.'],
+    ['Що ще зробити', 'Запобіжник на вході і на АКБ, перетин дротів під струм, охолодження при струмі понад ~10 А, перевірена полярність перед підключенням. Захисти модуля й ця картка — не заміна BMS акумулятора та апаратних запобіжників.']
+  ],
+  en: [
+    ['What the module is', 'XY6020L is a digitally controlled step-down (buck) DC-DC converter with Modbus RTU. Input 6–70 V DC, output 0–60 V and up to 20 A (about 1200 W). The output is always about 1–2 V below the input, more under load. CV (constant voltage) and CC (current limit) switch automatically.'],
+    ['What the protections mean', 'LVP — minimum input voltage; OVP — maximum output voltage; OCP — maximum current; OPP — maximum power; OTP — overheating; OHP — run time limit; OAH and OWH — delivered capacity and energy limits. When a limit is exceeded the PSU turns the output off and shows the reason until the protection is cleared.'],
+    ['Why it used to say “M0”', 'Protection limits live in memory sets. M0 is the active set the PSU works with now and starts with after power-up; this block shows it. M1–M9 are stored programs copied into M0 when loaded.'],
+    ['Reverse current from a battery', 'With a battery on the output and no input power, the battery can push current back into the module output stage. The module is not protected against this: the battery drains, parts heat up and can fail, and re-applying power can cause a large inrush. Put a Schottky diode or a MOSFET “ideal diode” rated with margin for your current between the output and the battery, and a fuse near the battery terminal. The diode drops some voltage — account for it in the setpoint.'],
+    ['What else to do', 'Fuses on the input and the battery, wire gauge for the current, cooling above about 10 A, check polarity before connecting. Module protections and this card do not replace the battery BMS and hardware fuses.']
+  ]
+};

@@ -1,6 +1,6 @@
 // AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/styles.js ===
-const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;container-type:inline-size;
+const STYLE = `ha-card{display:block;position:relative;overflow:hidden;overflow:clip;border:0;border-radius:32px;width:100%;container-type:inline-size;
   background:#d4e0f0;
   box-shadow:0 16px 40px rgba(40,60,100,.22);
   font-family:system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;
@@ -2675,4 +2675,22 @@ ${(() => { let k = ''; for (let m = 1; m <= 10; m++) for (let i = 0; i < m; i++)
 
 /* the card is hidden (background tab, scrolled away): every animation stops */
 ha-card.anim-paused *,ha-card.anim-paused *::before,ha-card.anim-paused *::after{animation-play-state:paused!important}
+/* settings: fields that belong to a switch sit under it, indented */
+.srow.sdep{padding-left:14px;border-left:2px solid rgba(10,124,255,.25)}
+.srow[hidden]{display:none!important}
+.sgrp-h{display:flex;align-items:center;gap:8px}
+.sgrp-h .sinfo-btn{margin-left:2px}
+.psu-prof-caption.dis{opacity:.55}
+/* back to top */
+.to-top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;width:46px;height:46px;border-radius:50%;border:0;
+  display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);
+  box-shadow:0 6px 18px rgba(0,80,200,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+/* narrow screens: the top navigation stays visible while the page scrolls */
+@media (max-width: 820px){
+  .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+}
+@container (max-width: 760px){
+  .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+}
 `;

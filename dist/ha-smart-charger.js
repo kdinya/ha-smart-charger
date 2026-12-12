@@ -36,7 +36,8 @@
       s_vout: 'Напруга виходу', s_iout: 'Струм виходу', s_pout: 'Потужність', s_vin: 'Вхідна напруга',
       s_tin: 'Температура БЖ (внутр.)', s_tex: 'Температура зовн. датчика', s_tesp: 'Температура ESP32',
       s_ah: 'Ємність за сесію', s_wh: 'Енергія за сесію', s_r: 'Опір навантаження', s_rssi: 'Wi‑Fi сигнал',
-      set_title: 'Налаштування', grp_prot: 'Захист (M0)', grp_auto: 'Автоматика ESP', grp_mem: 'Пам’ять M0–M9',
+      set_title: 'Налаштування', grp_prot: 'Захист', grp_power: 'Подача мережі', grp_auto: 'Автоматика ESP', qp_manual: 'Без профілю', to_top: 'На початок', prot_info: 'Про XY6020L і захист',
+      ss_title: 'Зберегти в слот', ss_name: 'Назва', ss_slot: 'Програма (слот)', ss_save: 'Зберегти', ss_over: 'У {x} вже є профіль «{n}» — його буде замінено.', ss_done: 'Збережено в {x}', ss_snap: 'Збережено з БЖ', grp_mem: 'Пам’ять M0–M9',
       grp_psu: 'Налаштування БЖ', grp_info: 'Інформація про БЖ', grp_esp: 'ESP32', grp_other: 'Інше',
       set_empty: 'Сутності пристрою не знайдено. Перевір, що ESPHome-пристрій доданий у Home Assistant.',
       confirm_title: 'Підтвердження', set_confirm: 'Виконати «{x}»?', set_saved: 'Збережено: {x}', set_press: 'Виконати',
@@ -182,7 +183,8 @@
       s_vout: 'Output voltage', s_iout: 'Output current', s_pout: 'Power', s_vin: 'Input voltage',
       s_tin: 'PSU temperature (internal)', s_tex: 'External probe temperature', s_tesp: 'ESP32 temperature',
       s_ah: 'Session capacity', s_wh: 'Session energy', s_r: 'Load resistance', s_rssi: 'Wi‑Fi signal',
-      set_title: 'Settings', grp_prot: 'Protection (M0)', grp_auto: 'ESP automation', grp_mem: 'Memory M0–M9',
+      set_title: 'Settings', grp_prot: 'Protection', grp_power: 'Mains power', grp_auto: 'ESP automation', qp_manual: 'No profile', to_top: 'Back to top', prot_info: 'About XY6020L and protection',
+      ss_title: 'Save to slot', ss_name: 'Name', ss_slot: 'Program (slot)', ss_save: 'Save', ss_over: '{x} already holds profile “{n}” — it will be replaced.', ss_done: 'Saved to {x}', ss_snap: 'Saved from PSU', grp_mem: 'Memory M0–M9',
       grp_psu: 'PSU settings', grp_info: 'PSU information', grp_esp: 'ESP32', grp_other: 'Other',
       set_empty: 'No device entities found. Check that the ESPHome device is added to Home Assistant.',
       confirm_title: 'Confirm', set_confirm: 'Run “{x}”?', set_saved: 'Saved: {x}', set_press: 'Run',
@@ -342,7 +344,7 @@
     'owh': 'OWH energy limit (OWH)', 'otp': 'OTP max. temperature (OTP)', 'ramp time': 'Soft start duration (Ramp time)',
     'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
     'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
-    'soft start': 'Soft start', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
+    'soft start': 'Soft start', 'soft start on': 'Soft start on output turn-on (Soft start on)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
     'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
     'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
     'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
@@ -371,6 +373,7 @@
       "clear protection": {"w": "Скидання аварії після спрацювання захисту (OVP, OCP, OPP, OTP, LVP тощо).", "h": "Знімає прапорець аварії в БЖ. Вихід після цього залишається вимкненим — увімкніть його окремо.", "t": "Спершу з’ясуйте причину аварії (вона показана в статусі), інакше захист спрацює знову."},
       "clear and on": {"w": "Скидання аварії та одразу повторне ввімкнення виходу.", "h": "Одна дія замість двох: знімає прапорець захисту і вмикає вихід.", "x": "Використовуйте лише якщо впевнені, що причину аварії усунуто."},
       "auto ovp": {"w": "Автоматичне підняття порогу OVP, коли ви встановлюєте нову напругу.", "h": "Якщо нова уставка V set підходить до OVP ближче ніж на 0,8 В, ESP спершу піднімає OVP до «уставка + 0,8 В» (максимум 62 В). Поріг лише піднімається, автоматично не знижується. Без цього БЖ відмовився б прийняти уставку вище OVP.", "t": "Зручно лишати увімкненим. Вимкніть, якщо хочете, щоб OVP завжди був строго таким, як ви його задали."},
+      "soft start on": {"w": "Вмикати вихід з плавним наростанням напруги.", "h": "Коли увімкнено, кнопка живлення картки і «Авто» після подачі мережі вмикають вихід через плавний старт: напруга росте від 0 до V set за «Плавний старт, тривалість».", "t": "Для навантажень з великими конденсаторами, двигунів і LED-драйверів. Для заряджання АКБ зазвичай не потрібен — струм і так обмежує I set."},
       "ramp time": {"w": "Тривалість плавного старту в секундах (1–120 с, типово 5 с).", "h": "Під час плавного старту напруга на виході піднімається від 0 до уставки поступово, кроками кожні 0,5 с.", "t": "Корисно для навантажень з великими конденсаторами, двигунів і LED-драйверів — зменшує кидок струму при ввімкненні."},
       "soft start": {"w": "Увімкнення виходу з плавним наростанням напруги.", "h": "Встановлює напругу 0 В, вмикає вихід і за час «Плавний старт, тривалість» піднімає напругу до уставки V set.", "t": "Якщо на головній увімкнено плавний старт, кнопка живлення картки використовує саме цей режим."},
       "cutoff": {"w": "Автоматичне вимкнення виходу, коли струм заряду впав до малого значення — ознака того, що акумулятор заряджений.", "h": "Працює лише в режимі CV: якщо струм тримається нижче «Струму відсічки» довше за «Затримку відсічки», ESP вимикає вихід. Під час плавного старту не діє.", "t": "Типово для заряду: струм відсічки 2–5 % від ємності АКБ (для 60 А·г — 1,2–3 А; менше значення дає повніший заряд), затримка 30–120 с."},
@@ -425,6 +428,7 @@
       "clear protection": {"w": "Clears a fault after a protection trip (OVP, OCP, OPP, OTP, LVP etc.).", "h": "Resets the fault flag in the PSU. The output stays off afterwards — turn it on separately.", "t": "Find the cause first (shown in the status), otherwise the protection will trip again."},
       "clear and on": {"w": "Clears the fault and turns the output back on.", "h": "One action instead of two: resets the protection flag and enables the output.", "x": "Use only when you are sure the cause has been fixed."},
       "auto ovp": {"w": "Automatically raises OVP when you set a new voltage.", "h": "If a new V set comes within 0.8 V of OVP, the ESP first raises OVP to “setpoint + 0.8 V” (max 62 V). OVP is only raised, never lowered automatically. Without it the PSU would reject a setpoint above OVP.", "t": "Convenient to keep on. Turn off if OVP must always stay exactly as you set it."},
+      "soft start on": {"w": "Turns the output on with a gradual voltage ramp.", "h": "When on, the card power button and “Auto” after mains returns turn the output on through soft start: the voltage rises from 0 to V set over “Ramp time”.", "t": "For loads with large capacitors, motors and LED drivers. Usually not needed for battery charging — I set already limits the current."},
       "ramp time": {"w": "Soft start duration in seconds (1–120 s, default 5 s).", "h": "During soft start the output voltage rises from 0 to the setpoint gradually, in steps every 0.5 s.", "t": "Useful for loads with large capacitors, motors and LED drivers — reduces inrush current."},
       "soft start": {"w": "Turns the output on with a gradual voltage ramp.", "h": "Sets 0 V, enables the output and raises the voltage to V set over “Ramp time”.", "t": "When soft start is enabled on the home page, the card power button uses this mode."},
       "cutoff": {"w": "Turns the output off when charge current drops to a small value — a sign the battery is full.", "h": "Works only in CV mode: if current stays below “Cutoff current” longer than “Cutoff delay”, the ESP turns the output off. Inactive during soft start.", "t": "Typical for charging: cut-off current 2–5 % of capacity, delay 30–120 s."},
@@ -485,7 +489,7 @@
     cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
     cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
     vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-    input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', auto_pending: 'binary_sensor.xy6020l_auto_pending',
+    input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'switch.xy6020l_soft_start_on', auto_pending: 'binary_sensor.xy6020l_auto_pending',
     auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
     session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
   };
@@ -503,7 +507,7 @@
     output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
     power_on_output: ['switch', ['power-on output'], ['power_on_output']],
     input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
-    auto_restart: ['switch', ['auto restart'], ['auto_restart']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+    auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['switch', ['soft start on'], ['soft_start_on']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
     input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
     voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
     ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
@@ -518,13 +522,20 @@
 
   /* Settings page groups by "(Code)" of the entity name */
   const SETTINGS_GROUPS = [
-    ['grp_prot', ['lvp', 'ovp', 'ocp', 'opp', 'ohp h', 'ohp m', 'oah', 'owh', 'otp', 'clear protection', 'clear and on']],
-    ['grp_auto', ['auto ovp', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay', 'input margin', 'auto restart', 'auto pending', 'restart delay']],
+    ['grp_power', ['auto restart', 'restart delay', 'auto pending', 'input max', 'input margin']],
+    ['grp_prot', ['lvp', 'ovp', 'auto ovp', 'ocp', 'opp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
+    ['grp_auto', ['soft start on', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
     ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
     ['grp_psu', ['key lock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep', 'temp unit', 'reset energy']],
-    ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'link']],
+    ['grp_info', ['model', 'fw', 't in offset', 't ext offset', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
     ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
   ];
+  /* rows shown only while the switch they belong to is on */
+  const SETTINGS_DEPS = {
+    'restart delay': 'auto restart', 'auto pending': 'auto restart',
+    'ramp time': 'soft start on', 'soft start': 'soft start on',
+    'cutoff current': 'cutoff', 'cutoff delay': 'cutoff'
+  };
   /* Shown on the home page, not repeated in settings */
   const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
 
@@ -627,11 +638,29 @@
   const ddmm = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const hhmm = (ms, sec) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${sec ? `:${String(d.getSeconds()).padStart(2, '0')}` : ''}`; };
 
+  /* "i" next to the Protection group: what the module is and how to protect it */
+  const XY_INFO = {
+    uk: [
+      ['Що це за модуль', 'XY6020L — понижувальний (buck) регульований DC-DC перетворювач із цифровим керуванням і Modbus RTU. Вхід 6–70 В постійного струму, вихід 0–60 В і до 20 А (до ~1200 Вт). Вихідна напруга завжди нижча за вхідну приблизно на 1–2 В і більше під навантаженням. Режими CV (стабілізація напруги) і CC (обмеження струму) перемикаються автоматично.'],
+      ['Що означають захисти', 'LVP — мінімальна вхідна напруга; OVP — максимальна вихідна напруга; OCP — максимальний струм; OPP — максимальна потужність; OTP — перегрів; OHP — ліміт часу роботи; OAH і OWH — ліміт відданої ємності та енергії. Коли поріг перевищено, БЖ вимикає вихід і показує причину, доки захист не скинуть.'],
+      ['Чому раніше було «M0»', 'Пороги захисту зберігаються в наборах пам\'яті. M0 — активний набір, з яким БЖ працює зараз і стартує після подачі живлення; саме його показує цей блок. M1–M9 — збережені програми, вони копіюються в M0 при завантаженні.'],
+      ['Зворотний струм від АКБ', 'Коли до виходу підключено акумулятор, а вхід знеструмлений, АКБ може віддавати струм назад у вихідні кола модуля. Модуль від цього не захищений: можливі розряд АКБ, нагрів і вихід з ладу силових елементів, а при повторній подачі живлення — сильний кидок струму. Між виходом і АКБ ставте діод Шотткі або «ідеальний діод» на MOSFET, розрахований із запасом на ваш струм, та запобіжник біля клеми АКБ. Діод дає невелике падіння напруги — враховуйте його в уставці.'],
+      ['Що ще зробити', 'Запобіжник на вході і на АКБ, перетин дротів під струм, охолодження при струмі понад ~10 А, перевірена полярність перед підключенням. Захисти модуля й ця картка — не заміна BMS акумулятора та апаратних запобіжників.']
+    ],
+    en: [
+      ['What the module is', 'XY6020L is a digitally controlled step-down (buck) DC-DC converter with Modbus RTU. Input 6–70 V DC, output 0–60 V and up to 20 A (about 1200 W). The output is always about 1–2 V below the input, more under load. CV (constant voltage) and CC (current limit) switch automatically.'],
+      ['What the protections mean', 'LVP — minimum input voltage; OVP — maximum output voltage; OCP — maximum current; OPP — maximum power; OTP — overheating; OHP — run time limit; OAH and OWH — delivered capacity and energy limits. When a limit is exceeded the PSU turns the output off and shows the reason until the protection is cleared.'],
+      ['Why it used to say “M0”', 'Protection limits live in memory sets. M0 is the active set the PSU works with now and starts with after power-up; this block shows it. M1–M9 are stored programs copied into M0 when loaded.'],
+      ['Reverse current from a battery', 'With a battery on the output and no input power, the battery can push current back into the module output stage. The module is not protected against this: the battery drains, parts heat up and can fail, and re-applying power can cause a large inrush. Put a Schottky diode or a MOSFET “ideal diode” rated with margin for your current between the output and the battery, and a fuse near the battery terminal. The diode drops some voltage — account for it in the setpoint.'],
+      ['What else to do', 'Fuses on the input and the battery, wire gauge for the current, cooling above about 10 A, check polarity before connecting. Module protections and this card do not replace the battery BMS and hardware fuses.']
+    ]
+  };
+
 
   // === Module: styles.js ===
   // AI NOTICE: Read AGENTS.md before making any changes.
   // === Module: src/styles.js ===
-  const STYLE = `ha-card{display:block;position:relative;overflow:hidden;border:0;border-radius:32px;width:100%;container-type:inline-size;
+  const STYLE = `ha-card{display:block;position:relative;overflow:hidden;overflow:clip;border:0;border-radius:32px;width:100%;container-type:inline-size;
     background:#d4e0f0;
     box-shadow:0 16px 40px rgba(40,60,100,.22);
     font-family:system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;
@@ -3306,6 +3335,24 @@
 
   /* the card is hidden (background tab, scrolled away): every animation stops */
   ha-card.anim-paused *,ha-card.anim-paused *::before,ha-card.anim-paused *::after{animation-play-state:paused!important}
+  /* settings: fields that belong to a switch sit under it, indented */
+  .srow.sdep{padding-left:14px;border-left:2px solid rgba(10,124,255,.25)}
+  .srow[hidden]{display:none!important}
+  .sgrp-h{display:flex;align-items:center;gap:8px}
+  .sgrp-h .sinfo-btn{margin-left:2px}
+  .psu-prof-caption.dis{opacity:.55}
+  /* back to top */
+  .to-top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;width:46px;height:46px;border-radius:50%;border:0;
+    display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);
+    box-shadow:0 6px 18px rgba(0,80,200,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
+  .to-top.show{opacity:1;transform:none;pointer-events:auto}
+  /* narrow screens: the top navigation stays visible while the page scrolls */
+  @media (max-width: 820px){
+    .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+  }
+  @container (max-width: 760px){
+    .side{position:sticky;top:calc(var(--header-height,56px) + env(safe-area-inset-top,0px));z-index:6}
+  }
   `;
 
 
@@ -4181,6 +4228,20 @@
         window.addEventListener('pointercancel', this._dragEndFn(), true);
       }
       if (this._built) this._observeLayout();
+      /* "to top" button: appears while the page is scrolled up after scrolling down far enough,
+         hides while scrolling down and near the top. Home Assistant scrolls either the window or a
+         view container, so the scrolling element is taken from the event. */
+      window.removeEventListener('scroll', this._scrollFn, true);
+      this._scrollFn = e => {
+        const el = e.target && e.target.nodeType === 1 ? e.target : (document.scrollingElement || document.documentElement);
+        if (!el.contains || !(el.contains(this) || el === document.scrollingElement || el === document.documentElement)) return;
+        const y = el.scrollTop || 0, last = this._scrollY ?? y; this._scrollY = y; this._scrollEl = el;
+        const btn = this._r.toTop; if (!btn) return;
+        let show = btn.classList.contains('show');
+        if (y < 300) show = false; else if (y < last - 6) show = true; else if (y > last + 6) show = false;
+        btn.classList.toggle('show', show);
+      };
+      window.addEventListener('scroll', this._scrollFn, { capture: true, passive: true });
       /* ha-bms-ble-card may be loaded after this card: refresh the Battery tab once it is defined */
       if (typeof customElements !== 'undefined' && customElements.whenDefined) {
         customElements.whenDefined(BMS_CARD_TAG).then(() => { this._batSig = ''; if (this._page === 'battery') this._renderBattery(); }).catch(() => {});
@@ -4194,6 +4255,7 @@
         window.removeEventListener('pointercancel', this._dragEnd, true);
       }
       document.removeEventListener('pointerdown', this._docDown, true);
+      if (this._scrollFn) window.removeEventListener('scroll', this._scrollFn, true);
       if (this._visFn) document.removeEventListener('visibilitychange', this._visFn);
       this._io?.disconnect(); this._io = null; this._inView = undefined;
       this._ro_obs?.disconnect(); this._ro_obs = null;
@@ -4684,7 +4746,7 @@
     </div>
     </main></div></div>
     <div class="modal" data-r="modal"></div><div class="c-dropdown-popover" data-r="dropPopover"></div><div class="toast" data-r="toast" role="status"></div>
-  </ha-card>`;
+  </ha-card><button type="button" class="to-top" data-action="to-top" data-r="toTop" aria-label="${esc(t('to_top'))}" title="${esc(t('to_top'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 5.6 4.3 13.3l1.4 1.4L11 9.4V20h2V9.4l5.3 5.3 1.4-1.4z"/></svg></button>`;
 
       this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
       this.shadowRoot.querySelectorAll('[data-r]').forEach(el => { this._r[el.dataset.r] = el; });
@@ -4864,6 +4926,10 @@
           return this._closeModal();
         }
         case 'param-info': return this._showParamInfo(el.dataset.code, el.dataset.eid);
+        case 'xy-info': return this._showXyInfo();
+        case 'ss-slot': return this._ssSlotDrop(el);
+        case 'ss-save': return this._ssSave();
+        case 'to-top': return this._toTop();
         case 'vminus': return this._step('voltage_set', 'v', -1);
         case 'vplus': return this._step('voltage_set', 'v', 1);
         case 'iminus': return this._step('current_set', 'i', -1);
@@ -4940,7 +5006,8 @@
           this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
         }
       }
-      if (this._soft && this._ok('soft_start')) return this._press('soft_start');
+      const soft = this._ok('soft_start_on') ? this._raw('soft_start_on') === 'on' : this._soft;
+      if (soft && this._ok('soft_start')) return this._press('soft_start');
       const id = this._ent('output'); if (!id) return;
       return this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
     }
@@ -5284,14 +5351,10 @@
       this._css(r.fanRot, '--fs', `${spd}s`);
 
       /* Active profile resolution */
-      const activeProf = this._profile;
-      let profSlot = '';
-      let profName = '';
-      if (activeProf) {
-        const pr = this._profiles().find(x => x.name === activeProf.label || x.slot === activeProf.slot);
-        profSlot = activeProf.slot || pr?.slot || 'M0';
-        profName = activeProf.label || pr?.name || '';
-      }
+      const matchProf = this._matchedProfile();
+      const activeProf = matchProf ? this._profile : null;
+      const profSlot = matchProf ? matchProf.slot : '';
+      const profName = matchProf ? matchProf.name : '';
 
       /* PSU display + gauges */
       updatePsu3D(this.shadowRoot, {
@@ -5308,7 +5371,7 @@
       });
 
       if (r.psuProfText) {
-        const txt = activeProf && (profSlot || profName) ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t('qp_none');
+        const txt = matchProf ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t(this._profiles().length ? 'qp_manual' : 'qp_none');
         this._txt(r.psuProfText, txt);
       }
       this._updateKeyLock(s);
@@ -6054,8 +6117,15 @@
         const groups = {};
         for (const id of ids) { const g = this._groupOf(id); if (g) (groups[g] = groups[g] || []).push(id); }
         const order = [...SETTINGS_GROUPS.map(x => x[0]), 'grp_other'].filter(g => groups[g]?.length);
-        body.innerHTML = order.length ? order.map(g => `<div class="glass sgrp"><h3>${esc(this._t(g))}</h3>` +
-          groups[g].sort((a, b) => this._domRank(a) - this._domRank(b)).map(id => this._setRow(id)).join('') + '</div>').join('')
+        /* rows follow the order of SETTINGS_GROUPS, so a switch stays next to the fields it controls */
+        const codeOf = id => this._code(this._hass.states[id]?.attributes?.friendly_name) || '';
+        const byCode = {}; ids.forEach(id => { const c = codeOf(id); if (c && !byCode[c]) byCode[c] = id; });
+        const rank = (g, id) => { const l = (SETTINGS_GROUPS.find(x => x[0] === g) || [, []])[1], n = l.indexOf(codeOf(id)); return n < 0 ? 100 + this._domRank(id) : n; };
+        const head = g => g === 'grp_prot'
+          ? `<h3 class="sgrp-h">${esc(this._t(g))}<button class="sinfo-btn" data-action="xy-info" aria-label="${esc(this._t('prot_info'))}" title="${esc(this._t('prot_info'))}">i</button></h3>`
+          : `<h3>${esc(this._t(g))}</h3>`;
+        body.innerHTML = order.length ? order.map(g => `<div class="glass sgrp">${head(g)}` +
+          groups[g].sort((a, b) => rank(g, a) - rank(g, b)).map(id => this._setRow(id, byCode[SETTINGS_DEPS[codeOf(id)]] || '')).join('') + '</div>').join('')
           : `<div class="glass sgrp"><p class="sempty">${esc(this._t('set_empty'))}</p></div>`;
       }
       const active = this.shadowRoot.activeElement;
@@ -6092,9 +6162,13 @@
           this._txt(el, bad ? '—' : `${this._stateText(st.state)}${u ? ` ${u}` : ''}`);
         }
       });
+      body.querySelectorAll('[data-dep]').forEach(row => {
+        const hide = !!this._hass.states[row.dataset.dep] && this._eff(row.dataset.dep) !== 'on';
+        if (row.hidden !== hide) row.hidden = hide;
+      });
     }
     _domRank(id) { return { number: 0, select: 1, switch: 2, button: 3, sensor: 4, binary_sensor: 5 }[id.split('.')[0]] ?? 6; }
-    _setRow(id) {
+    _setRow(id, dep = '') {
       const st = this._hass.states[id], dom = id.split('.')[0], a = st.attributes || {}, name = esc(this._entName(id));
       const fn = String(a.friendly_name || '').toLowerCase();
       const code = this._code(fn) || id.split('.')[1] || '';
@@ -6114,7 +6188,7 @@
         ctl = `<b class="sval" data-eid="${id}">—</b>`;
       }
       const infoBtn = `<button class="sinfo-btn" data-action="param-info" data-code="${esc(code)}" data-eid="${id}" aria-label="Info">i</button>`;
-      return `<div class="srow"><span class="sname">${name}</span><div class="srow-right"><span class="sctl">${ctl}</span>${infoBtn}</div></div>`;
+      return `<div class="srow${dep ? ' sdep' : ''}"${dep ? ` data-dep="${esc(dep)}"` : ''}><span class="sname">${name}</span><div class="srow-right"><span class="sctl">${ctl}</span>${infoBtn}</div></div>`;
     }
 
     _paramDesc(code, id) {
@@ -6243,8 +6317,79 @@
         this._toast(this._t('toast_err'));
       });
     }
+    _toTop() {
+      const el = this._scrollEl || document.scrollingElement || document.documentElement;
+      if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo?.({ top: 0, behavior: 'smooth' });
+      this._r.toTop?.classList.remove('show');
+    }
+    _showXyInfo() {
+      const secs = XY_INFO[this._lang] || XY_INFO.uk, t = k => this._t(k);
+      this._r.modal.innerHTML = `<div class="mcard" role="document">
+        <div class="mhead"><h3>ℹ️ ${esc(t('prot_info'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+        <div class="param-info-body">${secs.map(([h, x], n) => `<div class="pi-sec ${n === 3 ? 'x' : 'w'}"><h5>${esc(h)}</h5><p>${esc(x)}</p></div>`).join('')}</div>
+        <div class="mfoot" style="justify-content:flex-end;"><button class="primary" data-action="modal-close">${esc(t('close'))}</button></div></div>`;
+      this._showModal();
+    }
+    /* "Save to slot": name and program number, then the current PSU settings are written into that memory slot
+       and remembered as a card profile */
+    _openSaveSlot() {
+      const t = (k, p) => this._t(k, p), slots = this._slots();
+      const cur = String(this._raw('mem_slot') || '');
+      this._ss = { slot: slots.includes(cur) && cur !== 'M0' ? cur : (slots.find(x => x !== 'M0' && !this._profiles().some(p => p.slot === x)) || slots[1] || slots[0]) };
+      const old = this._profiles().find(x => x.slot === this._ss.slot);
+      this._r.modal.innerHTML = `<div class="mcard" role="document">
+        <div class="mhead"><h3>${esc(t('ss_title'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+        <div class="fields">
+          <label>${esc(t('ss_name'))}<input type="text" maxlength="40" data-r="ssName" value="${esc(old?.name || '')}" placeholder="${esc(`${t('pf_default')} ${this._ss.slot}`)}"></label>
+          <label>${esc(t('ss_slot'))}<button type="button" class="c-select-btn" data-action="ss-slot"><span class="c-select-val" data-r="ssSlot">${esc(this._ss.slot)}</span><span class="c-select-arrow">${ICON.chevronDown}</span></button></label>
+        </div>
+        <p class="phint" data-r="ssOver"></p>
+        <div class="mfoot" style="justify-content:flex-end; gap:10px;"><button data-action="modal-close">${esc(t('cancel'))}</button>
+          <button class="primary" data-action="ss-save">${esc(t('ss_save'))}</button></div></div>`;
+      this._showModal();
+      this._ssRefresh();
+    }
+    _ssRefresh() {
+      const m = this._r.modal; if (!m || !this._ss) return;
+      const old = this._profiles().find(x => x.slot === this._ss.slot);
+      const v = m.querySelector('[data-r="ssSlot"]'); if (v) v.textContent = this._ss.slot;
+      const o = m.querySelector('[data-r="ssOver"]'); if (o) o.textContent = old ? this._t('ss_over', { x: this._ss.slot, n: old.name }) : '';
+      const nm = m.querySelector('[data-r="ssName"]'); if (nm) nm.placeholder = `${this._t('pf_default')} ${this._ss.slot}`;
+    }
+    _ssSlotDrop(btn) {
+      const slots = this._slots();
+      const items = slots.map(x => { const p = this._profiles().find(y => y.slot === x); return { value: x, label: x, sub: p ? p.name : '' }; });
+      this._openCustomDropdown(btn, items, this._ss?.slot || '', val => { if (this._ss) { this._ss.slot = val; this._ssRefresh(); } }, this._t('ss_slot'));
+    }
+    async _ssSave() {
+      const ss = this._ss; if (!ss || ss.busy) return;
+      const t = (k, p) => this._t(k, p), s = this._state();
+      if (!s.online) return this._toast(t('pm_c_link'));
+      if (!this._memOk()) return this._toast(t('pf_no_mem'));
+      const nmEl = this._r.modal.querySelector('[data-r="ssName"]');
+      const name = String(nmEl?.value || '').trim() || `${t('pf_default')} ${ss.slot}`;
+      ss.busy = true;
+      try {
+        await this._call('select', 'select_option', { entity_id: this._ent('mem_slot'), option: ss.slot });
+        await sleep(400);
+        await this._call('button', 'press', { entity_id: this._ent('mem_save') });
+        const ov = {}; const val = (k, e) => { const n = this._nReal(e); if (Number.isFinite(n)) ov[k] = n; };
+        PM_FIELDS.forEach(f => val(f.k, f.e));
+        this._profiles().filter(x => x.slot === ss.slot).forEach(x => this._profOp({ op: 'del', id: x.id }));
+        const rec = { id: `p${Date.now().toString(36)}`, name, slot: ss.slot, chem: 'life', snap: true, ov, written: true, writtenAt: Date.now() };
+        this._profOp({ op: 'put', rec });
+        this._profile = { label: name, slot: ss.slot, started: null }; this._save('profile', this._profile);
+        this._log(t('ev_slot_saved', { x: `${ss.slot} · ${name}` }));
+        this._closeModal(); this._profSig = '';
+        this._toast(t('ss_done', { x: `${ss.slot} · ${name}` }));
+        this._update();
+      } catch (_) { ss.busy = false; this._toast(t('failed')); }
+      return undefined;
+    }
     _setPress(id) {
       const name = this._entName(id), code = this._code(this._hass?.states?.[id]?.attributes?.friendly_name);
+      if (code === 'save to slot') return this._openSaveSlot();
       if (code === 'refresh') {
         this._call('button', 'press', { entity_id: id }).then(() => this._toast(this._t('set_saved', { x: name })), () => this._toast(this._t('toast_err')));
         return;
@@ -6317,6 +6462,10 @@
     _chemName(chem) { return chem === 'lead' ? this._t('pm_chem_lead') : this._t('pm_chem_life'); }
     _profSummary(pr) {
       const t = k => this._t(k), def = this._chemDef(pr.chem); if (!def) return [];
+      if (pr.snap) {
+        const o = pr.ov || {}, f = (v, d, u) => (Number.isFinite(v) ? `${v.toFixed(d)} ${t(u)}` : '');
+        return [t('ss_snap'), f(o.v, 2, 'v'), f(o.i, 2, 'a'), Number.isFinite(o.ovp) ? `OVP ${o.ovp.toFixed(1)}` : '', Number.isFinite(o.ocp) ? `OCP ${o.ocp.toFixed(1)}` : ''].filter(Boolean);
+      }
       const cfg = def.configs.find(c => c.id === pr.cfg) || def.configs[0];
       const tgt = def.targets.find(c => c.id === pr.target) || def.targets[0];
       const ah = Number(String(pr.ah ?? '').replace(',', '.'));
@@ -6333,8 +6482,8 @@
       const body = this._r.profBody; if (!body) return;
       const t = (k, p) => this._t(k, p), slots = this._slots();
       const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
-      const memOk = this._memOk(), canLoad = memOk && this._avail('mem_recall');
-      const sig = JSON.stringify([slots, list, memOk, canLoad, this._ro]);
+      const memOk = this._memOk(), canLoad = memOk && this._avail('mem_recall'), outOn = !!this._state().on;
+      const sig = JSON.stringify([slots, list, memOk, canLoad, this._ro, outOn]);
       if (sig === this._profSig) return;
       this._profSig = sig;
       const used = new Set(list.map(x => x.slot));
@@ -6344,7 +6493,7 @@
           <div class="pcard-top"><span class="pslot">${esc(pr.slot)}</span><span class="pname">${esc(pr.name)}</span>
             <span class="pstate ${pr.written ? 'ok' : ''}">${esc(t(pr.written ? 'pf_written' : 'pf_not_written', { x: pr.slot }))}</span></div>
           <div class="pmeta">${this._profSummary(pr).map(x => `<span>${esc(x)}</span>`).join('')}</div>
-          ${this._ro ? '' : `<div class="pact">${pr.written && canLoad ? `<button class="pbtn primary" data-action="pf-load" data-id="${esc(pr.id)}">${ICON.check}${esc(t('pf_load'))}</button>` : ''}
+          ${this._ro ? '' : `<div class="pact">${pr.written && canLoad ? `<button class="pbtn primary" data-action="pf-load" data-id="${esc(pr.id)}"${outOn ? ` disabled title="${esc(t('pf_load_off'))}"` : ''}>${ICON.check}${esc(t('pf_load'))}</button>` : ''}
             <button class="pbtn ${pr.written && canLoad ? '' : 'primary'}" data-action="pf-open" data-id="${esc(pr.id)}">${esc(t('pf_edit'))}</button>
             <button class="pbtn danger" data-action="pf-del" data-id="${esc(pr.id)}">${esc(t('pf_del'))}</button></div>`}
         </div>`).join('');
@@ -6568,23 +6717,47 @@
         this._fitBound = null;
       }
     }
+    /* The profile last applied, only while the PSU still holds exactly its values (V, I, OVP, OCP);
+       any change from the panel, the card or Home Assistant hides the program number and name */
+    _profExpect(pr) {
+      if (!pr || !PROFILES[pr.chem]) return null;
+      const prev = this._pm;
+      try {
+        this._pm = { ...pr, ov: { ...(pr.ov || {}) }, rate: pr.rate || this._chemDef(pr.chem).defRate };
+        const def = this._chemDef(pr.chem);
+        if (!def.configs.some(c => c.id === this._pm.cfg)) this._pm.cfg = def.defCfg || def.configs[0].id;
+        if (!def.targets.some(c => c.id === this._pm.target)) this._pm.target = def.defTarget;
+        return this._calc();
+      } catch (_) { return null; } finally { this._pm = prev; }
+    }
+    _matchedProfile() {
+      const a = this._profile; if (!a) return null;
+      const pr = this._profiles().find(x => x.name === a.label && x.slot === a.slot) || this._profiles().find(x => x.name === a.label);
+      if (!pr) return null;
+      const p = this._profExpect(pr); if (!p) return null;
+      const near = (k, v, tol) => !Number.isFinite(v) || !this._ok(k) || Math.abs(this._n(k) - v) <= tol;
+      return near('voltage_set', p.v, 0.011) && near('current_set', p.i, 0.011) && near('ovp', p.ovp, 0.051) && near('ocp', p.ocp, 0.051) ? pr : null;
+    }
     /* quick settings: pick one of the profiles created on the Profiles page */
     _updateQuickProfiles(s) {
       const btn = this._r.qProfBtn, valEl = this._r.qProfVal; if (!btn || !valEl) return;
       const t = (k, p) => this._t(k, p), slots = this._slots();
       const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
-      const cur = list.find(x => this._profile && x.name === this._profile.label);
+      const cur = this._matchedProfile();
       const label = cur ? `${cur.slot} · ${cur.name}` : (list.length ? t('qp_choose') : t('qp_none'));
       if (valEl.textContent !== label) this._txt(valEl, label);
       btn.classList.toggle('act', !!cur);
-      this._prop(btn, 'disabled', !!this._ro || !s.espOnline);
+      this._prop(btn, 'disabled', !!this._ro || !s.espOnline || !!s.on);
+      this._prop(btn, 'title', s.on ? t('pf_load_off') : t('qp_label'));
+      if (this._r.psuProfCaption) this._r.psuProfCaption.classList.toggle('dis', !!s.on);
     }
     _openQuickProfileDropdown(btn) {
       const s = this._state();
       if (this._ro || !s.espOnline) return;
+      if (s.on) return this._toast(this._t('pf_load_off'));
       const t = (k, p) => this._t(k, p), slots = this._slots();
       const list = this._profiles().sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
-      const cur = list.find(x => this._profile && x.name === this._profile.label);
+      const cur = this._matchedProfile();
       const items = list.map(x => ({
         value: x.id,
         label: `${x.slot} · ${x.name}`,
@@ -6602,8 +6775,8 @@
       if (id === '__new') return this._openProfile({});
       const pr = this._profiles().find(x => x.id === id); if (!pr) return;
       const s = this._state(), canLoad = pr.written && this._memOk();
-      if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
       if (s.on) return this._toast(this._t('pf_load_off'));
+      if (!canLoad) return this._openProfile(pr); /* not in module memory yet */
       return this._confirmAsk(this._t('qp_load_q', { x: `${pr.slot} · ${pr.name}` }), this._t('pf_load'), () => this._loadProfile(pr.id), false, this._t('pf_title'));
     }
     _openPmDropdown(btn, k) {

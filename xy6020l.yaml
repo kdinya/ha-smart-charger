@@ -829,6 +829,19 @@ switch:
       sorting_group_id: grp_auto
       sorting_weight: 1
 
+  # Плавний старт при увімкненні: кнопка живлення картки і "Авто" після подачі мережі
+  # вмикають вихід через скрипт soft_start (0 В -> V set за "Плавний старт, тривалість")
+  - platform: template
+    id: soft_start_on
+    name: "Плавний старт при увімкненні (Soft start on)"
+    icon: mdi:chart-line-variant
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_auto
+      sorting_weight: 1
+
   - platform: template
     id: cutoff_enable
     name: "Відсічка по малому струму (Cutoff)"
@@ -1609,8 +1622,9 @@ interval:
               id(protect_event).execute(std::string("Авто заблоковане: нестабільне живлення"));
               return;
             }
-            ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід", vi);
-            id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
+            ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід%s", vi, id(soft_start_on).state ? " плавно" : "");
+            if (id(soft_start_on).state) id(soft_start).execute();
+            else id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
             id(resume_pending) = false;
             id(input_lost) = false;
             id(input_lost_bs).publish_state(false);
