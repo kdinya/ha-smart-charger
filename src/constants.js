@@ -1,6 +1,6 @@
 // AI NOTICE: Read AGENTS.md before making any changes.
 // === Module: src/constants.js ===
-const CARD_VERSION = '2026.12.1-beta';
+const CARD_VERSION = '2026.12.3-beta';
 /* how long a sent command is shown before Home Assistant confirms it, and how long a confirmed
    value is held against a late Modbus read of the old value */
 const PEND_MS = 5000;
@@ -482,7 +482,7 @@ const DEFAULT_ENTITIES = {
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'switch.xy6020l_soft_start_on', auto_pending: 'binary_sensor.xy6020l_auto_pending',
+  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'select.xy6020l_soft_start_mode', key_autolock: 'number.xy6020l_key_autolock', auto_pending: 'binary_sensor.xy6020l_auto_pending',
   auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
   session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
 };
