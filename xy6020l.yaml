@@ -182,6 +182,16 @@ globals:
   - id: ramp_target
     type: float
     initial_value: "0"
+  - id: ramp_target_i
+    type: float
+    initial_value: "0"
+  # 0 - розгін напруги, 1 - розгін струму
+  - id: ramp_kind
+    type: int
+    initial_value: "0"
+  - id: autolock_s
+    type: int
+    initial_value: "0"
   # Час останнього запису уставок: читання, яке вже було в черзі Modbus до запису,
   # не повертає в HA старе значення (уставка не "відскакує" після +/-)
   - id: v_write_ms
@@ -776,17 +786,26 @@ switch:
           then:
             - script.stop: soft_start
             - lambda: |-
-                ESP_LOGI("xy", "Плавний старт перервано, повертаю уставку %.2f В", id(ramp_target));
-                id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
-                    id(xy), 0x0000, (uint16_t) lroundf(id(ramp_target) * 100)));
-                id(v_write_ms) = millis();
-                id(v_set_num).publish_state(id(ramp_target));
+                if (id(ramp_kind)) {
+                  ESP_LOGI("xy", "Плавний старт перервано, повертаю уставку %.2f А", id(ramp_target_i));
+                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                      id(xy), 0x0001, (uint16_t) lroundf(id(ramp_target_i) * 100)));
+                  id(i_write_ms) = millis();
+                  id(i_set_num).publish_state(id(ramp_target_i));
+                } else {
+                  ESP_LOGI("xy", "Плавний старт перервано, повертаю уставку %.2f В", id(ramp_target));
+                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                      id(xy), 0x0000, (uint16_t) lroundf(id(ramp_target) * 100)));
+                  id(v_write_ms) = millis();
+                  id(v_set_num).publish_state(id(ramp_target));
+                }
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 1
 
   - platform: modbus_controller
     modbus_controller_id: xy
+    id: key_lock_sw
     name: "Блокування кнопок (Key lock)"
     icon: mdi:lock
     register_type: holding
@@ -824,19 +843,6 @@ switch:
     icon: mdi:shield-sync
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
-    entity_category: config
-    web_server:
-      sorting_group_id: grp_auto
-      sorting_weight: 1
-
-  # Плавний старт при увімкненні: кнопка живлення картки і "Авто" після подачі мережі
-  # вмикають вихід через скрипт soft_start (0 В -> V set за "Плавний старт, тривалість")
-  - platform: template
-    id: soft_start_on
-    name: "Плавний старт при увімкненні (Soft start on)"
-    icon: mdi:chart-line-variant
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_OFF
     entity_category: config
     web_server:
       sorting_group_id: grp_auto
@@ -884,6 +890,24 @@ switch:
 #  Числа
 # ---------------------------------------------------------------------
 number:
+  # Автоблокування кнопок: через скільки секунд після розблокування ESP знову блокує кнопки БЖ.
+  # 0 - вимкнено (кнопки лишаються розблокованими)
+  - platform: template
+    id: key_autolock
+    name: "Автоблокування кнопок через (Key autolock)"
+    icon: mdi:lock-clock
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 3600
+    step: 5
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_dev
+
   # Уставка напруги: через template, щоб перед записом за потреби підняти OVP
   # (БЖ вмикає OVP, якщо V-SET вище за поріг OVP)
   - platform: template
@@ -1269,6 +1293,22 @@ number:
 #  Вибір
 # ---------------------------------------------------------------------
 select:
+  # Плавний старт при увімкненні виходу (кнопка живлення картки, "Авто" після подачі мережі):
+  # "Напруга" - V від 0 до V set (конденсатори, двигуни, LED-драйвери, лабораторний БЖ);
+  # "Струм" - I від 0 до I set (заряд АКБ: без кидка струму в момент підключення)
+  - platform: template
+    id: soft_start_mode
+    name: "Плавний старт при увімкненні (Soft start mode)"
+    icon: mdi:chart-line-variant
+    options: ["Вимкнено", "Напруга", "Струм"]
+    initial_option: "Вимкнено"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_auto
+      sorting_weight: 1
+
   - platform: modbus_controller
     modbus_controller_id: xy
     name: "Одиниці температури (Temp unit)"
@@ -1330,7 +1370,7 @@ button:
       sorting_weight: 31
 
   - platform: template
-    name: "Плавний старт (Soft start)"
+    name: "Запустити плавний старт (Soft start)"
     icon: mdi:chart-line-variant
     on_press:
       - script.execute: soft_start
@@ -1413,27 +1453,37 @@ button:
 #  Скрипти й автоматика
 # ---------------------------------------------------------------------
 script:
-  # Плавний старт: вихід з 0 В до уставки за "Плавний старт, тривалість"
+  # Плавний старт: напруга (0 В -> V set) або струм (0 А -> I set) за "Плавний старт, тривалість".
+  # Ручний запуск кнопкою при режимі "Вимкнено" розганяє напругу.
   - id: soft_start
     mode: restart
     then:
       - lambda: |-
+          id(ramp_kind) = id(soft_start_mode).active_index().value_or(0) == 2 ? 1 : 0;
           id(ramp_target) = id(v_set_num).state;
-          ESP_LOGI("xy", "Плавний старт до %.2f В за %.0f c", id(ramp_target), id(ramp_time).state);
-          id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0000, 0));
+          id(ramp_target_i) = id(i_set_num).state;
+          ESP_LOGI("xy", "Плавний старт (%s) за %.0f c", id(ramp_kind) ? "струм" : "напруга", id(ramp_time).state);
+          id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+              id(xy), id(ramp_kind) ? 0x0001 : 0x0000, 0));
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
           // проміжні значення розгону не повертаються в HA як нова уставка
-          id(v_write_ms) = millis();
+          if (id(ramp_kind)) id(i_write_ms) = millis(); else id(v_write_ms) = millis();
       - repeat:
           count: !lambda "return std::max(1, (int) (id(ramp_time).state * 2));"
           then:
             - delay: 500ms
             - lambda: |-
                 int steps = std::max(1, (int) (id(ramp_time).state * 2));
-                float v = id(ramp_target) * (float) (iteration + 1) / (float) steps;
-                id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
-                    id(xy), 0x0000, (uint16_t) lroundf(v * 100)));
-                id(v_write_ms) = millis();
+                float k = (float) (iteration + 1) / (float) steps;
+                if (id(ramp_kind)) {
+                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                      id(xy), 0x0001, (uint16_t) lroundf(id(ramp_target_i) * k * 100)));
+                  id(i_write_ms) = millis();
+                } else {
+                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                      id(xy), 0x0000, (uint16_t) lroundf(id(ramp_target) * k * 100)));
+                  id(v_write_ms) = millis();
+                }
 
   # Подія в Home Assistant при спрацюванні захисту
   # (в HA: тригер "Подія" -> esphome.xy6020l_protection)
@@ -1448,6 +1498,18 @@ script:
             reason: !lambda return reason;
 
 interval:
+  # Автоблокування кнопок БЖ
+  - interval: 1s
+    then:
+      - lambda: |-
+          int d = (int) id(key_autolock).state;
+          if (d <= 0 || std::isnan(id(key_autolock).state) || id(key_lock_sw).state) { id(autolock_s) = 0; return; }
+          if (++id(autolock_s) >= d) {
+            id(autolock_s) = 0;
+            ESP_LOGI("xy", "Автоблокування кнопок");
+            id(key_lock_sw).turn_on();
+          }
+
   # Автозатемнення: якщо "Затемнення через" секунд не змінювались уставки, вихід чи стан захисту
   # (з панелі БЖ, HA або картки), підсвітка йде на "Яскравість у простої"; при будь-якій зміні
   # повертається "Яскравість підсвітки". Натискання на панелі, що нічого не змінюють
@@ -1622,8 +1684,8 @@ interval:
               id(protect_event).execute(std::string("Авто заблоковане: нестабільне живлення"));
               return;
             }
-            ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід%s", vi, id(soft_start_on).state ? " плавно" : "");
-            if (id(soft_start_on).state) id(soft_start).execute();
+            ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід%s", vi, id(soft_start_mode).active_index().value_or(0) ? " плавно" : "");
+            if (id(soft_start_mode).active_index().value_or(0)) id(soft_start).execute();
             else id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
             id(resume_pending) = false;
             id(input_lost) = false;
