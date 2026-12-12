@@ -129,8 +129,10 @@ class HaSmartChargerCard extends HTMLElement {
        view container, so the scrolling element is taken from the event. */
     window.removeEventListener('scroll', this._scrollFn, true);
     this._scrollFn = e => {
-      const el = e.target && e.target.nodeType === 1 ? e.target : (document.scrollingElement || document.documentElement);
-      if (!el.contains || !(el.contains(this) || el === document.scrollingElement || el === document.documentElement)) return;
+      const el = e.currentTarget && e.currentTarget.nodeType === 1 ? e.currentTarget
+        : (e.target && e.target.nodeType === 1 ? e.target : (document.scrollingElement || document.documentElement));
+      if (!el.contains || !(el.contains(this) || this.shadowRoot.contains(el) || el === document.scrollingElement || el === document.documentElement)) return;
+      if (el.classList?.contains('page') && !el.classList.contains('act')) return;
       const y = el.scrollTop || 0, last = this._scrollY ?? y; this._scrollY = y; this._scrollEl = el;
       const btn = this._r.toTop; if (!btn) return;
       let show = btn.classList.contains('show');
@@ -568,6 +570,7 @@ class HaSmartChargerCard extends HTMLElement {
             <div class="prot-card-title-row">
               <span class="prot-card-icon">${ICON.shield}</span>
               <span class="prot-card-title">${esc(t('protections'))}</span>
+              <button type="button" class="sinfo-btn" data-action="xy-info" aria-label="${esc(t('prot_info'))}" title="${esc(t('prot_info'))}">i</button>
             </div>
             <span class="prot-card-actions">
               <button class="prot-reset-btn" data-action="prot-reset" data-r="protResetBtn" hidden title="${esc(t('reset_prot'))}">${esc(t('reset_prot_short'))}</button>
@@ -646,6 +649,8 @@ class HaSmartChargerCard extends HTMLElement {
 
     this._r = {}; this._pm = null; this._protSig = null; this._setSig = ''; this._cSelSig = '';
     this.shadowRoot.querySelectorAll('[data-r]').forEach(el => { this._r[el.dataset.r] = el; });
+    /* pages scroll inside the card (the top panel stays put): the "to top" button follows the active page */
+    this.shadowRoot.querySelectorAll('.page').forEach(pg => pg.addEventListener('scroll', e => this._scrollFn?.(e), { passive: true }));
     this._r.haCard = this.shadowRoot.querySelector('ha-card');
     this._r.gvArc = this.shadowRoot.querySelector('[data-r="gvArc"]');
     this._r.gaArc = this.shadowRoot.querySelector('[data-r="gaArc"]');
@@ -902,7 +907,7 @@ class HaSmartChargerCard extends HTMLElement {
         this._call('switch', 'turn_on', { entity_id: this._ent('key_lock') }).catch(() => {});
       }
     }
-    const soft = this._ok('soft_start_on') ? this._raw('soft_start_on') === 'on' : this._soft;
+    const soft = this._ok('soft_start_on') ? !['Вимкнено', 'off', 'unknown', 'unavailable'].includes(String(this._raw('soft_start_on'))) : this._soft;
     if (soft && this._ok('soft_start')) return this._press('soft_start');
     const id = this._ent('output'); if (!id) return;
     return this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
@@ -1133,6 +1138,7 @@ class HaSmartChargerCard extends HTMLElement {
     return this._showPage(go);
   }
   _showPage(page) {
+    this._r.toTop?.classList.remove('show'); this._scrollY = 0;
     this._page = ['home', 'charts', 'profiles', 'settings', 'battery'].includes(page) ? page : 'home';
     if (this._page === 'profiles') this._ensureProfiles(true);
     this.shadowRoot.querySelectorAll('.page').forEach(el => el.classList.toggle('act', el.dataset.page === this._page));
@@ -2017,9 +2023,7 @@ class HaSmartChargerCard extends HTMLElement {
       const codeOf = id => this._code(this._hass.states[id]?.attributes?.friendly_name) || '';
       const byCode = {}; ids.forEach(id => { const c = codeOf(id); if (c && !byCode[c]) byCode[c] = id; });
       const rank = (g, id) => { const l = (SETTINGS_GROUPS.find(x => x[0] === g) || [, []])[1], n = l.indexOf(codeOf(id)); return n < 0 ? 100 + this._domRank(id) : n; };
-      const head = g => g === 'grp_prot'
-        ? `<h3 class="sgrp-h">${esc(this._t(g))}<button class="sinfo-btn" data-action="xy-info" aria-label="${esc(this._t('prot_info'))}" title="${esc(this._t('prot_info'))}">i</button></h3>`
-        : `<h3>${esc(this._t(g))}</h3>`;
+      const head = g => `<h3>${esc(this._t(g))}</h3>`;
       body.innerHTML = order.length ? order.map(g => `<div class="glass sgrp">${head(g)}` +
         groups[g].sort((a, b) => rank(g, a) - rank(g, b)).map(id => this._setRow(id, byCode[SETTINGS_DEPS[codeOf(id)]] || '')).join('') + '</div>').join('')
         : `<div class="glass sgrp"><p class="sempty">${esc(this._t('set_empty'))}</p></div>`;
@@ -2059,7 +2063,7 @@ class HaSmartChargerCard extends HTMLElement {
       }
     });
     body.querySelectorAll('[data-dep]').forEach(row => {
-      const hide = !!this._hass.states[row.dataset.dep] && this._eff(row.dataset.dep) !== 'on';
+      const dv = this._eff(row.dataset.dep), hide = !!this._hass.states[row.dataset.dep] && (dv === 'off' || dv === 'Вимкнено');
       if (row.hidden !== hide) row.hidden = hide;
     });
   }
@@ -2214,8 +2218,10 @@ class HaSmartChargerCard extends HTMLElement {
     });
   }
   _toTop() {
+    const pg = this.shadowRoot.querySelector('.page.act');
+    if (pg && pg.scrollTop > 0) pg.scrollTo({ top: 0, behavior: 'smooth' });
     const el = this._scrollEl || document.scrollingElement || document.documentElement;
-    if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
+    if (el && el !== pg && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
     this._r.toTop?.classList.remove('show');
   }
@@ -2223,7 +2229,7 @@ class HaSmartChargerCard extends HTMLElement {
     const secs = XY_INFO[this._lang] || XY_INFO.uk, t = k => this._t(k);
     this._r.modal.innerHTML = `<div class="mcard" role="document">
       <div class="mhead"><h3>ℹ️ ${esc(t('prot_info'))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
-      <div class="param-info-body">${secs.map(([h, x], n) => `<div class="pi-sec ${n === 3 ? 'x' : 'w'}"><h5>${esc(h)}</h5><p>${esc(x)}</p></div>`).join('')}</div>
+      <div class="param-info-body">${secs.map(([h, x], n) => `<div class="pi-sec ${n === 2 ? 'x' : 'w'}"><h5>${esc(h)}</h5><p>${esc(x)}</p></div>`).join('')}</div>
       <div class="mfoot" style="justify-content:flex-end;"><button class="primary" data-action="modal-close">${esc(t('close'))}</button></div></div>`;
     this._showModal();
   }
