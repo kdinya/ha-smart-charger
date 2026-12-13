@@ -957,11 +957,10 @@ class HaSmartChargerCard extends HTMLElement {
         this._update();
       }, false);
     } else {
-      /* locking "Buttons" locks both the PSU buttons and the card V/A sliders */
+      /* "Buttons" controls only the physical PSU buttons; the card V/A sliders lock on their own */
       if (id && this._ok('key_lock')) {
         this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
       } else this._keyLockedLocal = true;
-      this._toggleLock(true);
       this._toast(this._t('toast_module_locked'));
       this._update();
     }

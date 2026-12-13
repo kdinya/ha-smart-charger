@@ -105,8 +105,8 @@
       key_lock_title_on: 'Кнопки модуля заблоковано. Натисни, щоб розблокувати.',
       key_lock_title_off: 'Кнопки модуля розблоковано. Натисни, щоб заблокувати.',
       confirm_unlock_module_title: 'Розблокування кнопок модуля',
-      confirm_unlock_module_msg: 'Розблокувати фізичні кнопки та енкодер на передній панелі БЖ? Повзунки V і A в картці лишаться заблокованими. Зміна параметрів безпосередньо на модулі може вплинути на поточний процес заряду.',
-      toast_module_locked: 'Кнопки БЖ і повзунки V/A заблоковано',
+      confirm_unlock_module_msg: 'Розблокувати фізичні кнопки та енкодер на передній панелі БЖ? Зміна параметрів безпосередньо на модулі може вплинути на поточний процес заряду.',
+      toast_module_locked: 'Кнопки модуля заблоковано',
       toast_module_unlocked: 'Кнопки модуля розблоковано',
       param_current_val: 'Поточне значення',
       param_range: 'Діапазон',
@@ -252,8 +252,8 @@
       key_lock_title_on: 'Module buttons are locked. Tap to unlock.',
       key_lock_title_off: 'Module buttons are unlocked. Tap to lock.',
       confirm_unlock_module_title: 'Unlock Module Buttons',
-      confirm_unlock_module_msg: 'Unlock physical buttons and knob on the PSU front panel? The card V and A sliders stay locked. Directly changing settings on the module may affect the current charging process.',
-      toast_module_locked: 'PSU buttons and V/A sliders locked',
+      confirm_unlock_module_msg: 'Unlock physical buttons and knob on the PSU front panel? Directly changing settings on the module may affect the current charging process.',
+      toast_module_locked: 'Module buttons locked',
       toast_module_unlocked: 'Module buttons unlocked',
       param_current_val: 'Current value',
       param_range: 'Range',
@@ -5070,11 +5070,10 @@
           this._update();
         }, false);
       } else {
-        /* locking "Buttons" locks both the PSU buttons and the card V/A sliders */
+        /* "Buttons" controls only the physical PSU buttons; the card V/A sliders lock on their own */
         if (id && this._ok('key_lock')) {
           this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
         } else this._keyLockedLocal = true;
-        this._toggleLock(true);
         this._toast(this._t('toast_module_locked'));
         this._update();
       }
