@@ -2062,7 +2062,7 @@
 
   /* Settings page scroll container */
   .page[data-page="settings"] {
-    max-height: calc(100vh - 120px);
+    max-height: var(--page-max, calc(100dvh - 120px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding-right: 6px;
@@ -3351,12 +3351,20 @@
     display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);
     box-shadow:0 6px 18px rgba(0,80,200,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
   .to-top.show{opacity:1;transform:none;pointer-events:auto}
+  /* the active page scrolls inside the card: the button sits on the card's bottom-right corner */
+  .to-top.in{position:absolute;right:14px;bottom:14px}
+  :host{display:block;position:relative}
+  /* the last block of a page is never hidden under the bottom edge or the "to top" button */
+  .page{box-sizing:border-box;scroll-padding-bottom:72px}
+  @media (max-width: 820px){.page[data-page="profiles"].act{min-height:0}}
+  @container (max-width: 760px){.page[data-page="profiles"].act{min-height:0}}
+  .page.act::after{content:"";display:block;flex:none;height:calc(56px + env(safe-area-inset-bottom,0px))}
   /* narrow screens: every page scrolls inside the card like Settings, so the top navigation stays put */
   @media (max-width: 820px){
-    .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .page{max-height:var(--page-max,calc(100dvh - 120px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   }
   @container (max-width: 760px){
-    .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .page{max-height:var(--page-max,calc(100dvh - 120px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   }
   /* home header: Mains, temperatures and Auto have one width */
   .head-net-badges .srcb,.head-temp-row .temp-mini-cell{width:112px;min-width:0;box-sizing:border-box}
@@ -4249,10 +4257,16 @@
         const y = el.scrollTop || 0, last = this._scrollY ?? y; this._scrollY = y; this._scrollEl = el;
         const btn = this._r.toTop; if (!btn) return;
         let show = btn.classList.contains('show');
-        if (y < 300) show = false; else if (y < last - 6) show = true; else if (y > last + 6) show = false;
+        if (y < 160) show = false; else if (y < last - 4) show = true; else if (y > last + 4) show = false;
+        btn.classList.toggle('in', !!el.classList?.contains('page'));
         btn.classList.toggle('show', show);
       };
       window.addEventListener('scroll', this._scrollFn, { capture: true, passive: true });
+      /* pages that scroll inside the card get exactly the height left on screen, so nothing is cut off */
+      window.removeEventListener('resize', this._fitFn);
+      this._fitFn = () => { cancelAnimationFrame(this._fitRaf); this._fitRaf = requestAnimationFrame(() => this._fitPages()); };
+      window.addEventListener('resize', this._fitFn, { passive: true });
+      window.visualViewport?.addEventListener('resize', this._fitFn, { passive: true });
       /* ha-bms-ble-card may be loaded after this card: refresh the Battery tab once it is defined */
       if (typeof customElements !== 'undefined' && customElements.whenDefined) {
         customElements.whenDefined(BMS_CARD_TAG).then(() => { this._batSig = ''; if (this._page === 'battery') this._renderBattery(); }).catch(() => {});
@@ -4267,6 +4281,7 @@
       }
       document.removeEventListener('pointerdown', this._docDown, true);
       if (this._scrollFn) window.removeEventListener('scroll', this._scrollFn, true);
+      if (this._fitFn) { window.removeEventListener('resize', this._fitFn); window.visualViewport?.removeEventListener('resize', this._fitFn); }
       if (this._visFn) document.removeEventListener('visibilitychange', this._visFn);
       this._io?.disconnect(); this._io = null; this._inView = undefined;
       this._ro_obs?.disconnect(); this._ro_obs = null;
@@ -4781,12 +4796,26 @@
       this._ro_obs?.disconnect();
       const main = this.shadowRoot.querySelector('.main');
       if (main && typeof ResizeObserver !== 'undefined') {
-        this._ro_obs = new ResizeObserver(() => this._alignTop());
+        this._ro_obs = new ResizeObserver(() => { this._alignTop(); this._fitFn?.(); });
         this._ro_obs.observe(main);
         const head = this.shadowRoot.querySelector('.head'); if (head) this._ro_obs.observe(head);
       }
       document.fonts?.ready?.then(() => this._alignTop());
       requestAnimationFrame(() => this._alignTop());
+    }
+    _fitPages() {
+      const pg = this.shadowRoot.querySelector('.page.act'), card = this._r.haCard;
+      if (!pg || !card) return;
+      if (getComputedStyle(pg).overflowY !== 'auto') { this.style.removeProperty('--page-max'); return; }
+      const vh = window.visualViewport?.height || window.innerHeight || 0;
+      /* space under the page: the padding of its container and whatever the card draws below it */
+      const main = pg.parentElement, r = pg.getBoundingClientRect();
+      let below = (parseFloat(getComputedStyle(main).paddingBottom) || 0) + Math.max(0, card.getBoundingClientRect().bottom - main.getBoundingClientRect().bottom);
+      for (let n = pg.nextElementSibling; n; n = n.nextElementSibling) if (!n.classList.contains('page')) below += n.getBoundingClientRect().height;
+      const top = Math.min(Math.max(r.top, 0), vh * 0.6);
+      const h = Math.max(260, Math.floor(vh - top - below - 8));
+      if (Math.abs((this._pageMax || 0) - h) < 2) return;
+      this._pageMax = h; this.style.setProperty('--page-max', `${h}px`);
     }
     _alignTop() {
       const col = this.shadowRoot.querySelector('.dash-col-right');
@@ -5261,6 +5290,7 @@
       if (this._page === 'profiles') { this._profSig = ''; this._renderProfiles(); }
       if (this._page === 'battery') { this._batSig = ''; this._watch = null; this._renderBattery(); }
       if (this._page === 'home') { this._drawChart(true); requestAnimationFrame(() => this._alignTop()); }
+      this._pageMax = 0; this._fitFn?.();
     }
 
     /* transitions: events, auto-lock, charging session.

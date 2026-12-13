@@ -1397,7 +1397,7 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 
 /* Settings page scroll container */
 .page[data-page="settings"] {
-  max-height: calc(100vh - 120px);
+  max-height: var(--page-max, calc(100dvh - 120px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 6px;
@@ -2686,12 +2686,20 @@ ha-card.anim-paused *,ha-card.anim-paused *::before,ha-card.anim-paused *::after
   display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0084ff 0%,#0050c8 100%);
   box-shadow:0 6px 18px rgba(0,80,200,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
 .to-top.show{opacity:1;transform:none;pointer-events:auto}
+/* the active page scrolls inside the card: the button sits on the card's bottom-right corner */
+.to-top.in{position:absolute;right:14px;bottom:14px}
+:host{display:block;position:relative}
+/* the last block of a page is never hidden under the bottom edge or the "to top" button */
+.page{box-sizing:border-box;scroll-padding-bottom:72px}
+@media (max-width: 820px){.page[data-page="profiles"].act{min-height:0}}
+@container (max-width: 760px){.page[data-page="profiles"].act{min-height:0}}
+.page.act::after{content:"";display:block;flex:none;height:calc(56px + env(safe-area-inset-bottom,0px))}
 /* narrow screens: every page scrolls inside the card like Settings, so the top navigation stays put */
 @media (max-width: 820px){
-  .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .page{max-height:var(--page-max,calc(100dvh - 120px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 @container (max-width: 760px){
-  .page{max-height:calc(100vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .page{max-height:var(--page-max,calc(100dvh - 120px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 /* home header: Mains, temperatures and Auto have one width */
 .head-net-badges .srcb,.head-temp-row .temp-mini-cell{width:112px;min-width:0;box-sizing:border-box}
