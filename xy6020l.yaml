@@ -880,6 +880,19 @@ switch:
       sorting_group_id: grp_auto
       sorting_weight: 15
 
+  # Автоблокування фізичних кнопок БЖ, типово вимкнено. Час - "Час автоблокування кнопок (Key autolock)"
+  - platform: template
+    id: key_autolock_en
+    name: "Автоблокування кнопок (Key autolock on)"
+    icon: mdi:lock-clock
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    on_turn_on:
+      - lambda: id(autolock_s) = 0;
+    web_server:
+      sorting_group_id: grp_dev
+
   - platform: restart
     name: "Перезавантажити ESP (Restart)"
     entity_category: config
@@ -890,20 +903,20 @@ switch:
 #  Числа
 # ---------------------------------------------------------------------
 number:
-  # Автоблокування кнопок: через скільки секунд після розблокування ESP знову блокує кнопки БЖ.
-  # 0 - вимкнено (кнопки лишаються розблокованими)
+  # Автоблокування кнопок БЖ: через скільки секунд після розблокування ESP знову блокує фізичні кнопки.
+  # Діє лише коли увімкнено "Автоблокування кнопок (Key autolock on)". Повзунки картки не зачіпає.
   - platform: template
     id: key_autolock
-    name: "Автоблокування кнопок через (Key autolock)"
+    name: "Час автоблокування кнопок (Key autolock)"
     icon: mdi:lock-clock
     unit_of_measurement: s
-    min_value: 0
+    min_value: 5
     max_value: 3600
     step: 5
     mode: box
     optimistic: true
     restore_value: true
-    initial_value: 0
+    initial_value: 60
     entity_category: config
     web_server:
       sorting_group_id: grp_dev
@@ -1502,8 +1515,9 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          int d = (int) id(key_autolock).state;
-          if (d <= 0 || std::isnan(id(key_autolock).state) || id(key_lock_sw).state) { id(autolock_s) = 0; return; }
+          if (!id(key_autolock_en).state || id(key_lock_sw).state) { id(autolock_s) = 0; return; }
+          int d = std::isnan(id(key_autolock).state) ? 60 : (int) id(key_autolock).state;
+          if (d < 5) d = 5;
           if (++id(autolock_s) >= d) {
             id(autolock_s) = 0;
             ESP_LOGI("xy", "Автоблокування кнопок");

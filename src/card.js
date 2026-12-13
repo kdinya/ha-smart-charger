@@ -943,23 +943,24 @@ class HaSmartChargerCard extends HTMLElement {
   }
   _toggleKeyLock(force) {
     const id = this._ent('key_lock');
-    const isModuleLocked = this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    const isModuleLocked = this._moduleLocked();
     const target = typeof force === 'boolean' ? force : !isModuleLocked;
     if (!target) {
       const msg = this._t('confirm_unlock_module_msg');
       const btn = this._t('confirm_unlock_btn');
       return this._confirmAsk(msg, btn, () => {
+        /* physical PSU buttons only: the card V/A sliders keep their own lock */
         if (id && this._ok('key_lock')) {
           this._call('switch', 'turn_off', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
-        }
-        this._toggleLock(false);
+        } else this._keyLockedLocal = false;
         this._toast(this._t('toast_module_unlocked'));
         this._update();
       }, false);
     } else {
+      /* locking "Buttons" locks both the PSU buttons and the card V/A sliders */
       if (id && this._ok('key_lock')) {
         this._call('switch', 'turn_on', { entity_id: id }).catch(() => this._toast(this._t('toast_err')));
-      }
+      } else this._keyLockedLocal = true;
       this._toggleLock(true);
       this._toast(this._t('toast_module_locked'));
       this._update();
@@ -999,7 +1000,7 @@ class HaSmartChargerCard extends HTMLElement {
     if (el.title !== title) el.title = title;
   }
   _moduleLocked() {
-    return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : (this._lockedV && this._lockedA);
+    return this._ok('key_lock') ? (this._raw('key_lock') === 'on') : this._keyLockedLocal !== false;
   }
   _updateKeyLock(s) {
     const btn = this._r.keyLockBtn;

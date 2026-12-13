@@ -95,8 +95,8 @@ const I18N = {
     key_lock_title_on: 'Кнопки модуля заблоковано. Натисни, щоб розблокувати.',
     key_lock_title_off: 'Кнопки модуля розблоковано. Натисни, щоб заблокувати.',
     confirm_unlock_module_title: 'Розблокування кнопок модуля',
-    confirm_unlock_module_msg: 'Розблокувати фізичні кнопки та енкодер на передній панелі БЖ? Зміна параметрів безпосередньо на модулі може вплинути на поточний процес заряду.',
-    toast_module_locked: 'Кнопки модуля заблоковано',
+    confirm_unlock_module_msg: 'Розблокувати фізичні кнопки та енкодер на передній панелі БЖ? Повзунки V і A в картці лишаться заблокованими. Зміна параметрів безпосередньо на модулі може вплинути на поточний процес заряду.',
+    toast_module_locked: 'Кнопки БЖ і повзунки V/A заблоковано',
     toast_module_unlocked: 'Кнопки модуля розблоковано',
     param_current_val: 'Поточне значення',
     param_range: 'Діапазон',
@@ -242,8 +242,8 @@ const I18N = {
     key_lock_title_on: 'Module buttons are locked. Tap to unlock.',
     key_lock_title_off: 'Module buttons are unlocked. Tap to lock.',
     confirm_unlock_module_title: 'Unlock Module Buttons',
-    confirm_unlock_module_msg: 'Unlock physical buttons and knob on the PSU front panel? Directly changing settings on the module may affect the current charging process.',
-    toast_module_locked: 'Module buttons locked',
+    confirm_unlock_module_msg: 'Unlock physical buttons and knob on the PSU front panel? The card V and A sliders stay locked. Directly changing settings on the module may affect the current charging process.',
+    toast_module_locked: 'PSU buttons and V/A sliders locked',
     toast_module_unlocked: 'Module buttons unlocked',
     param_current_val: 'Current value',
     param_range: 'Range',
@@ -334,7 +334,7 @@ const ENTITY_NAMES_EN = {
   'owh': 'OWH energy limit (OWH)', 'otp': 'OTP max. temperature (OTP)', 'ramp time': 'Soft start duration (Ramp time)',
   'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
   'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
-  'soft start': 'Run soft start (Soft start)', 'soft start mode': 'Soft start on output turn-on (Soft start mode)', 'key autolock': 'Auto-lock buttons after (Key autolock)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
+  'soft start': 'Run soft start (Soft start)', 'soft start mode': 'Soft start on output turn-on (Soft start mode)', 'key autolock on': 'Auto-lock buttons (Key autolock on)', 'key autolock': 'Auto-lock time (Key autolock)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
   'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
   'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
   'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
@@ -365,7 +365,8 @@ const PARAM_DESCRIPTIONS = {
     "clear and on": {"w": "Скидання аварії та одразу повторне ввімкнення виходу.", "h": "Одна дія замість двох: знімає прапорець захисту і вмикає вихід.", "x": "Використовуйте лише якщо впевнені, що причину аварії усунуто."},
     "auto ovp": {"w": "Автоматичне підняття порогу OVP, коли ви встановлюєте нову напругу.", "h": "Якщо нова уставка V set підходить до OVP ближче ніж на 0,8 В, ESP спершу піднімає OVP до «уставка + 0,8 В» (максимум 62 В). Поріг лише піднімається, автоматично не знижується. Без цього БЖ відмовився б прийняти уставку вище OVP.", "t": "Зручно лишати увімкненим. Вимкніть, якщо хочете, щоб OVP завжди був строго таким, як ви його задали."},
     "soft start mode": {"w": "Як вмикати вихід: одразу або з плавним наростанням.", "h": "Діє на кнопку живлення картки і «Авто» після подачі мережі. «Напруга» — напруга росте від 0 до V set за «Плавний старт, тривалість». «Струм» — від 0 до I set струм обмеження. «Вимкнено» — вихід вмикається одразу.", "t": "Заряд АКБ — «Струм»: без кидка струму в момент увімкнення. Лабораторний БЖ, конденсатори, двигуни, LED-драйвери — «Напруга»."},
-    "key autolock": {"w": "Через скільки секунд після розблокування кнопки БЖ знову блокуються.", "h": "ESP вмикає «Блокування кнопок», коли воно вимкнене довше за цей час. 0 — автоблокування вимкнено.", "t": "Для зарядного, що довго працює без нагляду, — 60–300 с. Для роботи за столом як лабораторний БЖ — 0."},
+    "key autolock on": {"w": "Чи блокувати фізичні кнопки БЖ автоматично після розблокування.", "h": "Коли увімкнено, ESP знову вмикає «Блокування кнопок» через «Час автоблокування кнопок». Повзунки V і A у картці мають власне блокування — через 15 с без змін.", "t": "Зарядне без нагляду — увімкнути. Робота за столом як лабораторний БЖ — вимкнути."},
+    "key autolock": {"w": "Через скільки секунд після розблокування фізичні кнопки БЖ знову блокуються.", "h": "Діє, лише коли «Автоблокування кнопок» увімкнено. 5–3600 с.", "t": "Для зарядного, що працює без нагляду, — 60–300 с."},
     "ramp time": {"w": "Тривалість плавного старту в секундах (1–120 с, типово 5 с).", "h": "Під час плавного старту напруга на виході піднімається від 0 до уставки поступово, кроками кожні 0,5 с.", "t": "Корисно для навантажень з великими конденсаторами, двигунів і LED-драйверів — зменшує кидок струму при ввімкненні."},
     "soft start": {"w": "Увімкнення виходу з плавним наростанням напруги.", "h": "Встановлює напругу 0 В, вмикає вихід і за час «Плавний старт, тривалість» піднімає напругу до уставки V set.", "t": "Якщо на головній увімкнено плавний старт, кнопка живлення картки використовує саме цей режим."},
     "cutoff": {"w": "Автоматичне вимкнення виходу, коли струм заряду впав до малого значення — ознака того, що акумулятор заряджений.", "h": "Працює лише в режимі CV: якщо струм тримається нижче «Струму відсічки» довше за «Затримку відсічки», ESP вимикає вихід. Під час плавного старту не діє.", "t": "Типово для заряду: струм відсічки 2–5 % від ємності АКБ (для 60 А·г — 1,2–3 А; менше значення дає повніший заряд), затримка 30–120 с."},
@@ -421,7 +422,8 @@ const PARAM_DESCRIPTIONS = {
     "clear and on": {"w": "Clears the fault and turns the output back on.", "h": "One action instead of two: resets the protection flag and enables the output.", "x": "Use only when you are sure the cause has been fixed."},
     "auto ovp": {"w": "Automatically raises OVP when you set a new voltage.", "h": "If a new V set comes within 0.8 V of OVP, the ESP first raises OVP to “setpoint + 0.8 V” (max 62 V). OVP is only raised, never lowered automatically. Without it the PSU would reject a setpoint above OVP.", "t": "Convenient to keep on. Turn off if OVP must always stay exactly as you set it."},
     "soft start mode": {"w": "How the output turns on: at once or with a gradual ramp.", "h": "Applies to the card power button and “Auto” after mains returns. “Voltage” ramps from 0 to V set over “Ramp time”. “Current” ramps the current limit from 0 to I set. “Off” turns the output on at once.", "t": "Battery charging — “Current”: no current surge at turn-on. Bench PSU, capacitors, motors, LED drivers — “Voltage”."},
-    "key autolock": {"w": "Seconds after unlocking before the PSU buttons lock again.", "h": "The ESP turns “Key lock” on once it has been off longer than this. 0 disables auto-lock.", "t": "Unattended charging — 60–300 s. Bench use — 0."},
+    "key autolock on": {"w": "Whether to lock the PSU front-panel buttons automatically after unlocking.", "h": "When on, the ESP turns “Key lock” back on after “Auto-lock time”. The card V and A sliders have their own lock — after 15 s without changes.", "t": "Unattended charging — on. Bench use — off."},
+    "key autolock": {"w": "Seconds after unlocking before the PSU buttons lock again.", "h": "Works only while “Auto-lock buttons” is on. 5–3600 s.", "t": "Unattended charging — 60–300 s."},
     "ramp time": {"w": "Soft start duration in seconds (1–120 s, default 5 s).", "h": "During soft start the output voltage rises from 0 to the setpoint gradually, in steps every 0.5 s.", "t": "Useful for loads with large capacitors, motors and LED drivers — reduces inrush current."},
     "soft start": {"w": "Turns the output on with a gradual voltage ramp.", "h": "Sets 0 V, enables the output and raises the voltage to V set over “Ramp time”.", "t": "When soft start is enabled on the home page, the card power button uses this mode."},
     "cutoff": {"w": "Turns the output off when charge current drops to a small value — a sign the battery is full.", "h": "Works only in CV mode: if current stays below “Cutoff current” longer than “Cutoff delay”, the ESP turns the output off. Inactive during soft start.", "t": "Typical for charging: cut-off current 2–5 % of capacity, delay 30–120 s."},
@@ -482,7 +484,7 @@ const DEFAULT_ENTITIES = {
   cutoff_enable: 'switch.xy6020l_cutoff', cutoff_current: 'number.xy6020l_cutoff_current',
   cutoff_delay: 'number.xy6020l_cutoff_delay', session_ah: 'sensor.xy6020l_session_ah',
   vin: 'sensor.xy6020l_vin', on_time: 'sensor.xy6020l_on_time',
-  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'select.xy6020l_soft_start_mode', key_autolock: 'number.xy6020l_key_autolock', auto_pending: 'binary_sensor.xy6020l_auto_pending',
+  input_lost: 'binary_sensor.xy6020l_input_lost', input_guard: 'switch.xy6020l_input_guard', auto_restart: 'switch.xy6020l_auto_restart', soft_start_on: 'select.xy6020l_soft_start_mode', key_autolock: 'number.xy6020l_key_autolock', key_autolock_on: 'switch.xy6020l_key_autolock_on', auto_pending: 'binary_sensor.xy6020l_auto_pending',
   auto_restart_delay: 'number.xy6020l_restart_delay', input_margin: 'number.xy6020l_input_margin', input_ov: 'binary_sensor.xy6020l_input_overvoltage', input_max: 'number.xy6020l_input_max',
   session_wh: 'sensor.xy6020l_session_wh', esp_status: 'binary_sensor.xy6020l_status'
 };
@@ -500,7 +502,7 @@ const ENTITY_CODES = {
   output: ['switch', ['output'], ['output']], key_lock: ['switch', ['key lock', 'key_lock'], ['key_lock', 'blokuvannia_knopok_key_lock', 'keylock']],
   power_on_output: ['switch', ['power-on output'], ['power_on_output']],
   input_lost: ['binary_sensor', ['input lost'], ['input_lost']], input_guard: ['switch', ['input guard'], ['input_guard']],
-  auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['select', ['soft start mode'], ['soft_start_mode']], key_autolock: ['number', ['key autolock'], ['key_autolock']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
+  auto_restart: ['switch', ['auto restart'], ['auto_restart']], soft_start_on: ['select', ['soft start mode'], ['soft_start_mode']], key_autolock: ['number', ['key autolock'], ['key_autolock']], key_autolock_on: ['switch', ['key autolock on'], ['key_autolock_on']], auto_pending: ['binary_sensor', ['auto pending'], ['auto_pending']], auto_restart_delay: ['number', ['restart delay'], ['restart_delay']],
   input_margin: ['number', ['input margin'], ['input_margin']], input_ov: ['binary_sensor', ['input overvoltage'], ['input_overvoltage']], input_max: ['number', ['input max'], ['input_max']],
   voltage_set: ['number', ['v set'], ['v_set']], current_set: ['number', ['i set'], ['i_set']],
   ovp: ['number', ['ovp'], ['ovp']], ocp: ['number', ['ocp'], ['ocp']], otp: ['number', ['otp'], ['otp']], opp: ['number', ['opp'], ['opp']],
@@ -519,7 +521,7 @@ const SETTINGS_GROUPS = [
   ['grp_prot', ['ovp', 'auto ovp', 'ocp', 'opp', 'lvp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
   ['grp_auto', ['soft start mode', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
   ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
-  ['grp_psu', ['key lock', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
+  ['grp_psu', ['key lock', 'key autolock on', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
   ['grp_meas', ['temp unit', 't in offset', 't ext offset', 'reset energy']],
   ['grp_info', ['model', 'fw', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
   ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
@@ -528,7 +530,8 @@ const SETTINGS_GROUPS = [
 const SETTINGS_DEPS = {
   'restart delay': 'auto restart', 'auto pending': 'auto restart',
   'ramp time': 'soft start mode', 'soft start': 'soft start mode',
-  'cutoff current': 'cutoff', 'cutoff delay': 'cutoff'
+  'cutoff current': 'cutoff', 'cutoff delay': 'cutoff',
+  'key autolock': 'key autolock on'
 };
 /* Shown on the home page, not repeated in settings */
 const SETTINGS_SKIP = ['v set', 'i set', 'output', 'vout', 'iout', 'pout', 'vin', 'ah', 'wh', 't in', 't ext', 'r', 'energy'];
