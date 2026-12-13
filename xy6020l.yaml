@@ -903,7 +903,8 @@ switch:
 #  Числа
 # ---------------------------------------------------------------------
 number:
-  # Автоблокування кнопок БЖ: через скільки секунд після розблокування ESP знову блокує фізичні кнопки.
+  # Автоблокування кнопок БЖ: через скільки секунд після останньої дії на панелі XY (зміни уставок,
+  # виходу чи захистів) ESP знову блокує фізичні кнопки.
   # Діє лише коли увімкнено "Автоблокування кнопок (Key autolock on)". Повзунки картки не зачіпає.
   - platform: template
     id: key_autolock
@@ -1511,11 +1512,27 @@ script:
             reason: !lambda return reason;
 
 interval:
-  # Автоблокування кнопок БЖ
+  # Автоблокування кнопок БЖ: відлік іде від останньої дії на панелі XY, а не від розблокування.
+  # Дію ESP бачить як зміну уставок V/I, виходу або захистів (OVP/OCP/OPP/LVP/OTP); кожна зміна
+  # починає відлік заново. Натискання, що нічого не змінюють (лише гортання меню), Modbus не передає.
   - interval: 1s
     then:
       - lambda: |-
-          if (!id(key_autolock_en).state || id(key_lock_sw).state) { id(autolock_s) = 0; return; }
+          static float last[7] = {NAN, NAN, NAN, NAN, NAN, NAN, NAN};
+          float cur[7] = {id(v_set_raw).state, id(i_set_raw).state, id(output_sw).state ? 1.0f : 0.0f,
+                          id(ovp_num).state, id(ocp_num).state, id(opp_num).state, id(lvp_num).state};
+          bool changed = false;
+          for (int k = 0; k < 7; k++) {
+            if (!std::isnan(cur[k]) && (std::isnan(last[k]) || fabsf(cur[k] - last[k]) > 0.004f)) {
+              if (!std::isnan(last[k])) changed = true;
+              last[k] = cur[k];
+            }
+          }
+          static float last_otp = NAN;
+          float otp = id(otp_num).state;
+          if (!std::isnan(otp) && otp != last_otp) { if (!std::isnan(last_otp)) changed = true; last_otp = otp; }
+          if (!id(key_autolock_en).state || id(key_lock_sw).state || changed) { id(autolock_s) = 0; return; }
+          if (id(xy)->get_module_offline()) return;
           int d = std::isnan(id(key_autolock).state) ? 60 : (int) id(key_autolock).state;
           if (d < 5) d = 5;
           if (++id(autolock_s) >= d) {
