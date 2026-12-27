@@ -788,6 +788,17 @@ switch:
     register_type: holding
     address: 0x0012
     bitmask: 1
+    # Увімкнення виходу з HA, картки чи вебінтерфейсу при режимі плавного старту "Напруга"/"Струм"
+    # іде через розгін від 0: без цього XY6020L при ввімкненні під АКБ дає кидок струму вище I set
+    # (у логах до 8,3 А), і OCP спрацьовує, хоча струм заряду нижчий за поріг.
+    write_lambda: |-
+      if (x && !item->state && !id(soft_start).is_running() &&
+          id(soft_start_mode).active_index().value_or(0) != 0) {
+        ESP_LOGI("xy", "Увімкнення виходу через плавний старт");
+        id(soft_start).execute();
+        return {};
+      }
+      return x;
     on_turn_on:
       # Вихід знову увімкнули: попередження про втрату входу знімається
       # (крім застарілого читання "увімкнено" одразу після аварійного вимкнення)
@@ -1399,7 +1410,8 @@ button:
     on_press:
       - lambda: |-
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0010, 0));
-          id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
+          if (id(soft_start_mode).active_index().value_or(0) != 0) id(soft_start).execute();
+          else id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
           id(last_protect) = 0;
           id(input_lost) = false;
           id(input_lost_bs).publish_state(false);
