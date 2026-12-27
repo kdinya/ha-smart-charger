@@ -49,7 +49,25 @@ esphome:
           // після "Затримки увімкнення" за стабільного і безпечного входу.
           // Перезавантаження лише ESP (OTA, збій) стан виходу не змінює.
           esp_reset_reason_t rr = esp_reset_reason();
-          if (rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT) {
+          // Журнал вимкнень: кожен запуск ESP теж записується, з причиною скидання
+          const char *rs;
+          switch (rr) {
+            case ESP_RST_POWERON: rs = "подача живлення"; break;
+            case ESP_RST_BROWNOUT: rs = "просідання живлення ESP (brownout)"; break;
+            case ESP_RST_SW: rs = "програмний (OTA, кнопка, reboot_timeout)"; break;
+            case ESP_RST_PANIC: rs = "збій прошивки (panic)"; break;
+            case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: rs = "сторожовий таймер (watchdog)"; break;
+            case ESP_RST_EXT: rs = "зовнішній сигнал RESET"; break;
+            default: rs = "інша"; break;
+          }
+          bool pwr = rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT;
+          id(sd_count)++;
+          char sb[200];
+          snprintf(sb, sizeof(sb), "#%d Перезапуск ESP: %s. %s", id(sd_count), rs,
+                   pwr ? "ESP вимкнув вихід (так задумано після подачі живлення)" : "Стан виходу ESP не змінював");
+          id(shutdown_txt).publish_state(sb);
+          ESP_LOGW("xy", "Журнал вимкнень: %s", sb);
+          if (pwr) {
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
             if (id(auto_restart).state) {
               ESP_LOGI("xy", "Подача мережі: вихід вимкнений, «Авто» увімкне його після стабільного входу");
@@ -170,6 +188,31 @@ modbus_controller:
     max_cmd_retries: 2
 
 globals:
+  # Журнал вимкнень: хто останнім вимикав вихід (0 - ніхто, 1 - HA/картка/вебінтерфейс,
+  # 2 - відсічка, 3 - втрата входу, 4 - перенапруга входу) і коли; номер запису (зберігається)
+  - id: sd_src
+    type: int
+    initial_value: "0"
+  - id: sd_src_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: sd_armed
+    type: bool
+    initial_value: "false"
+  - id: sd_count
+    type: int
+    restore_value: true
+    initial_value: "0"
+  # Останні 5 вимірювань (раз на 1 с), поки вихід увімкнено: Vout, Vin, Iout
+  - id: sd_v
+    type: float[5]
+  - id: sd_vin
+    type: float[5]
+  - id: sd_i
+    type: float[5]
+  - id: sd_n
+    type: int
+    initial_value: "0"
   - id: xy_online
     type: bool
     initial_value: "false"
@@ -669,6 +712,15 @@ text_sensor:
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 20
+  # Журнал вимкнень: останнє вимкнення виходу чи перезапуск ESP з причиною і значеннями
+  # перед ним. Історія записів - в історії цієї сутності в HA (номер #N робить кожен запис новим)
+  - platform: template
+    id: shutdown_txt
+    name: "Журнал вимкнень (Shutdown log)"
+    icon: mdi:clipboard-alert-outline
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 22
   - platform: template
     id: mode_txt
     name: "Режим (CV CC)"
@@ -792,6 +844,7 @@ switch:
     # іде через розгін від 0: без цього XY6020L при ввімкненні під АКБ дає кидок струму вище I set
     # (у логах до 8,3 А), і OCP спрацьовує, хоча струм заряду нижчий за поріг.
     write_lambda: |-
+      if (!x) { id(sd_src) = 1; id(sd_src_ms) = millis(); }
       if (x && !item->state && !id(soft_start).is_running() &&
           id(soft_start_mode).active_index().value_or(0) != 0) {
         ESP_LOGI("xy", "Увімкнення виходу через плавний старт");
@@ -803,6 +856,8 @@ switch:
       # Вихід знову увімкнули: попередження про втрату входу знімається
       # (крім застарілого читання "увімкнено" одразу після аварійного вимкнення)
       - lambda: |-
+          id(sd_armed) = true;
+          id(sd_n) = 0;
           if (id(input_lost) && millis() - id(input_lost_ms) > 3000) {
             id(input_lost) = false;
             id(input_lost_bs).publish_state(false);
@@ -815,6 +870,13 @@ switch:
             id(input_ov_bs).publish_state(false);
           }
     on_turn_off:
+      # Журнал вимкнень: причину визначаємо через 1,5 с, коли БЖ уже віддав код захисту
+      - if:
+          condition:
+            lambda: return id(sd_armed);
+          then:
+            - lambda: id(sd_armed) = false;
+            - script.execute: shutdown_log
       # Вихід вимкнули посеред плавного старту: зупинити розгін і повернути в БЖ цільову
       # уставку, щоб у БЖ і HA не лишилась проміжна напруга
       - if:
@@ -974,7 +1036,9 @@ number:
     optimistic: true
     initial_value: 0
     set_action:
-      - script.stop: soft_start
+      # Нова V set зупиняє лише розгін напруги; розгін струму триває (інакше I лишилась би проміжною)
+      - lambda: |-
+          if (id(soft_start).is_running() && id(ramp_kind) == 0) id(soft_start).stop();
       - lambda: |-
           float v = x;
           if (id(auto_ovp).state && !isnan(id(ovp_num).state) && v + ${auto_ovp_min_margin}f > id(ovp_num).state) {
@@ -1004,7 +1068,13 @@ number:
     optimistic: true
     initial_value: 0
     set_action:
+      # Нова I set під час розгону струму зупиняє розгін, щоб наприкінці він не записав стару уставку;
+      # розгін напруги струм не змінює і триває
       - lambda: |-
+          if (id(soft_start).is_running() && id(ramp_kind) == 1) {
+            id(soft_start).stop();
+            ESP_LOGI("xy", "Плавний старт зупинено: нова уставка струму %.2f А", x);
+          }
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
               id(xy), 0x0001, (uint16_t) lroundf(x * 100)));
           id(i_write_ms) = millis();
@@ -1583,6 +1653,43 @@ script:
                   ESP_LOGI("xy", "Плавний старт завершено: уставка %.2f %s, пік під час розгону %.2f, очікування стабілізації %.1f c",
                            target, cur ? "А" : "В", id(ramp_peak), id(ramp_hold) * 0.5f);
 
+  # Журнал вимкнень: хто вимкнув вихід і значення перед вимкненням.
+  # Значення - останнє вимірювання з ненульовим струмом (опитування раз на 1 с),
+  # пік - максимум Iout за останні 5 с. Короткі кидки (мілісекунди) БЖ бачить, а ESP - ні.
+  - id: shutdown_log
+    mode: restart
+    then:
+      - delay: 1500ms
+      - lambda: |-
+          int n = std::min(id(sd_n), 5);
+          float v = NAN, vin = NAN, i = NAN, pk = NAN;
+          for (int k = 0; k < n; k++) {
+            int j = (id(sd_n) - 1 - k) % 5;
+            float ik = id(sd_i)[j];
+            if (!isnan(ik) && (isnan(pk) || ik > pk)) pk = ik;
+            if (isnan(i) && !isnan(ik) && ik > 0.05f) { v = id(sd_v)[j]; vin = id(sd_vin)[j]; i = ik; }
+          }
+          if (isnan(i) && n > 0) { int j = (id(sd_n) - 1) % 5; v = id(sd_v)[j]; vin = id(sd_vin)[j]; i = id(sd_i)[j]; }
+          int p = isnan(id(protect_raw).state) ? 0 : (int) id(protect_raw).state;
+          bool recent = id(sd_src) != 0 && millis() - id(sd_src_ms) < 5000;
+          std::string who;
+          if (p != 0) {
+            who = "Захист XY: " + id(protect_txt).state;
+          } else if (recent) {
+            const char *src[] = {"", "ESP: команда з HA/картки/вебінтерфейсу", "ESP: відсічка по малому струму",
+                                 "ESP: втрата вхідного живлення", "ESP: перенапруга входу"};
+            who = src[std::min(std::max(id(sd_src), 0), 4)];
+          } else {
+            who = "Кнопка на панелі XY або невідома причина (код захисту 0)";
+          }
+          id(sd_src) = 0;
+          id(sd_count)++;
+          char sb[240];
+          snprintf(sb, sizeof(sb), "#%d %s | Iout %.2f А (пік %.2f), Vout %.2f В, Vin %.2f В, I set %.2f А, OCP %.2f А",
+                   id(sd_count), who.c_str(), i, pk, v, vin, id(i_set_raw).state, id(ocp_num).state);
+          id(shutdown_txt).publish_state(sb);
+          ESP_LOGW("xy", "Журнал вимкнень: %s", sb);
+
   # Подія в Home Assistant при спрацюванні захисту
   # (в HA: тригер "Подія" -> esphome.xy6020l_protection)
   - id: protect_event
@@ -1596,6 +1703,16 @@ script:
             reason: !lambda return reason;
 
 interval:
+  # Журнал вимкнень: останні 5 вимірювань, поки вихід увімкнено і БЖ на зв'язку
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(output_sw).state || id(xy)->get_module_offline()) return;
+          int j = id(sd_n) % 5;
+          id(sd_v)[j] = id(vout).state;
+          id(sd_vin)[j] = id(uin).state;
+          id(sd_i)[j] = id(iout).state;
+          id(sd_n) = (id(sd_n) + 1) % 1000;
   # Автоблокування кнопок БЖ: відлік іде від останньої дії на панелі XY, а не від розблокування.
   # Дію ESP бачить як зміну уставок V/I, виходу або захистів (OVP/OCP/OPP/LVP/OTP); кожна зміна
   # починає відлік заново. Натискання, що нічого не змінюють (лише гортання меню), Modbus не передає.
@@ -1693,6 +1810,7 @@ interval:
           if (id(cutoff_counter) >= (int) id(cutoff_delay).state) {
             ESP_LOGI("xy", "Відсічка: струм %.2f A < %.2f A, вимикаю вихід",
                      id(iout).state, id(cutoff_current).state);
+            id(sd_src) = 2; id(sd_src_ms) = millis();
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
             id(cutoff_counter) = 0;
           }
@@ -1715,6 +1833,7 @@ interval:
             cnt = 0;
             ESP_LOGW("xy", "Втрата входу: Vin %.2f В < Vout %.2f В + %.1f В, вимикаю вихід",
                      vi, vo, id(input_margin).state);
+            id(sd_src) = 3; id(sd_src_ms) = millis();
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
             id(input_lost) = true;
             id(input_lost_ms) = millis();
@@ -1747,8 +1866,10 @@ interval:
           }
           id(input_lost_ms) = millis();
           id(resume_pending) = false;
-          if (id(output_sw).state)
+          if (id(output_sw).state) {
+            id(sd_src) = 4; id(sd_src_ms) = millis();
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
+          }
 
   # "Авто": подача мережі -> після стабільного і безпечного входу протягом "Затримки увімкнення"
   # вмикаємо вихід. Подачу мережі ESP бачить так:
