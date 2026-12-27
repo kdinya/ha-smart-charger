@@ -225,6 +225,32 @@ globals:
   - id: input_ov
     type: bool
     initial_value: "false"
+  # Плавний старт: номер кроку, кількість кроків, очікування стабілізації (кроки по 0,5 с), поточне значення
+  - id: ramp_step
+    type: int
+    initial_value: "0"
+  - id: ramp_steps
+    type: int
+    initial_value: "0"
+  - id: ramp_hold
+    type: int
+    initial_value: "0"
+  - id: ramp_cmd
+    type: float
+    initial_value: "0"
+  # Плавний старт: кроків грубої фази, тактів від останнього запису, попереднє та пікове вимірювання
+  - id: ramp_coarse
+    type: int
+    initial_value: "0"
+  - id: ramp_wait
+    type: int
+    initial_value: "0"
+  - id: ramp_prev
+    type: float
+    initial_value: "NAN"
+  - id: ramp_peak
+    type: float
+    initial_value: "0"
 
 # ---------------------------------------------------------------------
 #  Сенсори
@@ -1469,6 +1495,11 @@ button:
 script:
   # Плавний старт: напруга (0 В -> V set) або струм (0 А -> I set) за "Плавний старт, тривалість".
   # Ручний запуск кнопкою при режимі "Вимкнено" розганяє напругу.
+  # Однаково для напруги й струму та для будь-якої уставки (3, 10, 20 А, 5 чи 30 В): усі кроки — частки уставки.
+  # Груба фаза: 0 -> 90 % уставки з уповільненням. Точна фаза: 90 -> 100 % дрібними кроками,
+  # що зменшуються (останній ~1 %). Від середини грубої фази кожен наступний крок робиться лише коли
+  # свіже вимірювання (не раніше 1 с після запису) не вище поточного кроку + допуск і вже не змінюється —
+  # регулятор БЖ устаканився, тож вихід не проскакує вище уставки. Очікування додає не більше 3× "тривалості".
   - id: soft_start
     mode: restart
     then:
@@ -1476,28 +1507,69 @@ script:
           id(ramp_kind) = id(soft_start_mode).active_index().value_or(0) == 2 ? 1 : 0;
           id(ramp_target) = id(v_set_num).state;
           id(ramp_target_i) = id(i_set_num).state;
+          const int n = std::max(6, (int) lroundf(id(ramp_time).state * 2));
+          id(ramp_steps) = n;
+          id(ramp_coarse) = n - std::min(10, std::max(3, n / 3));
+          id(ramp_step) = 0;
+          id(ramp_hold) = 0;
+          id(ramp_cmd) = 0;
+          id(ramp_wait) = 0;
+          id(ramp_prev) = NAN;
+          id(ramp_peak) = 0;
           ESP_LOGI("xy", "Плавний старт (%s) за %.0f c", id(ramp_kind) ? "струм" : "напруга", id(ramp_time).state);
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
               id(xy), id(ramp_kind) ? 0x0001 : 0x0000, 0));
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
           // проміжні значення розгону не повертаються в HA як нова уставка
           if (id(ramp_kind)) id(i_write_ms) = millis(); else id(v_write_ms) = millis();
-      - repeat:
-          count: !lambda "return std::max(1, (int) (id(ramp_time).state * 2));"
+      - while:
+          condition:
+            lambda: return id(ramp_step) < id(ramp_steps);
           then:
             - delay: 500ms
             - lambda: |-
-                int steps = std::max(1, (int) (id(ramp_time).state * 2));
-                float k = (float) (iteration + 1) / (float) steps;
-                if (id(ramp_kind)) {
-                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
-                      id(xy), 0x0001, (uint16_t) lroundf(id(ramp_target_i) * k * 100)));
-                  id(i_write_ms) = millis();
-                } else {
-                  id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
-                      id(xy), 0x0000, (uint16_t) lroundf(id(ramp_target) * k * 100)));
-                  id(v_write_ms) = millis();
+                const int n = id(ramp_steps);
+                const int nc = id(ramp_coarse);
+                const bool cur = id(ramp_kind) != 0;
+                const float target = cur ? id(ramp_target_i) : id(ramp_target);
+                const float m = cur ? id(iout).state : id(vout).state;
+                id(ramp_wait)++;
+                if (!isnan(m) && m > id(ramp_peak)) id(ramp_peak) = m;
+                if (id(ramp_step) >= nc / 2 && id(ramp_hold) < 3 * n) {
+                  const float tol = cur ? std::max(0.02f, target * 0.01f) : std::max(0.03f, target * 0.005f);
+                  const bool fresh = id(ramp_wait) >= 2;
+                  const bool not_over = isnan(m) || m <= id(ramp_cmd) + tol;
+                  const bool stable = isnan(m) || isnan(id(ramp_prev)) || fabsf(m - id(ramp_prev)) <= tol;
+                  id(ramp_prev) = m;
+                  if (!(fresh && not_over && stable)) {
+                    // БЖ ще не устаканився або проскакує вище кроку: чекаємо
+                    id(ramp_hold)++;
+                    if (cur) id(i_write_ms) = millis(); else id(v_write_ms) = millis();
+                    return;
+                  }
                 }
+                id(ramp_step)++;
+                const int s = id(ramp_step);
+                float val;
+                if (s >= n) {
+                  val = target;
+                } else if (s <= nc) {
+                  float k = (float) s / (float) nc;
+                  val = target * 0.9f * (1.0f - (1.0f - k) * (1.0f - k));
+                } else {
+                  float k = (float) (s - nc) / (float) (n - nc);
+                  val = target * (0.9f + 0.1f * (1.0f - (1.0f - k) * (1.0f - k)));
+                }
+                val = std::min(val, target);
+                id(ramp_cmd) = val;
+                id(ramp_wait) = 0;
+                uint16_t raw = (uint16_t) lroundf(val * 100);
+                id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
+                    id(xy), cur ? 0x0001 : 0x0000, raw));
+                if (cur) id(i_write_ms) = millis(); else id(v_write_ms) = millis();
+                if (s >= n)
+                  ESP_LOGI("xy", "Плавний старт завершено: уставка %.2f %s, пік під час розгону %.2f, очікування стабілізації %.1f c",
+                           target, cur ? "А" : "В", id(ramp_peak), id(ramp_hold) * 0.5f);
 
   # Подія в Home Assistant при спрацюванні захисту
   # (в HA: тригер "Подія" -> esphome.xy6020l_protection)
