@@ -65,8 +65,8 @@ esphome:
           char sb[200];
           snprintf(sb, sizeof(sb), "#%d Перезапуск ESP: %s. %s", id(sd_count), rs,
                    pwr ? "ESP вимкнув вихід (так задумано після подачі живлення)" : "Стан виходу ESP не змінював");
-          id(shutdown_txt).publish_state(sb);
           ESP_LOGW("xy", "Журнал вимкнень: %s", sb);
+          id(sd_push).execute(std::string(sb));
           if (pwr) {
             id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 0));
             if (id(auto_restart).state) {
@@ -187,6 +187,11 @@ modbus_controller:
     offline_skip_updates: 3
     max_cmd_retries: 2
 
+# Час із Home Assistant: дата й час записів журналу вимкнень
+time:
+  - platform: homeassistant
+    id: ha_time
+
 globals:
   # Журнал вимкнень: хто останнім вимикав вихід (0 - ніхто, 1 - HA/картка/вебінтерфейс,
   # 2 - відсічка, 3 - втрата входу, 4 - перенапруга входу) і коли; номер запису (зберігається)
@@ -203,6 +208,11 @@ globals:
     type: int
     restore_value: true
     initial_value: "0"
+  # Останні 5 записів журналу вимкнень (0 - найновіший), зберігаються у флеші ESP
+  # і переживають перезапуск та перепрошивку
+  - id: sd_hist
+    type: std::array<std::array<char, 256>, 5>
+    restore_value: true
   # Останні 5 вимірювань (раз на 1 с), поки вихід увімкнено: Vout, Vin, Iout
   - id: sd_v
     type: float[5]
@@ -713,7 +723,8 @@ text_sensor:
       sorting_group_id: grp_main
       sorting_weight: 20
   # Журнал вимкнень: останнє вимкнення виходу чи перезапуск ESP з причиною і значеннями
-  # перед ним. Історія записів - в історії цієї сутності в HA (номер #N робить кожен запис новим)
+  # перед ним; "Журнал вимкнень 2...5" - попередні записи (2 - передостанній). Записи мають
+  # дату й час із HA і зберігаються у флеші ESP, тож не губляться після перезапуску
   - platform: template
     id: shutdown_txt
     name: "Журнал вимкнень (Shutdown log)"
@@ -721,6 +732,38 @@ text_sensor:
     web_server:
       sorting_group_id: grp_main
       sorting_weight: 22
+  - platform: template
+    id: shutdown_txt_2
+    name: "Журнал вимкнень 2 (Shutdown log 2)"
+    icon: mdi:clipboard-text-clock-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 24
+  - platform: template
+    id: shutdown_txt_3
+    name: "Журнал вимкнень 3 (Shutdown log 3)"
+    icon: mdi:clipboard-text-clock-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 25
+  - platform: template
+    id: shutdown_txt_4
+    name: "Журнал вимкнень 4 (Shutdown log 4)"
+    icon: mdi:clipboard-text-clock-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 26
+  - platform: template
+    id: shutdown_txt_5
+    name: "Журнал вимкнень 5 (Shutdown log 5)"
+    icon: mdi:clipboard-text-clock-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 27
   - platform: template
     id: mode_txt
     name: "Режим (CV CC)"
@@ -1562,6 +1605,21 @@ button:
       sorting_weight: 20
 
   - platform: template
+    name: "Очистити журнал вимкнень (Clear shutdown log)"
+    icon: mdi:clipboard-remove-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          auto &h = id(sd_hist);
+          for (auto &e : h) e.fill(0);
+          id(sd_hist) = h;
+          id(sd_count) = 0;
+      - script.execute: sd_publish
+    web_server:
+      sorting_group_id: grp_main
+      sorting_weight: 28
+
+  - platform: template
     name: "Оновити всі дані (Refresh)"
     icon: mdi:refresh
     entity_category: diagnostic
@@ -1653,6 +1711,41 @@ script:
                   ESP_LOGI("xy", "Плавний старт завершено: уставка %.2f %s, пік під час розгону %.2f, очікування стабілізації %.1f c",
                            target, cur ? "А" : "В", id(ramp_peak), id(ramp_hold) * 0.5f);
 
+  # Журнал вимкнень: новий запис зсуває попередні (зберігаються останні 5) і отримує час із HA
+  - id: sd_push
+    mode: queued
+    parameters:
+      msg: std::string
+    then:
+      # Після запуску ESP час із HA з'являється за кілька секунд: чекаємо його, щоб запис мав час
+      - wait_until:
+          condition:
+            lambda: return id(ha_time).now().is_valid();
+          timeout: 30s
+      - lambda: |-
+          auto &h = id(sd_hist);
+          for (int k = 4; k > 0; k--) h[k] = h[k - 1];
+          auto t = id(ha_time).now();
+          std::string e = t.is_valid() ? t.strftime("%d.%m %H:%M:%S ") + msg : msg;
+          // Межа стану в HA - 255 символів; обрізаємо по межі символу UTF-8
+          size_t n = std::min(e.size(), h[0].size() - 1);
+          while (n > 0 && n < e.size() && (((uint8_t) e[n]) & 0xC0) == 0x80) n--;
+          memcpy(h[0].data(), e.data(), n);
+          h[0][n] = 0;
+          id(sd_hist) = h;
+      - script.execute: sd_publish
+
+  - id: sd_publish
+    mode: restart
+    then:
+      - lambda: |-
+          text_sensor::TextSensor *ts[] = {id(shutdown_txt), id(shutdown_txt_2), id(shutdown_txt_3),
+                                           id(shutdown_txt_4), id(shutdown_txt_5)};
+          for (int k = 0; k < 5; k++) {
+            const char *e = id(sd_hist)[k].data();
+            ts[k]->publish_state(e[0] ? std::string(e) : std::string("Немає запису"));
+          }
+
   # Журнал вимкнень: хто вимкнув вихід і значення перед вимкненням.
   # Значення - останнє вимірювання з ненульовим струмом (опитування раз на 1 с),
   # пік - максимум Iout за останні 5 с. Короткі кидки (мілісекунди) БЖ бачить, а ESP - ні.
@@ -1687,8 +1780,8 @@ script:
           char sb[240];
           snprintf(sb, sizeof(sb), "#%d %s | Iout %.2f А (пік %.2f), Vout %.2f В, Vin %.2f В, I set %.2f А, OCP %.2f А",
                    id(sd_count), who.c_str(), i, pk, v, vin, id(i_set_raw).state, id(ocp_num).state);
-          id(shutdown_txt).publish_state(sb);
           ESP_LOGW("xy", "Журнал вимкнень: %s", sb);
+          id(sd_push).execute(std::string(sb));
 
   # Подія в Home Assistant при спрацюванні захисту
   # (в HA: тригер "Подія" -> esphome.xy6020l_protection)
