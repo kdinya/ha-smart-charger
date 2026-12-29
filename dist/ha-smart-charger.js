@@ -345,7 +345,9 @@
     'cutoff current': 'Cutoff current', 'cutoff delay': 'Cutoff delay', 'temp unit': 'Temperature unit (Temp unit)',
     'memory slot': 'Memory slot', 'clear protection': 'Clear protection', 'clear and on': 'Clear protection and turn on (Clear and on)',
     'soft start': 'Run soft start (Soft start)', 'soft start mode': 'Soft start on output turn-on (Soft start mode)', 'key autolock on': 'Auto-lock buttons (Key autolock on)', 'key autolock': 'Auto-lock time (Key autolock)', 'recall slot': 'Recall slot', 'save to slot': 'Save current settings to slot (Save to slot)',
-    'reset energy': 'Reset energy counter (Reset energy)', 'refresh': 'Refresh all data (Refresh)',
+    'reset energy': 'Reset energy counter (Reset energy)', 'poll interval': 'Poll interval (Poll interval)',
+    'fast poll': 'Fast poll (Fast poll)', 'fast poll time': 'Fast poll duration (Fast poll time)',
+    'fast poll peak': 'Fast poll current peak (Fast poll peak)', 'fast poll rate': 'Fast poll rate (Fast poll rate)', 'refresh': 'Refresh all data (Refresh)',
     'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
     'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
   };
@@ -394,6 +396,11 @@
       "sleep": {"w": "Через скільки хвилин бездіяльності гасне екран БЖ.", "h": "0 — екран світиться постійно; 1–9 — хвилини до вимкнення підсвітки. Будь-яке натискання знову вмикає екран.", "t": "Для БЖ, що постійно працює, зручно 2–5 хв."},
       "temp unit": {"w": "Одиниці температури на екрані БЖ.", "h": "°C — градуси Цельсія, °F — Фаренгейта. На картку не впливає."},
       "reset energy": {"w": "Обнулення загального лічильника енергії (кВт·г), який рахує ESP.", "h": "Скидає лише накопичений лічильник «Енергія всього». Лічильники сесії (А·г і Вт·г у БЖ) скидаються самим БЖ при новому ввімкненні виходу."},
+      "poll interval": {"w": "Як часто ESP зчитує з БЖ усі вимірювання й стани (200–10000 мс, типово 1000 мс).", "h": "Одне опитування — 2 кадри Modbus приблизно по 65 мс, тож 200 мс — найчастіше, що лишає місце для порогів захисту й записів уставок. Відсічка, захисти входу й журнал вимкнень рахують час окремо, раз на секунду.", "t": "Частіше — швидше оновлюються значення в HA, але більше записів в історії."},
+      "fast poll": {"w": "Одноразове швидке опитування Vout, Iout, Pout і Vin так часто, як дозволяє зв’язок із БЖ (~12–15 разів на секунду).", "h": "Якщо вихід вимкнений, перемикач чекає його увімкнення (з картки, HA, «Авто», кнопкою на БЖ) і опитує від моменту команди. Якщо вихід уже увімкнений — опитує одразу. Через «Швидке опитування, тривалість» перемикач сам вимикається. Кожне вимірювання пишеться в лог ESP, пік струму — у журнал вимкнень і «Швидке опитування, пік струму».", "t": "Кидки, коротші за ~70 мс між вимірюваннями, ESP не побачить; OCP самого БЖ їх бачить."},
+      "fast poll time": {"w": "Скільки секунд триває швидке опитування (1–60 с, типово 10 с)."},
+      "fast poll peak": {"w": "Найбільший струм за останнє швидке опитування."},
+      "fast poll rate": {"w": "Скільки вимірювань за секунду вдалося зробити під час останнього швидкого опитування."},
       "t in offset": {"w": "Поправка показів внутрішнього датчика температури БЖ.", "h": "Додається до виміряного значення. Наприклад, якщо БЖ показує на 2 °C більше за реальну температуру, поставте −2."},
       "t ext offset": {"w": "Поправка показів зовнішнього (виносного) датчика температури.", "h": "Додається до виміряного значення. Корисно, коли зовнішній датчик закріплено на акумуляторі і його треба відкалібрувати."},
       "restart": {"w": "Перезавантаження модуля ESP32.", "h": "ESP перезавантажиться приблизно за 10–20 с. Вихід БЖ при цьому не вимикається — БЖ працює далі з поточними налаштуваннями."},
@@ -451,6 +458,11 @@
       "sleep": {"w": "After how many idle minutes the PSU screen goes dark.", "h": "0 — always on; 1–9 — minutes until the backlight turns off. Any key press wakes it."},
       "temp unit": {"w": "Temperature unit on the PSU screen.", "h": "°C or °F. Does not affect the card."},
       "reset energy": {"w": "Resets the total energy counter (kWh) kept by the ESP.", "h": "Only resets the accumulated “Energy total”. Session counters (Ah and Wh in the PSU) are reset by the PSU itself when the output is turned on again."},
+      "poll interval": {"w": "How often the ESP reads all measurements and states from the PSU (200–10000 ms, default 1000 ms).", "h": "One poll is 2 Modbus frames of about 65 ms each, so 200 ms is the fastest that leaves room for protection limits and setpoint writes. Cutoff, input protections and the shutdown log keep their own 1 s timing.", "t": "Faster means quicker updates in HA but more history records."},
+      "fast poll": {"w": "One-shot fast polling of Vout, Iout, Pout and Vin as often as the PSU link allows (~12–15 times a second).", "h": "With the output off the switch waits for it to turn on (card, HA, Auto or the PSU button) and polls from the command. With the output on it polls at once. After the fast poll duration the switch turns itself off. Every reading goes to the ESP log, the current peak to the shutdown log and Fast poll peak.", "t": "Spikes shorter than the ~70 ms between readings are invisible to the ESP; the PSU’s own OCP still sees them."},
+      "fast poll time": {"w": "How many seconds fast polling lasts (1–60 s, default 10 s)."},
+      "fast poll peak": {"w": "Highest current seen during the last fast poll."},
+      "fast poll rate": {"w": "How many readings per second the last fast poll achieved."},
       "t in offset": {"w": "Correction for the internal PSU temperature sensor.", "h": "Added to the measured value. If the PSU reads 2 °C high, set −2."},
       "t ext offset": {"w": "Correction for the external temperature probe.", "h": "Added to the measured value. Useful when the probe is attached to a battery and needs calibration."},
       "restart": {"w": "Reboots the ESP32 module.", "h": "Takes about 10–20 s. The PSU output is not turned off — it keeps running with the current settings."},
@@ -532,7 +544,7 @@
     ['grp_auto', ['soft start mode', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
     ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
     ['grp_psu', ['key lock', 'key autolock on', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
-    ['grp_meas', ['temp unit', 't in offset', 't ext offset', 'reset energy']],
+    ['grp_meas', ['poll interval', 'fast poll', 'fast poll time', 'fast poll peak', 'fast poll rate', 'temp unit', 't in offset', 't ext offset', 'reset energy']],
     ['grp_info', ['model', 'fw', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
     ['grp_esp', ['restart', 'refresh', 'uptime', 'status', 'esp temp', 'wifi', 'ip', 'esphome']]
   ];

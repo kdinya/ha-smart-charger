@@ -37,6 +37,9 @@ esphome:
   on_boot:
     priority: -100
     then:
+      # Інтервал опитування з налаштувань (зберігається у флеші ESP)
+      - lambda: |-
+          id(poll_apply).execute();
       - delay: 3s            # БЖ стартує UART ~1-2 c після подачі живлення
       - component.update: xy
       # Авто-увімкнення робить лише ESP (перемикач "Авто"), із затримкою і перевіркою входу:
@@ -179,6 +182,16 @@ modbus_controller:
     on_offline:
       then:
         - lambda: id(xy_online) = false;
+  # Той самий БЖ, швидке опитування лише Vout, Iout, Pout, Vin (один короткий кадр 0x0002-0x0005).
+  # Само не опитується: під час "Швидкого опитування" його запускає interval нижче так часто,
+  # як дозволяє шина. Межа - turnaround_time 60 мс між кадрами (БЖ ігнорує кадри частіше ~50 мс),
+  # тож це ~12-15 вимірювань за секунду; звичайне опитування xy і записи йдуть між ними.
+  - id: xy_fast
+    modbus_id: modbus_xy
+    address: ${modbus_address}
+    update_interval: never
+    offline_skip_updates: 3
+    max_cmd_retries: 1
   # Той самий БЖ, але повільне опитування: пороги захисту (M0) раз на 5 c
   - id: xy_slow
     modbus_id: modbus_xy
@@ -304,6 +317,38 @@ globals:
   - id: ramp_peak
     type: float
     initial_value: "0"
+  # Швидке опитування: чи йде зараз, початок, кількість вимірювань, останнє вимірювання,
+  # пік Iout і Vout та через скільки мс від початку був пік струму, останні Vout/Iout/Pout
+  - id: fp_active
+    type: bool
+    initial_value: "false"
+  - id: fp_start_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: fp_n
+    type: int
+    initial_value: "0"
+  - id: fp_last_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: fp_pk_i
+    type: float
+    initial_value: "0"
+  - id: fp_pk_i_at
+    type: uint32_t
+    initial_value: "0"
+  - id: fp_pk_v
+    type: float
+    initial_value: "0"
+  - id: fp_v
+    type: float
+    initial_value: "NAN"
+  - id: fp_i
+    type: float
+    initial_value: "NAN"
+  - id: fp_p
+    type: float
+    initial_value: "NAN"
 
 # ---------------------------------------------------------------------
 #  Сенсори
@@ -644,6 +689,83 @@ sensor:
     web_server:
       sorting_group_id: grp_diag
 
+  # --- швидке опитування (xy_fast): сирі значення, у HA ідуть через основні сенсори ---
+  - platform: modbus_controller
+    modbus_controller_id: xy_fast
+    id: f_vout
+    internal: true
+    register_type: holding
+    address: 0x0002
+    value_type: U_WORD
+    on_value:
+      - lambda: |-
+          id(fp_v) = x * 0.01f;
+          id(vout).publish_state(x);
+  - platform: modbus_controller
+    modbus_controller_id: xy_fast
+    id: f_iout
+    internal: true
+    register_type: holding
+    address: 0x0003
+    value_type: U_WORD
+    on_value:
+      - lambda: |-
+          id(fp_i) = x * 0.01f;
+          id(iout).publish_state(x);
+  - platform: modbus_controller
+    modbus_controller_id: xy_fast
+    id: f_pout
+    internal: true
+    register_type: holding
+    address: 0x0004
+    value_type: U_WORD
+    on_value:
+      - lambda: |-
+          id(fp_p) = x * 0.1f;
+          id(pout).publish_state(x);
+  # Останній регістр кадру: тут усі чотири значення вже свіжі - пишемо вимірювання в лог ESP
+  - platform: modbus_controller
+    modbus_controller_id: xy_fast
+    id: f_vin
+    internal: true
+    register_type: holding
+    address: 0x0005
+    value_type: U_WORD
+    on_value:
+      - lambda: |-
+          id(uin).publish_state(x);
+          if (!id(fp_active)) return;
+          uint32_t t = millis() - id(fp_start_ms);
+          id(fp_n)++;
+          id(fp_last_ms) = millis();
+          if (!isnan(id(fp_i)) && id(fp_i) > id(fp_pk_i)) { id(fp_pk_i) = id(fp_i); id(fp_pk_i_at) = t; }
+          if (!isnan(id(fp_v)) && id(fp_v) > id(fp_pk_v)) id(fp_pk_v) = id(fp_v);
+          ESP_LOGI("xy", "Швидке опитування +%u мс: Iout %.2f А, Vout %.2f В, Pout %.1f Вт, Vin %.2f В, вихід %s",
+                   t, id(fp_i), id(fp_v), id(fp_p), x * 0.01f, id(output_sw).state ? "увімк." : "вимк.");
+
+  # Результат останнього швидкого опитування
+  - platform: template
+    id: fp_peak_s
+    name: "Швидке опитування, пік струму (Fast poll peak)"
+    icon: mdi:chart-bell-curve
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_diag
+  - platform: template
+    id: fp_rate_s
+    name: "Швидке опитування, частота (Fast poll rate)"
+    icon: mdi:speedometer
+    unit_of_measurement: Hz
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_diag
+
   # --- розрахункові ---
   - platform: template
     id: load_r
@@ -888,6 +1010,7 @@ switch:
     # (у логах до 8,3 А), і OCP спрацьовує, хоча струм заряду нижчий за поріг.
     write_lambda: |-
       if (!x) { id(sd_src) = 1; id(sd_src_ms) = millis(); }
+      if (x && !item->state) id(fast_poll_start).execute();
       if (x && !item->state && !id(soft_start).is_running() &&
           id(soft_start_mode).active_index().value_or(0) != 0) {
         ESP_LOGI("xy", "Увімкнення виходу через плавний старт");
@@ -901,6 +1024,8 @@ switch:
       - lambda: |-
           id(sd_armed) = true;
           id(sd_n) = 0;
+          // увімкнули кнопкою на панелі XY: ESP бачить це лише з опитування, тож запуск із запізненням до 1 с
+          id(fast_poll_start).execute();
           if (id(input_lost) && millis() - id(input_lost_ms) > 3000) {
             id(input_lost) = false;
             id(input_lost_bs).publish_state(false);
@@ -1034,6 +1159,27 @@ switch:
       - lambda: id(autolock_s) = 0;
     web_server:
       sorting_group_id: grp_dev
+
+  # Швидке опитування БЖ (одноразове): увімкнений перемикач чекає увімкнення виходу і від моменту
+  # команди опитує Vout, Iout, Pout, Vin так часто, як дозволяє шина, протягом "Швидке опитування,
+  # тривалість"; якщо вихід уже увімкнений - опитування починається одразу. Після цього перемикач
+  # сам вимикається. Кожне вимірювання пишеться в лог ESP, пік - у журнал вимкнень і сенсори.
+  - platform: template
+    id: fast_poll_sw
+    name: "Швидке опитування (Fast poll)"
+    icon: mdi:run-fast
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    on_turn_on:
+      - lambda: |-
+          if (id(output_sw).state) id(fast_poll_start).execute();
+          else ESP_LOGI("xy", "Швидке опитування: чекаю увімкнення виходу");
+    on_turn_off:
+      - lambda: |-
+          if (id(fp_active)) id(fast_poll_finish).execute();
+    web_server:
+      sorting_group_id: grp_diag
 
   - platform: restart
     name: "Перезавантажити ESP (Restart)"
@@ -1453,6 +1599,42 @@ number:
       sorting_group_id: grp_auto
       sorting_weight: 16
 
+  # Звичайне опитування БЖ (усі вимірювання й стани). Одне опитування - 2 кадри Modbus по ~65 мс,
+  # тож 200 мс - найчастіше, що лишає місце для порогів M0 і записів уставок. Автоматика ESP
+  # (відсічка, захисти входу, журнал вимкнень) рахує час окремо, раз на 1 с.
+  - platform: template
+    id: poll_interval
+    name: "Інтервал опитування (Poll interval)"
+    icon: mdi:timer-refresh-outline
+    unit_of_measurement: ms
+    min_value: 200
+    max_value: 10000
+    step: 100
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 1000
+    entity_category: config
+    on_value:
+      - script.execute: poll_apply
+    web_server:
+      sorting_group_id: grp_diag
+  - platform: template
+    id: fast_poll_time
+    name: "Швидке опитування, тривалість (Fast poll time)"
+    icon: mdi:timer-outline
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 60
+    step: 1
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_diag
+
 # ---------------------------------------------------------------------
 #  Вибір
 # ---------------------------------------------------------------------
@@ -1525,6 +1707,7 @@ button:
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0010, 0));
           if (id(soft_start_mode).active_index().value_or(0) != 0) id(soft_start).execute();
           else id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
+          if (id(soft_start_mode).active_index().value_or(0) == 0) id(fast_poll_start).execute();
           id(last_protect) = 0;
           id(input_lost) = false;
           id(input_lost_bs).publish_state(false);
@@ -1657,6 +1840,7 @@ script:
           id(ramp_prev) = NAN;
           id(ramp_peak) = 0;
           ESP_LOGI("xy", "Плавний старт (%s) за %.0f c", id(ramp_kind) ? "струм" : "напруга", id(ramp_time).state);
+          if (!id(output_sw).state) id(fast_poll_start).execute();
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(
               id(xy), id(ramp_kind) ? 0x0001 : 0x0000, 0));
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
@@ -1748,7 +1932,8 @@ script:
 
   # Журнал вимкнень: хто вимкнув вихід і значення перед вимкненням.
   # Значення - останнє вимірювання з ненульовим струмом (опитування раз на 1 с),
-  # пік - максимум Iout за останні 5 с. Короткі кидки (мілісекунди) БЖ бачить, а ESP - ні.
+  # пік - максимум Iout за останні 5 с, а після "Швидкого опитування" - його пік і коли він був
+  # від початку опитування. Кидки, коротші за ~70 мс між вимірюваннями, БЖ бачить, а ESP - ні.
   - id: shutdown_log
     mode: restart
     then:
@@ -1763,6 +1948,9 @@ script:
             if (isnan(i) && !isnan(ik) && ik > 0.05f) { v = id(sd_v)[j]; vin = id(sd_vin)[j]; i = ik; }
           }
           if (isnan(i) && n > 0) { int j = (id(sd_n) - 1) % 5; v = id(sd_v)[j]; vin = id(sd_vin)[j]; i = id(sd_i)[j]; }
+          // Швидке опитування було щойно: його пік точніший за вимірювання раз на 1 с
+          bool fast = id(fp_n) > 0 && millis() - id(fp_last_ms) < 7000 && (isnan(pk) || id(fp_pk_i) >= pk);
+          if (fast) pk = id(fp_pk_i);
           int p = isnan(id(protect_raw).state) ? 0 : (int) id(protect_raw).state;
           bool recent = id(sd_src) != 0 && millis() - id(sd_src_ms) < 5000;
           std::string who;
@@ -1777,11 +1965,56 @@ script:
           }
           id(sd_src) = 0;
           id(sd_count)++;
-          char sb[240];
-          snprintf(sb, sizeof(sb), "#%d %s | Iout %.2f А (пік %.2f), Vout %.2f В, Vin %.2f В, I set %.2f А, OCP %.2f А",
-                   id(sd_count), who.c_str(), i, pk, v, vin, id(i_set_raw).state, id(ocp_num).state);
+          char pks[40];
+          if (fast) snprintf(pks, sizeof(pks), "пік %.2f на +%u мс", pk, id(fp_pk_i_at));
+          else snprintf(pks, sizeof(pks), "пік %.2f", pk);
+          char sb[256];
+          snprintf(sb, sizeof(sb), "#%d %s | Iout %.2f А (%s), Vout %.2f В, Vin %.2f В, I set %.2f А, OCP %.2f А",
+                   id(sd_count), who.c_str(), i, pks, v, vin, id(i_set_raw).state, id(ocp_num).state);
           ESP_LOGW("xy", "Журнал вимкнень: %s", sb);
           id(sd_push).execute(std::string(sb));
+
+  # Звичайне опитування: застосувати "Інтервал опитування"
+  - id: poll_apply
+    mode: restart
+    then:
+      - lambda: |-
+          float v = id(poll_interval).state;
+          uint32_t ms = isnan(v) ? 1000 : (uint32_t) std::max(200.0f, std::min(10000.0f, v));
+          if (id(xy)->get_update_interval() == ms) return;
+          id(xy)->set_update_interval(ms);
+          id(xy)->stop_poller();
+          id(xy)->start_poller();
+          ESP_LOGI("xy", "Інтервал опитування БЖ: %u мс", ms);
+
+  # Швидке опитування: старт, якщо перемикач увімкнений і опитування ще не йде
+  - id: fast_poll_start
+    mode: queued
+    then:
+      - lambda: |-
+          if (!id(fast_poll_sw).state || id(fp_active)) return;
+          id(fp_active) = true;
+          id(fp_start_ms) = millis();
+          id(fp_n) = 0;
+          id(fp_pk_i) = 0;
+          id(fp_pk_i_at) = 0;
+          id(fp_pk_v) = 0;
+          ESP_LOGI("xy", "Швидке опитування: старт на %.0f с", id(fast_poll_time).state);
+
+  # Швидке опитування: підсумок у лог і сенсори, перемикач вимикається
+  - id: fast_poll_finish
+    mode: queued
+    then:
+      - lambda: |-
+          if (!id(fp_active)) return;
+          id(fp_active) = false;
+          float s = (millis() - id(fp_start_ms)) / 1000.0f;
+          float hz = s > 0 ? id(fp_n) / s : 0;
+          ESP_LOGI("xy", "Швидке опитування завершено: %d вимірювань за %.1f с (%.1f Гц), пік Iout %.2f А на +%u мс, пік Vout %.2f В",
+                   id(fp_n), s, hz, id(fp_pk_i), id(fp_pk_i_at), id(fp_pk_v));
+          if (id(fp_n) > 0) id(fp_peak_s).publish_state(id(fp_pk_i));
+          id(fp_rate_s).publish_state(hz);
+          if (id(fast_poll_sw).state) id(fast_poll_sw).turn_off();
 
   # Подія в Home Assistant при спрацюванні захисту
   # (в HA: тригер "Подія" -> esphome.xy6020l_protection)
@@ -1796,6 +2029,15 @@ script:
             reason: !lambda return reason;
 
 interval:
+  # Швидке опитування: запит кадру xy_fast щоразу, коли попередній відповів. Однаковий запит у черзі
+  # Modbus не дублюється, тож частоту визначає шина (~12-15 Гц), а не цей інтервал
+  - interval: 20ms
+    then:
+      - lambda: |-
+          if (!id(fp_active)) return;
+          float d = isnan(id(fast_poll_time).state) ? 10.0f : id(fast_poll_time).state;
+          if (millis() - id(fp_start_ms) >= (uint32_t) (d * 1000)) { id(fast_poll_finish).execute(); return; }
+          id(xy_fast)->update();
   # Журнал вимкнень: останні 5 вимірювань, поки вихід увімкнено і БЖ на зв'язку
   - interval: 1s
     then:
@@ -2015,7 +2257,10 @@ interval:
             }
             ESP_LOGI("xy", "«Авто»: вхідне живлення є (Vin %.2f В), вмикаю вихід%s", vi, id(soft_start_mode).active_index().value_or(0) ? " плавно" : "");
             if (id(soft_start_mode).active_index().value_or(0)) id(soft_start).execute();
-            else id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
+            else {
+              id(fast_poll_start).execute();
+              id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x0012, 1));
+            }
             id(resume_pending) = false;
             id(input_lost) = false;
             id(input_lost_bs).publish_state(false);
