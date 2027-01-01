@@ -1477,6 +1477,12 @@ class HaSmartChargerCard extends HTMLElement {
     const f = (x, n = 2) => Number.isFinite(x) ? String(+x.toFixed(n)) : '—';
     return `${f(d.v)} V · ${f(d.i)} A · OVP ${f(d.ovp)} · OCP ${f(d.ocp)} · OPP ${f(d.opp, 0)} W`;
   }
+  _slotChips(d) {
+    if (!d) return `<span class="spc empty">${esc(this._t('sl_empty'))}</span>`;
+    const f = (x, n = 2) => Number.isFinite(x) ? String(+x.toFixed(n)) : '—';
+    const c = (k, v, u) => `<span class="spc"><em>${k}</em>${v}${u ? ` ${u}` : ''}</span>`;
+    return c('V', f(d.v), 'V') + c('I', f(d.i), 'A') + c('OVP', f(d.ovp), 'V') + c('OCP', f(d.ocp), 'A') + c('OPP', f(d.opp, 0), 'W');
+  }
   _writeSlotService() {
     const sv = this._hass?.services?.esphome || {};
     const want = `${String(this._cfg.device || 'xy6020l').toLowerCase()}_write_slot`;
@@ -2171,7 +2177,8 @@ class HaSmartChargerCard extends HTMLElement {
       }
       else if (el.dataset.prog) {
         const d = this._slotData(el.dataset.eid), bad2 = this._slotIssues(d);
-        this._txt(el, this._slotSummary(d));
+        const html = this._slotChips(d);
+        if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
         el.classList.toggle('bad', bad2.length > 0);
         this._prop(el, 'title', bad2.join('; '));
       }
@@ -2192,7 +2199,9 @@ class HaSmartChargerCard extends HTMLElement {
     const code = this._code(fn) || id.split('.')[1] || '';
     let ctl;
     if (/^program m\d$/.test(code)) {
-      ctl = `<b class="sval sprog" data-eid="${id}" data-prog="1">—</b><button class="sbtn" data-action="slot-edit" data-eid="${id}">${esc(this._t('sl_edit'))}</button>`;
+      const info = `<button class="sinfo-btn" data-action="param-info" data-code="${esc(code)}" data-eid="${id}" aria-label="Info">i</button>`;
+      return `<div class="srow sprog-row"><span class="sname">${name}</span><div class="srow-right"><span class="sctl"><button class="sbtn" data-action="slot-edit" data-eid="${id}">${esc(this._t('sl_edit'))}</button></span>${info}</div>` +
+        `<div class="sprog" data-eid="${id}" data-prog="1"></div></div>`;
     } else if (dom === 'number' || dom === 'input_number') {
       ctl = `<span class="sstep"><button class="sstep-b" data-action="set-step" data-dir="-1" data-eid="${id}" aria-label="${esc(this._t('set_minus'))}" title="${esc(this._t('set_minus'))}">${ICON.minus}</button>` +
         `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +

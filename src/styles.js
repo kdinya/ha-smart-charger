@@ -1776,8 +1776,15 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .preset-all{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:#0066cc;background:none;border:0;cursor:pointer;padding:2px 4px}
 .preset-all[hidden]{display:none}
 .phint{margin:-4px 0 8px;font-size:12px;color:#64748b;line-height:1.4}
-.sval.sprog{width:auto;max-width:230px;font-size:12px;font-weight:700;margin-right:8px}
-.sval.sprog.bad{color:#dc2626}
+.srow.sprog-row{flex-wrap:wrap;row-gap:6px}
+.srow.sprog-row .sname{flex:1 1 auto;min-width:0}
+.srow.sprog-row .sctl{min-width:0;width:auto}
+.sprog{flex:1 1 100%;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+.sprog .spc{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px;border-radius:7px;background:rgba(0,132,255,.08);color:#0f172a;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sprog .spc em{font-style:normal;font-size:10px;font-weight:800;color:#64748b}
+.sprog .spc.empty{background:rgba(148,163,184,.15);color:#64748b}
+.sprog.bad .spc{background:rgba(220,38,38,.09);color:#dc2626}
+@media (max-width:480px){.srow.sprog-row .sname{flex-basis:auto;flex:1 1 0}}
 .sl-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .sl-in{display:flex;align-items:center;gap:6px}.sl-in input{flex:1;min-width:0}.sl-in small{color:#64748b;font-size:11px;min-width:22px}
 .phint.sl-bad{color:#dc2626;font-weight:700;margin-top:8px}
