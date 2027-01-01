@@ -161,7 +161,12 @@ const I18N = {
     bat_run: 'Час роботи', bat_stored: 'Накопичено', bat_cells: 'Баланс комірок', bat_choose: 'Вибір акумулятора',
     bat_ok: 'В нормі', bat_problem: 'Проблема', bat_h: 'год', bat_min: 'хв', bat_kwh: 'кВт·г',
     ed_name: 'Назва картки', ed_lang: 'Мова', ed_battery: 'Акумулятор (з ha-bms-ble-card)', ed_bat_none: '— Не вибрано —',
-    ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
+    ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.',
+    pw_s: 'Захист нижчий за уставку', pw_fix: 'Змінити', pw_d: 'Невідповідність: {x}. Поки її не виправлено, БЖ може вимикати вихід раніше, ніж очікується. Змініть захист або уставку в цій програмі.',
+    sl_title: 'Програма {x}', sl_edit: 'Змінити', sl_save: 'Записати в {x}', sl_empty: 'Ще не прочитано', sl_done: 'Програму {x} записано', sl_fail: 'Не вдалося записати програму {x}',
+    sl_no_action: 'Прошивка ESP не підтримує запис програм — оновіть прошивку', sl_bad: 'Захист нижчий за уставку: {x}', sl_hint: 'Значення записуються прямо в програму модуля. M0 і поточний режим не змінюються.',
+    sl_v: 'Напруга V set', sl_i: 'Струм I set', sl_lvp: 'LVP мін. вхід', sl_ovp: 'OVP макс. напруга', sl_ocp: 'OCP макс. струм', sl_opp: 'OPP макс. потужність',
+    sl_ohp_h: 'OHP години', sl_ohp_m: 'OHP хвилини', sl_oah: 'OAH ємність', sl_owh: 'OWH енергія', sl_otp: 'OTP температура',
   },
   en: {
     esp32: 'ESP32', lbl_temp_psu: 'PSU', lbl_temp_esp: 'ESP', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -308,7 +313,12 @@ const I18N = {
     bat_run: 'Runtime', bat_stored: 'Stored', bat_cells: 'Cell balance', bat_choose: 'Battery selection',
     bat_ok: 'Healthy', bat_problem: 'Problem', bat_h: 'h', bat_min: 'min', bat_kwh: 'kWh',
     ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
-    ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
+    ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.',
+    pw_s: 'Protection below setpoint', pw_fix: 'Change', pw_d: 'Mismatch: {x}. Until it is fixed the PSU may turn the output off earlier than expected. Change the protection or the setpoint in that program.',
+    sl_title: 'Program {x}', sl_edit: 'Edit', sl_save: 'Write to {x}', sl_empty: 'Not read yet', sl_done: 'Program {x} written', sl_fail: 'Could not write program {x}',
+    sl_no_action: 'The ESP firmware cannot write programs — update the firmware', sl_bad: 'Protection below setpoint: {x}', sl_hint: 'Values are written straight into the module program. M0 and the current mode do not change.',
+    sl_v: 'Voltage V set', sl_i: 'Current I set', sl_lvp: 'LVP min. input', sl_ovp: 'OVP max. voltage', sl_ocp: 'OCP max. current', sl_opp: 'OPP max. power',
+    sl_ohp_h: 'OHP hours', sl_ohp_m: 'OHP minutes', sl_oah: 'OAH capacity', sl_owh: 'OWH energy', sl_otp: 'OTP temperature',
   }
 };
 
@@ -339,7 +349,17 @@ const ENTITY_NAMES_EN = {
   'fast poll': 'Fast poll (Fast poll)', 'fast poll time': 'Fast poll duration (Fast poll time)',
   'fast poll peak': 'Fast poll current peak (Fast poll peak)', 'fast poll rate': 'Fast poll rate (Fast poll rate)', 'refresh': 'Refresh all data (Refresh)',
   'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
-  'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
+  'ip адреса': 'IP address', 'версія esphome': 'ESPHome version',
+  'active program': 'Active program', 'protection warning': 'Protection warning', 'protection mismatch': 'Protection mismatch',
+  'program m1': 'Program M1',
+  'program m2': 'Program M2',
+  'program m3': 'Program M3',
+  'program m4': 'Program M4',
+  'program m5': 'Program M5',
+  'program m6': 'Program M6',
+  'program m7': 'Program M7',
+  'program m8': 'Program M8',
+  'program m9': 'Program M9'
 };
 /* English for text states the firmware reports in Ukrainian */
 const STATE_TEXT_EN = {
@@ -412,7 +432,11 @@ const PARAM_DESCRIPTIONS = {
     "modbus": {"w": "Адреса БЖ на шині Modbus.", "h": "Має збігатися з налаштуванням у прошивці ESP (зазвичай 1). Змінювати потрібно лише при кількох БЖ на одній шині."},
     "uart": {"w": "Код швидкості обміну UART між ESP і БЖ.", "h": "Має збігатися з налаштуванням ESP. Неправильне значення призведе до втрати зв’язку з БЖ.", "x": "Не змінюйте без потреби."},
     "v set": {"w": "Уставка вихідної напруги.", "h": "БЖ тримає цю напругу, доки струм не досягне ліміту I set."},
-    "i set": {"w": "Обмеження вихідного струму.", "h": "Коли навантаження хоче більше, БЖ переходить у CC і знижує напругу, щоб струм не перевищив це значення."}
+    "i set": {"w": "Обмеження вихідного струму.", "h": "Коли навантаження хоче більше, БЖ переходить у CC і знижує напругу, щоб струм не перевищив це значення."},
+    "active program": {"w": "Програма пам’яті модуля, з якою зараз працює БЖ.", "h": "M1–M9 — збережена програма (визначається за EXTRACT-M, за збігом уставок і захистів з M0 або за останнім викликом з картки). M0 — власні налаштування без програми.", "x": "Захисти активної програми можуть діяти навіть тоді, коли M0 показує інші значення — перевіряйте її дані нижче."},
+    "protection warning": {"w": "Перевірка, чи не нижчі захисти за уставки.", "h": "Порівнює OCP з I set, OVP з V set і OPP з V × I у M0, в активній програмі та в кожній програмі M1–M9. «Норма» — невідповідностей немає.", "x": "Поки є невідповідність, на головній сторінці висить попередження: змініть захист або уставку в потрібній програмі."},
+    "protection mismatch": {"w": "Увімкнено, коли хоч один захист нижчий за свою уставку.", "h": "Зручно для автоматизацій Home Assistant: наприклад, сповіщення на телефон."},
+    "program": {"w": "Дані програми пам’яті модуля (як у меню БЖ: V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH, OTP).", "h": "ESP читає програми по черзі, повне коло приблизно 18 с. Кнопка «Змінити» записує нові значення прямо в цю програму; M0 і поточний режим не змінюються.", "x": "Червоним позначено захист, нижчий за уставку тієї ж програми."},
   },
   en: {
     "lvp": {"w": "Minimum allowed input voltage of the PSU (whatever feeds the VIN terminals: adapter, solar panel or battery).", "h": "If the input drops below the threshold, the PSU turns the output off with an LVP fault. 0 disables the protection.", "t": "When running from a battery, set it slightly above its discharge voltage: ~11.5 V for 12 V lead-acid, ~23 V for 24 V. With a mains adapter — 2–3 V below its rating."},
@@ -474,7 +498,11 @@ const PARAM_DESCRIPTIONS = {
     "modbus": {"w": "PSU address on the Modbus bus.", "h": "Must match the ESP firmware setting (usually 1). Change only with several PSUs on one bus."},
     "uart": {"w": "UART speed code between ESP and PSU.", "h": "Must match the ESP setting. A wrong value breaks communication with the PSU.", "x": "Do not change unless necessary."},
     "v set": {"w": "Output voltage setpoint.", "h": "The PSU holds this voltage until current reaches the I set limit."},
-    "i set": {"w": "Output current limit.", "h": "When the load wants more, the PSU enters CC and lowers the voltage so current does not exceed this value."}
+    "i set": {"w": "Output current limit.", "h": "When the load wants more, the PSU enters CC and lowers the voltage so current does not exceed this value."},
+    "active program": {"w": "The module memory program the PSU is working with now.", "h": "M1–M9 is a stored program (found by EXTRACT-M, by matching setpoints and protections with M0 or by the last recall from the card). M0 means own settings without a program.", "x": "Protections of the active program may apply even when M0 shows other values — check its data below."},
+    "protection warning": {"w": "Checks that no protection is below its setpoint.", "h": "Compares OCP with I set, OVP with V set and OPP with V × I in M0, in the active program and in every program M1–M9. “Normal” means no mismatch.", "x": "While a mismatch exists, the main page keeps a warning: change the protection or the setpoint in that program."},
+    "protection mismatch": {"w": "On when at least one protection is below its setpoint.", "h": "Handy for Home Assistant automations, for example a phone notification."},
+    "program": {"w": "Data of a module memory program (as in the PSU menu: V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH, OTP).", "h": "The ESP reads programs one by one, a full round takes about 18 s. “Edit” writes new values straight into this program; M0 and the current mode do not change.", "x": "A protection below the setpoint of the same program is shown in red."},
   }
 };
 
@@ -524,7 +552,9 @@ const ENTITY_CODES = {
   cutoff_delay: ['number', ['cutoff delay'], ['cutoff_delay']], ramp_time: ['number', ['ramp time'], ['ramp_time']],
   soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']],
   mem_slot: ['select', ['memory slot'], ['memory_slot', 'mem_slot']], mem_save: ['button', ['save to slot'], ['save_to_slot']],
-  mem_recall: ['button', ['recall slot'], ['recall_slot']]
+  mem_recall: ['button', ['recall slot'], ['recall_slot']],
+  act_prog: ['sensor', ['active program'], ['active_program']], prot_warn: ['sensor', ['protection warning'], ['protection_warning']],
+  prot_mismatch: ['binary_sensor', ['protection mismatch'], ['protection_mismatch']]
 };
 
 /* Settings page groups by "(Code)" of the entity name */
@@ -532,7 +562,7 @@ const SETTINGS_GROUPS = [
   ['grp_power', ['auto restart', 'restart delay', 'auto pending', 'input max', 'input margin']],
   ['grp_prot', ['ovp', 'auto ovp', 'ocp', 'opp', 'lvp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
   ['grp_auto', ['soft start mode', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
-  ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
+  ['grp_mem', ['active program', 'protection warning', 'memory slot', 'recall slot', 'save to slot', 'program m1', 'program m2', 'program m3', 'program m4', 'program m5', 'program m6', 'program m7', 'program m8', 'program m9', 'protection mismatch']],
   ['grp_psu', ['key lock', 'key autolock on', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
   ['grp_meas', ['poll interval', 'fast poll', 'fast poll time', 'fast poll peak', 'fast poll rate', 'temp unit', 't in offset', 't ext offset', 'reset energy']],
   ['grp_info', ['model', 'fw', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],

@@ -171,7 +171,12 @@
       bat_run: 'Час роботи', bat_stored: 'Накопичено', bat_cells: 'Баланс комірок', bat_choose: 'Вибір акумулятора',
       bat_ok: 'В нормі', bat_problem: 'Проблема', bat_h: 'год', bat_min: 'хв', bat_kwh: 'кВт·г',
       ed_name: 'Назва картки', ed_lang: 'Мова', ed_battery: 'Акумулятор (з ha-bms-ble-card)', ed_bat_none: '— Не вибрано —',
-      ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.'
+      ed_bat_hint: 'Налаштування зберігаються в конфігурації панелі й не скидаються після перевстановлення. Акумулятор можна також вибрати на вкладці «Акумулятор» самої картки.',
+      pw_s: 'Захист нижчий за уставку', pw_fix: 'Змінити', pw_d: 'Невідповідність: {x}. Поки її не виправлено, БЖ може вимикати вихід раніше, ніж очікується. Змініть захист або уставку в цій програмі.',
+      sl_title: 'Програма {x}', sl_edit: 'Змінити', sl_save: 'Записати в {x}', sl_empty: 'Ще не прочитано', sl_done: 'Програму {x} записано', sl_fail: 'Не вдалося записати програму {x}',
+      sl_no_action: 'Прошивка ESP не підтримує запис програм — оновіть прошивку', sl_bad: 'Захист нижчий за уставку: {x}', sl_hint: 'Значення записуються прямо в програму модуля. M0 і поточний режим не змінюються.',
+      sl_v: 'Напруга V set', sl_i: 'Струм I set', sl_lvp: 'LVP мін. вхід', sl_ovp: 'OVP макс. напруга', sl_ocp: 'OCP макс. струм', sl_opp: 'OPP макс. потужність',
+      sl_ohp_h: 'OHP години', sl_ohp_m: 'OHP хвилини', sl_oah: 'OAH ємність', sl_owh: 'OWH енергія', sl_otp: 'OTP температура',
     },
     en: {
       esp32: 'ESP32', lbl_temp_psu: 'PSU', lbl_temp_esp: 'ESP', esp_on: 'ESP32 online', esp_off: 'ESP32 offline',
@@ -318,7 +323,12 @@
       bat_run: 'Runtime', bat_stored: 'Stored', bat_cells: 'Cell balance', bat_choose: 'Battery selection',
       bat_ok: 'Healthy', bat_problem: 'Problem', bat_h: 'h', bat_min: 'min', bat_kwh: 'kWh',
       ed_name: 'Card name', ed_lang: 'Language', ed_battery: 'Battery (from ha-bms-ble-card)', ed_bat_none: '— None —',
-      ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.'
+      ed_bat_hint: 'Settings are stored in the dashboard configuration and survive a reinstall. The battery can also be selected on the card\'s Battery tab.',
+      pw_s: 'Protection below setpoint', pw_fix: 'Change', pw_d: 'Mismatch: {x}. Until it is fixed the PSU may turn the output off earlier than expected. Change the protection or the setpoint in that program.',
+      sl_title: 'Program {x}', sl_edit: 'Edit', sl_save: 'Write to {x}', sl_empty: 'Not read yet', sl_done: 'Program {x} written', sl_fail: 'Could not write program {x}',
+      sl_no_action: 'The ESP firmware cannot write programs — update the firmware', sl_bad: 'Protection below setpoint: {x}', sl_hint: 'Values are written straight into the module program. M0 and the current mode do not change.',
+      sl_v: 'Voltage V set', sl_i: 'Current I set', sl_lvp: 'LVP min. input', sl_ovp: 'OVP max. voltage', sl_ocp: 'OCP max. current', sl_opp: 'OPP max. power',
+      sl_ohp_h: 'OHP hours', sl_ohp_m: 'OHP minutes', sl_oah: 'OAH capacity', sl_owh: 'OWH energy', sl_otp: 'OTP temperature',
     }
   };
 
@@ -349,7 +359,17 @@
     'fast poll': 'Fast poll (Fast poll)', 'fast poll time': 'Fast poll duration (Fast poll time)',
     'fast poll peak': 'Fast poll current peak (Fast poll peak)', 'fast poll rate': 'Fast poll rate (Fast poll rate)', 'refresh': 'Refresh all data (Refresh)',
     'modbus адреса': 'Modbus address', 'код швидкості uart': 'UART baud rate code', 'wi-fi сигнал': 'Wi-Fi signal',
-    'ip адреса': 'IP address', 'версія esphome': 'ESPHome version'
+    'ip адреса': 'IP address', 'версія esphome': 'ESPHome version',
+    'active program': 'Active program', 'protection warning': 'Protection warning', 'protection mismatch': 'Protection mismatch',
+    'program m1': 'Program M1',
+    'program m2': 'Program M2',
+    'program m3': 'Program M3',
+    'program m4': 'Program M4',
+    'program m5': 'Program M5',
+    'program m6': 'Program M6',
+    'program m7': 'Program M7',
+    'program m8': 'Program M8',
+    'program m9': 'Program M9'
   };
   /* English for text states the firmware reports in Ukrainian */
   const STATE_TEXT_EN = {
@@ -422,7 +442,11 @@
       "modbus": {"w": "Адреса БЖ на шині Modbus.", "h": "Має збігатися з налаштуванням у прошивці ESP (зазвичай 1). Змінювати потрібно лише при кількох БЖ на одній шині."},
       "uart": {"w": "Код швидкості обміну UART між ESP і БЖ.", "h": "Має збігатися з налаштуванням ESP. Неправильне значення призведе до втрати зв’язку з БЖ.", "x": "Не змінюйте без потреби."},
       "v set": {"w": "Уставка вихідної напруги.", "h": "БЖ тримає цю напругу, доки струм не досягне ліміту I set."},
-      "i set": {"w": "Обмеження вихідного струму.", "h": "Коли навантаження хоче більше, БЖ переходить у CC і знижує напругу, щоб струм не перевищив це значення."}
+      "i set": {"w": "Обмеження вихідного струму.", "h": "Коли навантаження хоче більше, БЖ переходить у CC і знижує напругу, щоб струм не перевищив це значення."},
+      "active program": {"w": "Програма пам’яті модуля, з якою зараз працює БЖ.", "h": "M1–M9 — збережена програма (визначається за EXTRACT-M, за збігом уставок і захистів з M0 або за останнім викликом з картки). M0 — власні налаштування без програми.", "x": "Захисти активної програми можуть діяти навіть тоді, коли M0 показує інші значення — перевіряйте її дані нижче."},
+      "protection warning": {"w": "Перевірка, чи не нижчі захисти за уставки.", "h": "Порівнює OCP з I set, OVP з V set і OPP з V × I у M0, в активній програмі та в кожній програмі M1–M9. «Норма» — невідповідностей немає.", "x": "Поки є невідповідність, на головній сторінці висить попередження: змініть захист або уставку в потрібній програмі."},
+      "protection mismatch": {"w": "Увімкнено, коли хоч один захист нижчий за свою уставку.", "h": "Зручно для автоматизацій Home Assistant: наприклад, сповіщення на телефон."},
+      "program": {"w": "Дані програми пам’яті модуля (як у меню БЖ: V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH, OTP).", "h": "ESP читає програми по черзі, повне коло приблизно 18 с. Кнопка «Змінити» записує нові значення прямо в цю програму; M0 і поточний режим не змінюються.", "x": "Червоним позначено захист, нижчий за уставку тієї ж програми."},
     },
     en: {
       "lvp": {"w": "Minimum allowed input voltage of the PSU (whatever feeds the VIN terminals: adapter, solar panel or battery).", "h": "If the input drops below the threshold, the PSU turns the output off with an LVP fault. 0 disables the protection.", "t": "When running from a battery, set it slightly above its discharge voltage: ~11.5 V for 12 V lead-acid, ~23 V for 24 V. With a mains adapter — 2–3 V below its rating."},
@@ -484,7 +508,11 @@
       "modbus": {"w": "PSU address on the Modbus bus.", "h": "Must match the ESP firmware setting (usually 1). Change only with several PSUs on one bus."},
       "uart": {"w": "UART speed code between ESP and PSU.", "h": "Must match the ESP setting. A wrong value breaks communication with the PSU.", "x": "Do not change unless necessary."},
       "v set": {"w": "Output voltage setpoint.", "h": "The PSU holds this voltage until current reaches the I set limit."},
-      "i set": {"w": "Output current limit.", "h": "When the load wants more, the PSU enters CC and lowers the voltage so current does not exceed this value."}
+      "i set": {"w": "Output current limit.", "h": "When the load wants more, the PSU enters CC and lowers the voltage so current does not exceed this value."},
+      "active program": {"w": "The module memory program the PSU is working with now.", "h": "M1–M9 is a stored program (found by EXTRACT-M, by matching setpoints and protections with M0 or by the last recall from the card). M0 means own settings without a program.", "x": "Protections of the active program may apply even when M0 shows other values — check its data below."},
+      "protection warning": {"w": "Checks that no protection is below its setpoint.", "h": "Compares OCP with I set, OVP with V set and OPP with V × I in M0, in the active program and in every program M1–M9. “Normal” means no mismatch.", "x": "While a mismatch exists, the main page keeps a warning: change the protection or the setpoint in that program."},
+      "protection mismatch": {"w": "On when at least one protection is below its setpoint.", "h": "Handy for Home Assistant automations, for example a phone notification."},
+      "program": {"w": "Data of a module memory program (as in the PSU menu: V set, I set, LVP, OVP, OCP, OPP, OHP, OAH, OWH, OTP).", "h": "The ESP reads programs one by one, a full round takes about 18 s. “Edit” writes new values straight into this program; M0 and the current mode do not change.", "x": "A protection below the setpoint of the same program is shown in red."},
     }
   };
 
@@ -534,7 +562,9 @@
     cutoff_delay: ['number', ['cutoff delay'], ['cutoff_delay']], ramp_time: ['number', ['ramp time'], ['ramp_time']],
     soft_start: ['button', ['soft start'], ['soft_start']], clear_protection: ['button', ['clear protection'], ['clear_protection']],
     mem_slot: ['select', ['memory slot'], ['memory_slot', 'mem_slot']], mem_save: ['button', ['save to slot'], ['save_to_slot']],
-    mem_recall: ['button', ['recall slot'], ['recall_slot']]
+    mem_recall: ['button', ['recall slot'], ['recall_slot']],
+    act_prog: ['sensor', ['active program'], ['active_program']], prot_warn: ['sensor', ['protection warning'], ['protection_warning']],
+    prot_mismatch: ['binary_sensor', ['protection mismatch'], ['protection_mismatch']]
   };
 
   /* Settings page groups by "(Code)" of the entity name */
@@ -542,7 +572,7 @@
     ['grp_power', ['auto restart', 'restart delay', 'auto pending', 'input max', 'input margin']],
     ['grp_prot', ['ovp', 'auto ovp', 'ocp', 'opp', 'lvp', 'otp', 'ohp h', 'ohp m', 'oah', 'owh', 'clear protection', 'clear and on']],
     ['grp_auto', ['soft start mode', 'ramp time', 'soft start', 'cutoff', 'cutoff current', 'cutoff delay']],
-    ['grp_mem', ['memory slot', 'recall slot', 'save to slot']],
+    ['grp_mem', ['active program', 'protection warning', 'memory slot', 'recall slot', 'save to slot', 'program m1', 'program m2', 'program m3', 'program m4', 'program m5', 'program m6', 'program m7', 'program m8', 'program m9', 'protection mismatch']],
     ['grp_psu', ['key lock', 'key autolock on', 'key autolock', 'backlight', 'idle backlight', 'dim delay', 'backlight now', 'sleep']],
     ['grp_meas', ['poll interval', 'fast poll', 'fast poll time', 'fast poll peak', 'fast poll rate', 'temp unit', 't in offset', 't ext offset', 'reset energy']],
     ['grp_info', ['model', 'fw', 'modbus', 'uart', 'protection', 'cv cc', 'on time', 'fault', 'cc', 'input lost', 'input overvoltage', 'link']],
@@ -2453,6 +2483,11 @@
   .preset-all{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:#0066cc;background:none;border:0;cursor:pointer;padding:2px 4px}
   .preset-all[hidden]{display:none}
   .phint{margin:-4px 0 8px;font-size:12px;color:#64748b;line-height:1.4}
+  .sval.sprog{width:auto;max-width:230px;font-size:12px;font-weight:700;margin-right:8px}
+  .sval.sprog.bad{color:#dc2626}
+  .sl-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .sl-in{display:flex;align-items:center;gap:6px}.sl-in input{flex:1;min-width:0}.sl-in small{color:#64748b;font-size:11px;min-width:22px}
+  .phint.sl-bad{color:#dc2626;font-weight:700;margin-top:8px}
   .ptable.pedit > div.prow{display:grid;grid-template-columns:1fr auto 22px;grid-template-rows:auto auto;align-items:center;gap:0 6px}
   .prow .plbl{font-size:12.5px;color:#334155}
   .prow .pin{display:inline-flex;align-items:center;gap:4px}
@@ -4625,6 +4660,7 @@
               <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
                 <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
                 <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
+                <button class="al-btn" data-action="prot-fix" data-r="alertFix" style="display:none">${esc(t('pw_fix'))}</button>
                 <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
               </div>
               <div class="al-more" data-r="alertMore"></div>
@@ -4852,6 +4888,7 @@
         const t = e.target;
         if (t.dataset?.slider) this._sliderInput(t);
         if (t.dataset?.pm) this._pmInput(t);
+        if (t.dataset?.sl) this._slCheck();
       });
       root.addEventListener('change', e => {
         const t = e.target;
@@ -4962,6 +4999,9 @@
         case 'on': return this._turnOn();
         case 'off': return this._turnOff();
         case 'clear': return this._press('clear_protection');
+        case 'prot-fix': return this._showPage('settings');
+        case 'slot-edit': return this._openSlotEdit(el.dataset.eid);
+        case 'sl-save': return this._slSave();
         case 'prot-reset': return this._askResetProtection();
         case 'toggle_key_lock': return this._toggleKeyLock();
         case 'toggle_auto_on': return this._toggleAutoOn();
@@ -5410,7 +5450,8 @@
       /* Active profile resolution */
       const matchProf = this._matchedProfile();
       const activeProf = matchProf ? this._profile : null;
-      const profSlot = matchProf ? matchProf.slot : '';
+      const fwProg = this._ok('act_prog') ? String(this._raw('act_prog') || '').trim() : '';
+      const profSlot = matchProf ? matchProf.slot : (/^M\d$/.test(fwProg) ? fwProg : '');
       const profName = matchProf ? matchProf.name : '';
 
       /* PSU display + gauges */
@@ -5428,7 +5469,7 @@
       });
 
       if (r.psuProfText) {
-        const txt = matchProf ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t(this._profiles().length ? 'qp_manual' : 'qp_none');
+        const txt = matchProf ? `${profSlot}${profName ? ` · ${profName}` : ''}` : (profSlot && profSlot !== 'M0' ? profSlot : this._t(this._profiles().length ? 'qp_manual' : 'qp_none'));
         this._txt(r.psuProfText, txt);
       }
       this._updateKeyLock(s);
@@ -5548,7 +5589,7 @@
     }
 
     _updateAlerts(s) {
-      const r = this._r; let msg = '', more = '', warn = false, btn = false;
+      const r = this._r; let msg = '', more = '', warn = false, btn = false, fix = false;
       const otp = this._n('otp');
       if (!s.online) {
         msg = this._t(s.espOnline ? 'alert_modbus_s' : 'alert_offline_s');
@@ -5566,6 +5607,9 @@
         msg = this._t('alert_inlost_s');
         more = this._t('alert_inlost_d', { x: this._t(auto ? 'alert_inlost_auto' : 'alert_inlost_manual', { x: this._autoDelay() }) });
       }
+      else if (this._protWarn()) {
+        msg = this._t('pw_s'); more = this._t('pw_d', { x: this._protWarn() }); warn = true; fix = true;
+      }
       else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
         msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
       }
@@ -5574,6 +5618,84 @@
       /* the status line takes the place of the profile caption under the PSU picture */
       r.psuProfCaption?.classList.toggle('hidden', !!msg);
       this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); this._css(r.alertBtn, 'display', btn ? '' : 'none');
+      this._css(r.alertFix, 'display', fix ? '' : 'none');
+    }
+    /* text of the firmware protection check, '' when everything is fine or unknown */
+    _protWarn() {
+      if (!this._ok('prot_warn')) return '';
+      const v = String(this._raw('prot_warn') || '').trim();
+      return !v || v === 'Норма' || v === 'Normal' ? '' : v;
+    }
+    /* program M1–M9 data published by the firmware: "v=..;i=..;..." */
+    _slotData(id) {
+      const st = this._hass?.states?.[id]; if (!st || BAD_STATES.includes(String(st.state).toLowerCase())) return null;
+      const o = {}; String(st.state).split(';').forEach(x => { const [k, v] = x.split('='); if (k && v !== undefined && v !== '' && Number.isFinite(Number(v))) o[k.trim()] = Number(v); });
+      return 'v' in o && 'i' in o ? o : null;
+    }
+    _slotIssues(d) {
+      if (!d) return [];
+      const out = [];
+      if (d.i > 0 && d.ocp < d.i - 0.005) out.push(`OCP ${d.ocp} A < I set ${d.i} A`);
+      if (d.v > 0 && d.ovp < d.v - 0.005) out.push(`OVP ${d.ovp} V < V set ${d.v} V`);
+      if (d.opp > 0 && d.v * d.i > d.opp + 0.5) out.push(`OPP ${d.opp} W < V×I ${Math.round(d.v * d.i)} W`);
+      return out;
+    }
+    _slotSummary(d) {
+      if (!d) return this._t('sl_empty');
+      const f = (x, n = 2) => Number.isFinite(x) ? String(+x.toFixed(n)) : '—';
+      return `${f(d.v)} V · ${f(d.i)} A · OVP ${f(d.ovp)} · OCP ${f(d.ocp)} · OPP ${f(d.opp, 0)} W`;
+    }
+    _writeSlotService() {
+      const sv = this._hass?.services?.esphome || {};
+      const want = `${String(this._cfg.device || 'xy6020l').toLowerCase()}_write_slot`;
+      if (sv[want]) return want;
+      return Object.keys(sv).find(k => /_write_slot$/.test(k)) || '';
+    }
+    _openSlotEdit(id) {
+      const m = /program m(\d)/i.exec(String(this._hass?.states?.[id]?.attributes?.friendly_name || id)) || /_m(\d)$/.exec(id);
+      const slot = m ? Number(m[1]) : 0; if (!(slot >= 1 && slot <= 9)) return;
+      const t = (k, p) => this._t(k, p), d = this._slotData(id) || {};
+      const F = [['v', 'sl_v', 'V', 0.01, 0, 24], ['i', 'sl_i', 'A', 0.01, 0, 20], ['lvp', 'sl_lvp', 'V', 0.01, 0, 70], ['ovp', 'sl_ovp', 'V', 0.01, 0, 62],
+        ['ocp', 'sl_ocp', 'A', 0.01, 0, 21], ['opp', 'sl_opp', 'W', 1, 0, 480], ['ohp_h', 'sl_ohp_h', t('bat_h'), 1, 0, 99], ['ohp_m', 'sl_ohp_m', t('bat_min'), 1, 0, 59],
+        ['oah', 'sl_oah', 'Ah', 0.001, 0, 9999], ['owh', 'sl_owh', 'Wh', 0.01, 0, 4200000], ['otp', 'sl_otp', '°C', 1, 0, 110]];
+      this._sl = { slot, id, F };
+      const x = `M${slot}`;
+      this._r.modal.innerHTML = `<div class="mcard" role="document">
+        <div class="mhead"><h3>${esc(t('sl_title', { x }))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+        <p class="phint">${esc(t('sl_hint'))}</p>
+        <div class="fields sl-fields">${F.map(([k, l, u, st, mn, mx]) => `<label>${esc(t(l))}<span class="sl-in"><input type="number" data-sl="${k}" min="${mn}" max="${mx}" step="${st}" inputmode="decimal" value="${Number.isFinite(d[k]) ? d[k] : ''}"><small>${esc(u)}</small></span></label>`).join('')}</div>
+        <p class="phint sl-bad" data-r="slBad"></p>
+        <div class="mfoot" style="justify-content:flex-end; gap:10px;"><button data-action="modal-close">${esc(t('cancel'))}</button>
+          <button class="primary" data-action="sl-save">${esc(t('sl_save', { x }))}</button></div></div>`;
+      this._showModal();
+      this._slCheck();
+    }
+    _slRead() {
+      const o = {}; this._r.modal?.querySelectorAll('[data-sl]').forEach(el => { o[el.dataset.sl] = Number(el.value); });
+      return o;
+    }
+    _slCheck() {
+      const el = this._r.modal?.querySelector('[data-r="slBad"]'); if (!el || !this._sl) return;
+      const bad = this._slotIssues(this._slRead());
+      el.textContent = bad.length ? this._t('sl_bad', { x: bad.join('; ') }) : '';
+    }
+    async _slSave() {
+      const sl = this._sl; if (!sl || sl.busy) return;
+      const t = (k, p) => this._t(k, p), x = `M${sl.slot}`;
+      const svc = this._writeSlotService(); if (!svc) return this._toast(t('sl_no_action'));
+      const d = this._slRead(), data = { slot: sl.slot };
+      for (const [k, , , , mn, mx] of sl.F) {
+        const n = d[k];
+        if (!Number.isFinite(n)) return this._toast(t('sl_fail', { x }));
+        const key = { v: 'v_set', i: 'i_set' }[k] || k;
+        data[key] = ['ohp_h', 'ohp_m', 'otp'].includes(k) ? Math.round(clamp(n, mn, mx)) : clamp(n, mn, mx);
+      }
+      sl.busy = true;
+      try {
+        await this._call('esphome', svc, data);
+        this._log(t('sl_done', { x })); this._toast(t('sl_done', { x }));
+        this._closeModal(); this._sl = null;
+      } catch (e) { sl.busy = false; this._toast(t('sl_fail', { x })); }
     }
     _setAlertOpen(open) {
       this._alertOpen = !!open;
@@ -6209,8 +6331,17 @@
           if (v) this._txt(v, bad ? '—' : String(st.state));
           el.disabled = bad;
         }
+        else if (el.classList.contains('sbtn') && el.dataset.action === 'slot-edit') {
+          el.disabled = !!this._ro || !this._writeSlotService();
+        }
         else if (el.classList.contains('sbtn')) {
           el.disabled = String(st.state).toLowerCase() === 'unavailable';
+        }
+        else if (el.dataset.prog) {
+          const d = this._slotData(el.dataset.eid), bad2 = this._slotIssues(d);
+          this._txt(el, this._slotSummary(d));
+          el.classList.toggle('bad', bad2.length > 0);
+          this._prop(el, 'title', bad2.join('; '));
         }
         else if (el.classList.contains('sval')) {
           const u = st.attributes?.unit_of_measurement;
@@ -6228,7 +6359,9 @@
       const fn = String(a.friendly_name || '').toLowerCase();
       const code = this._code(fn) || id.split('.')[1] || '';
       let ctl;
-      if (dom === 'number' || dom === 'input_number') {
+      if (/^program m\d$/.test(code)) {
+        ctl = `<b class="sval sprog" data-eid="${id}" data-prog="1">—</b><button class="sbtn" data-action="slot-edit" data-eid="${id}">${esc(this._t('sl_edit'))}</button>`;
+      } else if (dom === 'number' || dom === 'input_number') {
         ctl = `<span class="sstep"><button class="sstep-b" data-action="set-step" data-dir="-1" data-eid="${id}" aria-label="${esc(this._t('set_minus'))}" title="${esc(this._t('set_minus'))}">${ICON.minus}</button>` +
           `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
           `<button class="sstep-b" data-action="set-step" data-dir="1" data-eid="${id}" aria-label="${esc(this._t('set_plus'))}" title="${esc(this._t('set_plus'))}">${ICON.plus}</button></span>` +

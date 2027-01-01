@@ -914,5 +914,22 @@ assert.equal(card._lockedA, true, 'Current must auto-lock after 15s');
     const arr = [{ t: 0, x: 1 }, { t: 10, x: NaN }, { t: 20, x: 3 }];
     assert.ok(cz._cAt(arr, 5) === 1 && Number.isNaN(cz._cAt(arr, 15)) && cz._cAt(arr, 25) === 3, 'Hover readout returns the value at that moment and a gap inside outages');
   }
+  /* programs M1–M9: parsing the firmware text and the protection check */
+  {
+    const cs = Object.create(Card.prototype);
+    cs._hass = { states: { 'sensor.p1': { state: 'v=14.60;i=7.00;lvp=7.00;ovp=15.00;ocp=5.90;opp=250;ohp_h=0;ohp_m=0;oah=0.000;owh=0.00;otp=110' }, 'sensor.p2': { state: 'unavailable' } } };
+    const d = cs._slotData('sensor.p1');
+    assert.ok(d && d.v === 14.6 && d.i === 7 && d.ocp === 5.9 && d.opp === 250, 'Program data is parsed from the firmware text');
+    assert.equal(cs._slotData('sensor.p2'), null, 'Unavailable program shows no data');
+    const bad = cs._slotIssues(d);
+    assert.ok(bad.length === 1 && bad[0].startsWith('OCP 5.9 A'), 'OCP below I set is reported (M1 with OCP 5.9 A)');
+    assert.equal(cs._slotIssues({ v: 14.6, i: 10, ovp: 15, ocp: 20, opp: 250 }).length, 0, 'A correct program has no warnings');
+    assert.ok(cs._slotIssues({ v: 14.6, i: 20, ovp: 14, ocp: 21, opp: 250 }).length === 2, 'OVP below V set and OPP below V×I are reported');
+    cs._hass.states['sensor.pw'] = { state: 'Норма' };
+    cs._ok = k => true; cs._raw = () => cs._hass.states['sensor.pw'].state;
+    assert.equal(cs._protWarn(), '', 'No warning while the firmware reports normal');
+    cs._hass.states['sensor.pw'].state = 'M1: OCP 5.90 А < I set 7.00 А';
+    assert.ok(cs._protWarn().includes('OCP'), 'Firmware mismatch text stays on the alert');
+  }
   console.log('All control, limit, offline, source, and layout regression tests passed successfully!');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1776,6 +1776,11 @@ select:disabled, .fields select:disabled, .sctl select:disabled {
 .preset-all{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:#0066cc;background:none;border:0;cursor:pointer;padding:2px 4px}
 .preset-all[hidden]{display:none}
 .phint{margin:-4px 0 8px;font-size:12px;color:#64748b;line-height:1.4}
+.sval.sprog{width:auto;max-width:230px;font-size:12px;font-weight:700;margin-right:8px}
+.sval.sprog.bad{color:#dc2626}
+.sl-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sl-in{display:flex;align-items:center;gap:6px}.sl-in input{flex:1;min-width:0}.sl-in small{color:#64748b;font-size:11px;min-width:22px}
+.phint.sl-bad{color:#dc2626;font-weight:700;margin-top:8px}
 .ptable.pedit > div.prow{display:grid;grid-template-columns:1fr auto 22px;grid-template-rows:auto auto;align-items:center;gap:0 6px}
 .prow .plbl{font-size:12.5px;color:#334155}
 .prow .pin{display:inline-flex;align-items:center;gap:4px}

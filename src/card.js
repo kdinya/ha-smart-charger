@@ -492,6 +492,7 @@ class HaSmartChargerCard extends HTMLElement {
             <div class="al-head" data-action="alert-toggle" data-r="alertHead" role="button" tabindex="0" aria-expanded="false">
               <span class="ai">${ICON.cross}</span><span class="al-txt" data-r="alertTxt"></span>
               <button class="al-btn" data-action="clear" data-r="alertBtn">${esc(t('reset_prot'))}</button>
+              <button class="al-btn" data-action="prot-fix" data-r="alertFix" style="display:none">${esc(t('pw_fix'))}</button>
               <span class="al-info" title="${esc(t('alert_more'))}">${ICON.info}</span>
             </div>
             <div class="al-more" data-r="alertMore"></div>
@@ -719,6 +720,7 @@ class HaSmartChargerCard extends HTMLElement {
       const t = e.target;
       if (t.dataset?.slider) this._sliderInput(t);
       if (t.dataset?.pm) this._pmInput(t);
+      if (t.dataset?.sl) this._slCheck();
     });
     root.addEventListener('change', e => {
       const t = e.target;
@@ -829,6 +831,9 @@ class HaSmartChargerCard extends HTMLElement {
       case 'on': return this._turnOn();
       case 'off': return this._turnOff();
       case 'clear': return this._press('clear_protection');
+      case 'prot-fix': return this._showPage('settings');
+      case 'slot-edit': return this._openSlotEdit(el.dataset.eid);
+      case 'sl-save': return this._slSave();
       case 'prot-reset': return this._askResetProtection();
       case 'toggle_key_lock': return this._toggleKeyLock();
       case 'toggle_auto_on': return this._toggleAutoOn();
@@ -1277,7 +1282,8 @@ class HaSmartChargerCard extends HTMLElement {
     /* Active profile resolution */
     const matchProf = this._matchedProfile();
     const activeProf = matchProf ? this._profile : null;
-    const profSlot = matchProf ? matchProf.slot : '';
+    const fwProg = this._ok('act_prog') ? String(this._raw('act_prog') || '').trim() : '';
+    const profSlot = matchProf ? matchProf.slot : (/^M\d$/.test(fwProg) ? fwProg : '');
     const profName = matchProf ? matchProf.name : '';
 
     /* PSU display + gauges */
@@ -1295,7 +1301,7 @@ class HaSmartChargerCard extends HTMLElement {
     });
 
     if (r.psuProfText) {
-      const txt = matchProf ? `${profSlot}${profName ? ` · ${profName}` : ''}` : this._t(this._profiles().length ? 'qp_manual' : 'qp_none');
+      const txt = matchProf ? `${profSlot}${profName ? ` · ${profName}` : ''}` : (profSlot && profSlot !== 'M0' ? profSlot : this._t(this._profiles().length ? 'qp_manual' : 'qp_none'));
       this._txt(r.psuProfText, txt);
     }
     this._updateKeyLock(s);
@@ -1415,7 +1421,7 @@ class HaSmartChargerCard extends HTMLElement {
   }
 
   _updateAlerts(s) {
-    const r = this._r; let msg = '', more = '', warn = false, btn = false;
+    const r = this._r; let msg = '', more = '', warn = false, btn = false, fix = false;
     const otp = this._n('otp');
     if (!s.online) {
       msg = this._t(s.espOnline ? 'alert_modbus_s' : 'alert_offline_s');
@@ -1433,6 +1439,9 @@ class HaSmartChargerCard extends HTMLElement {
       msg = this._t('alert_inlost_s');
       more = this._t('alert_inlost_d', { x: this._t(auto ? 'alert_inlost_auto' : 'alert_inlost_manual', { x: this._autoDelay() }) });
     }
+    else if (this._protWarn()) {
+      msg = this._t('pw_s'); more = this._t('pw_d', { x: this._protWarn() }); warn = true; fix = true;
+    }
     else if (Number.isFinite(s.temp) && Number.isFinite(otp) && s.temp >= otp - 10) {
       msg = this._t('alert_hot_s', { x: s.temp.toFixed(0) }); more = this._t('alert_hot_d', { x: s.temp.toFixed(0) }); warn = true;
     }
@@ -1441,6 +1450,84 @@ class HaSmartChargerCard extends HTMLElement {
     /* the status line takes the place of the profile caption under the PSU picture */
     r.psuProfCaption?.classList.toggle('hidden', !!msg);
     this._txt(r.alertTxt, msg); this._txt(r.alertMore, more); this._css(r.alertBtn, 'display', btn ? '' : 'none');
+    this._css(r.alertFix, 'display', fix ? '' : 'none');
+  }
+  /* text of the firmware protection check, '' when everything is fine or unknown */
+  _protWarn() {
+    if (!this._ok('prot_warn')) return '';
+    const v = String(this._raw('prot_warn') || '').trim();
+    return !v || v === 'Норма' || v === 'Normal' ? '' : v;
+  }
+  /* program M1–M9 data published by the firmware: "v=..;i=..;..." */
+  _slotData(id) {
+    const st = this._hass?.states?.[id]; if (!st || BAD_STATES.includes(String(st.state).toLowerCase())) return null;
+    const o = {}; String(st.state).split(';').forEach(x => { const [k, v] = x.split('='); if (k && v !== undefined && v !== '' && Number.isFinite(Number(v))) o[k.trim()] = Number(v); });
+    return 'v' in o && 'i' in o ? o : null;
+  }
+  _slotIssues(d) {
+    if (!d) return [];
+    const out = [];
+    if (d.i > 0 && d.ocp < d.i - 0.005) out.push(`OCP ${d.ocp} A < I set ${d.i} A`);
+    if (d.v > 0 && d.ovp < d.v - 0.005) out.push(`OVP ${d.ovp} V < V set ${d.v} V`);
+    if (d.opp > 0 && d.v * d.i > d.opp + 0.5) out.push(`OPP ${d.opp} W < V×I ${Math.round(d.v * d.i)} W`);
+    return out;
+  }
+  _slotSummary(d) {
+    if (!d) return this._t('sl_empty');
+    const f = (x, n = 2) => Number.isFinite(x) ? String(+x.toFixed(n)) : '—';
+    return `${f(d.v)} V · ${f(d.i)} A · OVP ${f(d.ovp)} · OCP ${f(d.ocp)} · OPP ${f(d.opp, 0)} W`;
+  }
+  _writeSlotService() {
+    const sv = this._hass?.services?.esphome || {};
+    const want = `${String(this._cfg.device || 'xy6020l').toLowerCase()}_write_slot`;
+    if (sv[want]) return want;
+    return Object.keys(sv).find(k => /_write_slot$/.test(k)) || '';
+  }
+  _openSlotEdit(id) {
+    const m = /program m(\d)/i.exec(String(this._hass?.states?.[id]?.attributes?.friendly_name || id)) || /_m(\d)$/.exec(id);
+    const slot = m ? Number(m[1]) : 0; if (!(slot >= 1 && slot <= 9)) return;
+    const t = (k, p) => this._t(k, p), d = this._slotData(id) || {};
+    const F = [['v', 'sl_v', 'V', 0.01, 0, 24], ['i', 'sl_i', 'A', 0.01, 0, 20], ['lvp', 'sl_lvp', 'V', 0.01, 0, 70], ['ovp', 'sl_ovp', 'V', 0.01, 0, 62],
+      ['ocp', 'sl_ocp', 'A', 0.01, 0, 21], ['opp', 'sl_opp', 'W', 1, 0, 480], ['ohp_h', 'sl_ohp_h', t('bat_h'), 1, 0, 99], ['ohp_m', 'sl_ohp_m', t('bat_min'), 1, 0, 59],
+      ['oah', 'sl_oah', 'Ah', 0.001, 0, 9999], ['owh', 'sl_owh', 'Wh', 0.01, 0, 4200000], ['otp', 'sl_otp', '°C', 1, 0, 110]];
+    this._sl = { slot, id, F };
+    const x = `M${slot}`;
+    this._r.modal.innerHTML = `<div class="mcard" role="document">
+      <div class="mhead"><h3>${esc(t('sl_title', { x }))}</h3><button class="x" data-action="modal-close" aria-label="${esc(t('cancel'))}">✕</button></div>
+      <p class="phint">${esc(t('sl_hint'))}</p>
+      <div class="fields sl-fields">${F.map(([k, l, u, st, mn, mx]) => `<label>${esc(t(l))}<span class="sl-in"><input type="number" data-sl="${k}" min="${mn}" max="${mx}" step="${st}" inputmode="decimal" value="${Number.isFinite(d[k]) ? d[k] : ''}"><small>${esc(u)}</small></span></label>`).join('')}</div>
+      <p class="phint sl-bad" data-r="slBad"></p>
+      <div class="mfoot" style="justify-content:flex-end; gap:10px;"><button data-action="modal-close">${esc(t('cancel'))}</button>
+        <button class="primary" data-action="sl-save">${esc(t('sl_save', { x }))}</button></div></div>`;
+    this._showModal();
+    this._slCheck();
+  }
+  _slRead() {
+    const o = {}; this._r.modal?.querySelectorAll('[data-sl]').forEach(el => { o[el.dataset.sl] = Number(el.value); });
+    return o;
+  }
+  _slCheck() {
+    const el = this._r.modal?.querySelector('[data-r="slBad"]'); if (!el || !this._sl) return;
+    const bad = this._slotIssues(this._slRead());
+    el.textContent = bad.length ? this._t('sl_bad', { x: bad.join('; ') }) : '';
+  }
+  async _slSave() {
+    const sl = this._sl; if (!sl || sl.busy) return;
+    const t = (k, p) => this._t(k, p), x = `M${sl.slot}`;
+    const svc = this._writeSlotService(); if (!svc) return this._toast(t('sl_no_action'));
+    const d = this._slRead(), data = { slot: sl.slot };
+    for (const [k, , , , mn, mx] of sl.F) {
+      const n = d[k];
+      if (!Number.isFinite(n)) return this._toast(t('sl_fail', { x }));
+      const key = { v: 'v_set', i: 'i_set' }[k] || k;
+      data[key] = ['ohp_h', 'ohp_m', 'otp'].includes(k) ? Math.round(clamp(n, mn, mx)) : clamp(n, mn, mx);
+    }
+    sl.busy = true;
+    try {
+      await this._call('esphome', svc, data);
+      this._log(t('sl_done', { x })); this._toast(t('sl_done', { x }));
+      this._closeModal(); this._sl = null;
+    } catch (e) { sl.busy = false; this._toast(t('sl_fail', { x })); }
   }
   _setAlertOpen(open) {
     this._alertOpen = !!open;
@@ -2076,8 +2163,17 @@ class HaSmartChargerCard extends HTMLElement {
         if (v) this._txt(v, bad ? '—' : String(st.state));
         el.disabled = bad;
       }
+      else if (el.classList.contains('sbtn') && el.dataset.action === 'slot-edit') {
+        el.disabled = !!this._ro || !this._writeSlotService();
+      }
       else if (el.classList.contains('sbtn')) {
         el.disabled = String(st.state).toLowerCase() === 'unavailable';
+      }
+      else if (el.dataset.prog) {
+        const d = this._slotData(el.dataset.eid), bad2 = this._slotIssues(d);
+        this._txt(el, this._slotSummary(d));
+        el.classList.toggle('bad', bad2.length > 0);
+        this._prop(el, 'title', bad2.join('; '));
       }
       else if (el.classList.contains('sval')) {
         const u = st.attributes?.unit_of_measurement;
@@ -2095,7 +2191,9 @@ class HaSmartChargerCard extends HTMLElement {
     const fn = String(a.friendly_name || '').toLowerCase();
     const code = this._code(fn) || id.split('.')[1] || '';
     let ctl;
-    if (dom === 'number' || dom === 'input_number') {
+    if (/^program m\d$/.test(code)) {
+      ctl = `<b class="sval sprog" data-eid="${id}" data-prog="1">—</b><button class="sbtn" data-action="slot-edit" data-eid="${id}">${esc(this._t('sl_edit'))}</button>`;
+    } else if (dom === 'number' || dom === 'input_number') {
       ctl = `<span class="sstep"><button class="sstep-b" data-action="set-step" data-dir="-1" data-eid="${id}" aria-label="${esc(this._t('set_minus'))}" title="${esc(this._t('set_minus'))}">${ICON.minus}</button>` +
         `<input type="number" data-set="number" data-eid="${id}" min="${a.min ?? ''}" max="${a.max ?? ''}" step="${a.step ?? 'any'}" inputmode="decimal">` +
         `<button class="sstep-b" data-action="set-step" data-dir="1" data-eid="${id}" aria-label="${esc(this._t('set_plus'))}" title="${esc(this._t('set_plus'))}">${ICON.plus}</button></span>` +

@@ -103,6 +103,44 @@ api:
   # Це головний захист від зависання Wi-Fi/API: при наявній резервній точці доступу (ap:)
   # wifi.reboot_timeout не спрацьовує. Перезавантаження ESP не змінює вихід і уставки БЖ.
   reboot_timeout: 2min
+  # Запис програми M1–M9 з картки (дія esphome.${name}_write_slot): усі 14 регістрів слота одним
+  # кадром. M0 (активний набір) змінюють звичайні числа V set, I set, OVP...; ця дія його не чіпає
+  actions:
+    - action: write_slot
+      variables:
+        slot: int
+        v_set: float
+        i_set: float
+        lvp: float
+        ovp: float
+        ocp: float
+        opp: float
+        ohp_h: int
+        ohp_m: int
+        oah: float
+        owh: float
+        otp: int
+      then:
+        - lambda: |-
+            if (slot < 1 || slot > 9) { ESP_LOGW("xy", "Запис програми: слот M%d поза M1–M9", (int) slot); return; }
+            auto c = [](float v, float lo, float hi) -> float { return isnan(v) ? lo : std::min(hi, std::max(lo, v)); };
+            auto w = [&](float v, float lo, float hi, float k) -> uint16_t { return (uint16_t) lroundf(c(v, lo, hi) * k); };
+            auto ci = [](int32_t v, int32_t lo, int32_t hi) -> uint16_t { return (uint16_t) std::min(hi, std::max(lo, v)); };
+            uint32_t ah = (uint32_t) llroundf(c(oah, 0, 9999) * 1000), wh = (uint32_t) llroundf(c(owh, 0, 4200000) * 100);
+            std::vector<uint16_t> r = {
+              w(v_set, 0, ${max_voltage}, 100), w(i_set, 0, ${max_current}, 100),
+              w(lvp, 0, 70, 100), w(ovp, 0, 62, 100), w(ocp, 0, 21, 100), w(opp, 0, ${max_power}, 1),
+              ci(ohp_h, 0, 99), ci(ohp_m, 0, 59),
+              (uint16_t) (ah & 0xFFFF), (uint16_t) (ah >> 16), (uint16_t) (wh & 0xFFFF), (uint16_t) (wh >> 16),
+              ci(otp, 0, 110),
+              (uint16_t) 0   // S-INI: увімкнення при подачі живлення робить ESP ("Авто")
+            };
+            uint16_t base = 0x0050 + slot * 0x0010;
+            ESP_LOGI("xy", "Записую програму M%d (0x%04X): V %.2f, I %.2f, OVP %.2f, OCP %.2f, OPP %.0f", (int) slot, base,
+                     r[0] / 100.0f, r[1] / 100.0f, r[3] / 100.0f, r[4] / 100.0f, (float) r[5]);
+            id(xy_slow)->queue_command(modbus_controller::ModbusCommandItem::create_write_multiple_command(id(xy_slow), base, r.size(), r));
+            id(slot_ok) &= ~(1u << slot);
+            id(slot_rd) = (slot - 1) * 2;   // одразу перечитати цей слот
 
 ota:
   - platform: esphome
@@ -110,10 +148,10 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # ESP32-C3 SuperMini: стабільний зв'язок без перегріву та збоїв.
-  # power_save_mode: none ОБОВ'ЯЗКОВО для постійного Native API зв'язку (в режимі light чип засинає і стає офлайн).
   output_power: 11dB         # 8.5 dB давало до −85 дБм; 11 dB — стабільніший зв'язок при помірному нагріві
-  power_save_mode: none
+  # Як у Grid Monitor: радіо спить між маяками точки доступу (DTIM), це головне джерело нагріву ESP32-C3.
+  # Native API лишається на зв'язку; якщо HA 2 хв не бачить ESP, спрацює api.reboot_timeout
+  power_save_mode: light
   ap:
     ssid: "${friendly_name} Setup"   # резервна точка доступу без пароля
   reboot_timeout: 1min       # діє, лише якщо прибрати ap:; інакше відновлення забезпечує api.reboot_timeout
@@ -349,6 +387,30 @@ globals:
   - id: fp_p
     type: float
     initial_value: "NAN"
+  # Кадри швидкого опитування, відкинуті перевіркою правдоподібності (чужа/пізня відповідь Modbus)
+  - id: fp_bad
+    type: int
+    initial_value: "0"
+  # Програми M1–M9: сирі 14 регістрів кожного слота (прийняті після двох однакових читань поспіль),
+  # попереднє читання, маска прочитаних слотів, лічильник опитування (слот = 1 + n/2)
+  - id: slot_raw
+    type: std::array<std::array<uint16_t, 14>, 10>
+  - id: slot_try
+    type: std::array<std::array<uint16_t, 14>, 10>
+  - id: slot_ok
+    type: uint16_t
+    initial_value: "0"
+  - id: slot_rd
+    type: int
+    initial_value: "0"
+  # Остання програма, викликана з картки/HA (-1 - невідомо); EXTRACT-M (0x001D), як його віддає БЖ
+  - id: act_prog
+    type: int
+    restore_value: true
+    initial_value: "-1"
+  - id: extract_m
+    type: int
+    initial_value: "-1"
 
 # ---------------------------------------------------------------------
 #  Сенсори
@@ -401,6 +463,8 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     filters:
+      # Неможливе значення (> 70 В) - це чужий/зсунутий кадр Modbus, а не вимірювання: відкидаємо
+      - lambda: 'return x > 7000 ? optional<float>() : optional<float>(x);'
       - multiply: 0.01
       - or:                    # у HA лише зміни, але не рідше 1 разу на хв
           - delta: 0.005
@@ -421,6 +485,8 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     filters:
+      # Неможливе значення (> 22 А) - це чужий/зсунутий кадр Modbus, а не вимірювання: відкидаємо
+      - lambda: 'return x > 2200 ? optional<float>() : optional<float>(x);'
       - multiply: 0.01
       - or:                    # у HA лише зміни, але не рідше 1 разу на хв
           - delta: 0.005
@@ -441,6 +507,8 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     filters:
+      # Неможливе значення (> 600 Вт) - це чужий/зсунутий кадр Modbus, а не вимірювання: відкидаємо
+      - lambda: 'return x > 6000 ? optional<float>() : optional<float>(x);'
       - multiply: 0.1
       - or:                    # у HA лише зміни, але не рідше 1 разу на хв
           - delta: 0.05
@@ -461,6 +529,8 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     filters:
+      # Неможливе значення (> 75 В) - це чужий/зсунутий кадр Modbus, а не вимірювання: відкидаємо
+      - lambda: 'return x > 7500 ? optional<float>() : optional<float>(x);'
       - multiply: 0.01
       - or:                    # у HA лише зміни, але не рідше 1 разу на хв
           - delta: 0.005
@@ -642,37 +712,7 @@ sensor:
     web_server:
       sorting_group_id: grp_diag
 
-  - platform: modbus_controller
-    modbus_controller_id: xy
-    id: t_in_offset
-    name: "Корекція внутр. температури (T in offset)"
-    register_type: holding
-    address: 0x001A
-    value_type: S_WORD
-    unit_of_measurement: "°C"
-    entity_category: diagnostic
-    accuracy_decimals: 1
-    filters:
-      - multiply: 0.1
-      - delta: 0.05
-    web_server:
-      sorting_group_id: grp_diag
 
-  - platform: modbus_controller
-    modbus_controller_id: xy
-    id: t_ex_offset
-    name: "Корекція зовн. температури (T ext offset)"
-    register_type: holding
-    address: 0x001B
-    value_type: S_WORD
-    unit_of_measurement: "°C"
-    entity_category: diagnostic
-    accuracy_decimals: 1
-    filters:
-      - multiply: 0.1
-      - delta: 0.05
-    web_server:
-      sorting_group_id: grp_diag
 
   - platform: modbus_controller
     modbus_controller_id: xy_slow
@@ -690,6 +730,9 @@ sensor:
       sorting_group_id: grp_diag
 
   # --- швидке опитування (xy_fast): сирі значення, у HA ідуть через основні сенсори ---
+  # Значення кадру лише запам'ятовуються; публікація - в f_vin, коли весь кадр перевірено.
+  # Пізня відповідь на інший запит (той самий код функції й адреса) може потрапити в цей кадр:
+  # так з'являвся хибний Iout 258.58 А (= 25858 = 0x6502, регістр моделі БЖ)
   - platform: modbus_controller
     modbus_controller_id: xy_fast
     id: f_vout
@@ -698,9 +741,7 @@ sensor:
     address: 0x0002
     value_type: U_WORD
     on_value:
-      - lambda: |-
-          id(fp_v) = x * 0.01f;
-          id(vout).publish_state(x);
+      - lambda: id(fp_v) = x;
   - platform: modbus_controller
     modbus_controller_id: xy_fast
     id: f_iout
@@ -709,9 +750,7 @@ sensor:
     address: 0x0003
     value_type: U_WORD
     on_value:
-      - lambda: |-
-          id(fp_i) = x * 0.01f;
-          id(iout).publish_state(x);
+      - lambda: id(fp_i) = x;
   - platform: modbus_controller
     modbus_controller_id: xy_fast
     id: f_pout
@@ -720,10 +759,8 @@ sensor:
     address: 0x0004
     value_type: U_WORD
     on_value:
-      - lambda: |-
-          id(fp_p) = x * 0.1f;
-          id(pout).publish_state(x);
-  # Останній регістр кадру: тут усі чотири значення вже свіжі - пишемо вимірювання в лог ESP
+      - lambda: id(fp_p) = x;
+  # Останній регістр кадру: перевірка правдоподібності (межі й P ≈ V × I), потім публікація й лог
   - platform: modbus_controller
     modbus_controller_id: xy_fast
     id: f_vin
@@ -733,15 +770,39 @@ sensor:
     value_type: U_WORD
     on_value:
       - lambda: |-
+          float rv = id(fp_v), ri = id(fp_i), rp = id(fp_p);
+          id(fp_v) = NAN; id(fp_i) = NAN; id(fp_p) = NAN;
+          float v = rv * 0.01f, i = ri * 0.01f, p = rp * 0.1f, vin = x * 0.01f;
+          bool ok = !isnan(v) && !isnan(i) && !isnan(p) && v <= 70.0f && i <= 22.0f && p <= 600.0f && vin <= 75.0f &&
+                    fabsf(p - v * i) <= 1.0f + 0.1f * v * i;
+          if (!ok) {
+            id(fp_bad)++;
+            ESP_LOGW("xy", "Швидке опитування: відкинуто неправдоподібний кадр Vout %.2f, Iout %.2f, Pout %.1f, Vin %.2f", v, i, p, vin);
+            return;
+          }
+          id(vout).publish_state(rv);
+          id(iout).publish_state(ri);
+          id(pout).publish_state(rp);
           id(uin).publish_state(x);
           if (!id(fp_active)) return;
           uint32_t t = millis() - id(fp_start_ms);
           id(fp_n)++;
           id(fp_last_ms) = millis();
-          if (!isnan(id(fp_i)) && id(fp_i) > id(fp_pk_i)) { id(fp_pk_i) = id(fp_i); id(fp_pk_i_at) = t; }
-          if (!isnan(id(fp_v)) && id(fp_v) > id(fp_pk_v)) id(fp_pk_v) = id(fp_v);
+          if (i > id(fp_pk_i)) { id(fp_pk_i) = i; id(fp_pk_i_at) = t; }
+          if (v > id(fp_pk_v)) id(fp_pk_v) = v;
           ESP_LOGI("xy", "Швидке опитування +%u мс: Iout %.2f А, Vout %.2f В, Pout %.1f Вт, Vin %.2f В, вихід %s",
-                   t, id(fp_i), id(fp_v), id(fp_p), x * 0.01f, id(output_sw).state ? "увімк." : "вимк.");
+                   (unsigned) t, i, v, p, vin, id(output_sw).state ? "увімк." : "вимк.");
+
+  # EXTRACT-M (0x001D): номер програми, яку БЖ віддає як викликану (для визначення активної програми)
+  - platform: modbus_controller
+    modbus_controller_id: xy_slow
+    id: extract_m_raw
+    internal: true
+    register_type: holding
+    address: 0x001D
+    value_type: U_WORD
+    on_value:
+      - lambda: id(extract_m) = (int) x;
 
   # Результат останнього швидкого опитування
   - platform: template
@@ -837,6 +898,97 @@ sensor:
 #  Текстові сенсори
 # ---------------------------------------------------------------------
 text_sensor:
+  # Яка програма зараз діє: EXTRACT-M від БЖ, інакше слот, що збігається з M0 (V set, I set, OCP, OPP),
+  # інакше остання викликана з картки; M0 - власні налаштування без програми
+  - platform: template
+    id: act_prog_txt
+    name: "Активна програма (Active program)"
+    icon: mdi:numeric
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 4
+  # Постійне попередження: захист у M0, активній програмі чи будь-якому слоті нижчий за уставку
+  # (OCP < I set, OVP < V set, OPP < V set × I set). "Норма" - невідповідностей немає
+  - platform: template
+    id: prot_warn_txt
+    name: "Попередження захистів (Protection warning)"
+    icon: mdi:shield-alert-outline
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 5
+  # Дані програм M1–M9: v, i, lvp, ovp, ocp (В/А), opp (Вт), ohp_h:ohp_m, oah (А·год), owh (Вт·год), otp (°C)
+  - platform: template
+    id: prog_m1
+    name: "Програма M1 (Program M1)"
+    icon: mdi:numeric-1-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 11
+  - platform: template
+    id: prog_m2
+    name: "Програма M2 (Program M2)"
+    icon: mdi:numeric-2-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 12
+  - platform: template
+    id: prog_m3
+    name: "Програма M3 (Program M3)"
+    icon: mdi:numeric-3-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 13
+  - platform: template
+    id: prog_m4
+    name: "Програма M4 (Program M4)"
+    icon: mdi:numeric-4-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 14
+  - platform: template
+    id: prog_m5
+    name: "Програма M5 (Program M5)"
+    icon: mdi:numeric-5-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 15
+  - platform: template
+    id: prog_m6
+    name: "Програма M6 (Program M6)"
+    icon: mdi:numeric-6-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 16
+  - platform: template
+    id: prog_m7
+    name: "Програма M7 (Program M7)"
+    icon: mdi:numeric-7-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 17
+  - platform: template
+    id: prog_m8
+    name: "Програма M8 (Program M8)"
+    icon: mdi:numeric-8-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 18
+  - platform: template
+    id: prog_m9
+    name: "Програма M9 (Program M9)"
+    icon: mdi:numeric-9-box-outline
+    entity_category: diagnostic
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 19
   - platform: template
     id: protect_txt
     name: "Стан захисту (Protection)"
@@ -938,6 +1090,13 @@ text_sensor:
 #  Бінарні сенсори
 # ---------------------------------------------------------------------
 binary_sensor:
+  - platform: template
+    id: prot_warn_bs
+    name: "Невідповідність захистів (Protection mismatch)"
+    device_class: problem
+    web_server:
+      sorting_group_id: grp_mem
+      sorting_weight: 6
   - platform: template
     name: "Зв'язок з БЖ (Link)"
     device_class: connectivity
@@ -1501,6 +1660,44 @@ number:
       sorting_group_id: grp_prot
       sorting_weight: 9
 
+  # Корекція датчика температури, як у меню БЖ (крок 0.1 °C)
+  - platform: modbus_controller
+    modbus_controller_id: xy
+    id: t_in_offset
+    name: "Корекція внутр. температури (T in offset)"
+    icon: mdi:thermometer-plus
+    register_type: holding
+    address: 0x001A
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    min_value: -10
+    max_value: 10
+    step: 0.1
+    multiply: 10
+    mode: box
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_dev
+
+  # Корекція датчика температури, як у меню БЖ (крок 0.1 °C)
+  - platform: modbus_controller
+    modbus_controller_id: xy
+    id: t_ex_offset
+    name: "Корекція зовн. температури (T ext offset)"
+    icon: mdi:thermometer-plus
+    register_type: holding
+    address: 0x001B
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    min_value: -10
+    max_value: 10
+    step: 0.1
+    multiply: 10
+    mode: box
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_dev
+
   # --- автоматика на ESP ---
   - platform: template
     id: ramp_time
@@ -1736,6 +1933,7 @@ button:
           uint16_t slot = idx.value();  // M0 = активний набір, M1–M9 = збережені програми
           ESP_LOGI("xy", "Завантажую M%d", slot);
           if (slot > 0) id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_single_command(id(xy), 0x001D, slot));
+          id(act_prog) = slot;
       - delay: 300ms
       - component.update: xy
       - component.update: xy_slow
@@ -1773,6 +1971,7 @@ button:
           ESP_LOGI("xy", "Зберігаю поточні налаштування в M%d (0x%04X)", slot, base);
           id(xy)->queue_command(modbus_controller::ModbusCommandItem::create_write_multiple_command(
               id(xy), base, regs.size(), regs));
+          if (slot > 0) { id(slot_ok) &= ~(1u << slot); id(slot_rd) = (slot - 1) * 2; }
     web_server:
       sorting_group_id: grp_mem
       sorting_weight: 3
@@ -1999,6 +2198,7 @@ script:
           id(fp_pk_i) = 0;
           id(fp_pk_i_at) = 0;
           id(fp_pk_v) = 0;
+          id(fp_bad) = 0;
           ESP_LOGI("xy", "Швидке опитування: старт на %.0f с", id(fast_poll_time).state);
 
   # Швидке опитування: підсумок у лог і сенсори, перемикач вимикається
@@ -2010,8 +2210,8 @@ script:
           id(fp_active) = false;
           float s = (millis() - id(fp_start_ms)) / 1000.0f;
           float hz = s > 0 ? id(fp_n) / s : 0;
-          ESP_LOGI("xy", "Швидке опитування завершено: %d вимірювань за %.1f с (%.1f Гц), пік Iout %.2f А на +%u мс, пік Vout %.2f В",
-                   id(fp_n), s, hz, id(fp_pk_i), id(fp_pk_i_at), id(fp_pk_v));
+          ESP_LOGI("xy", "Швидке опитування завершено: %d вимірювань за %.1f с (%.1f Гц), пік Iout %.2f А на +%u мс, пік Vout %.2f В, відкинуто кадрів %d",
+                   id(fp_n), s, hz, id(fp_pk_i), (unsigned) id(fp_pk_i_at), id(fp_pk_v), id(fp_bad));
           if (id(fp_n) > 0) id(fp_peak_s).publish_state(id(fp_pk_i));
           id(fp_rate_s).publish_state(hz);
           if (id(fast_poll_sw).state) id(fast_poll_sw).turn_off();
@@ -2029,6 +2229,83 @@ script:
             reason: !lambda return reason;
 
 interval:
+  # Програми M1–M9: раз на секунду читаємо один слот (кожен двічі поспіль, приймаємо лише два
+  # однакові кадри - так пізня чужа відповідь не потрапить у дані), повне коло ~18 с.
+  # Читання не викликає програму і не змінює M0. Потім оцінка активної програми й попереджень
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(xy_slow)->get_module_offline() && !id(fp_active)) {
+            int n = id(slot_rd);
+            id(slot_rd) = (n + 1) % 18;
+            int sl = 1 + n / 2;
+            uint16_t base = 0x0050 + sl * 0x0010;
+            id(xy_slow)->queue_command(modbus_controller::ModbusCommandItem::create_read_command(
+                id(xy_slow), modbus::EntityType::HOLDING, base, 14,
+                [sl, base](modbus::EntityType t, uint16_t start, std::span<const uint8_t> d) {
+                  if (start != base || d.size() != 28) return;
+                  std::array<uint16_t, 14> q;
+                  for (int k = 0; k < 14; k++) q[k] = (uint16_t) ((d[2 * k] << 8) | d[2 * k + 1]);
+                  auto &tr = id(slot_try);
+                  bool same = tr[sl] == q;
+                  tr[sl] = q;
+                  if (!same) return;
+                  auto &r = id(slot_raw);
+                  bool fresh = !(id(slot_ok) & (1u << sl)) || r[sl] != q;
+                  r[sl] = q;
+                  id(slot_ok) |= (1u << sl);
+                  if (!fresh) return;
+                  std::array<text_sensor::TextSensor *, 10> ts = {nullptr, id(prog_m1), id(prog_m2), id(prog_m3), id(prog_m4),
+                                                                  id(prog_m5), id(prog_m6), id(prog_m7), id(prog_m8), id(prog_m9)};
+                  char b[200];
+                  snprintf(b, sizeof b, "v=%.2f;i=%.2f;lvp=%.2f;ovp=%.2f;ocp=%.2f;opp=%u;ohp_h=%u;ohp_m=%u;oah=%.3f;owh=%.2f;otp=%u",
+                           q[0] / 100.0f, q[1] / 100.0f, q[2] / 100.0f, q[3] / 100.0f, q[4] / 100.0f, (unsigned) q[5], (unsigned) q[6], (unsigned) q[7],
+                           ((uint32_t) q[9] << 16 | q[8]) / 1000.0f, ((uint32_t) q[11] << 16 | q[10]) / 100.0f, (unsigned) q[12]);
+                  ts[sl]->publish_state(b);
+                }));
+          }
+          // Активна програма
+          auto &R = id(slot_raw);
+          uint16_t ok = id(slot_ok);
+          float V = id(v_set_num).state, I = id(i_set_num).state, OVP = id(ovp_num).state, OCP = id(ocp_num).state, OPP = id(opp_num).state;
+          int act = -1, e = id(extract_m);
+          if (e >= 1 && e <= 9) act = e;
+          if (act < 0 && !isnan(V) && !isnan(I) && !isnan(OCP) && !isnan(OPP)) {
+            for (int k = 1; k <= 9; k++) {
+              if (!(ok & (1u << k))) continue;
+              auto &q = R[k];
+              if (q[0] == lroundf(V * 100) && q[1] == lroundf(I * 100) && q[4] == lroundf(OCP * 100) && q[5] == lroundf(OPP)) { act = k; break; }
+            }
+          }
+          if (act < 0 && id(act_prog) >= 1 && id(act_prog) <= 9) act = id(act_prog);
+          if (act < 0) act = 0;
+          std::string a = "M" + to_string(act);
+          if (!id(xy)->get_module_offline() && id(act_prog_txt).state != a) id(act_prog_txt).publish_state(a);
+          // Попередження: захист нижчий за уставку
+          if (isnan(V) || isnan(I) || isnan(OVP) || isnan(OCP) || isnan(OPP)) return;
+          std::string w;
+          char b[120];
+          auto chk = [&](const std::string &tag, float v, float i, float ovp, float ocp, float opp) {
+            if (i > 0 && ocp < i - 0.005f) { snprintf(b, sizeof b, "%s: OCP %.2f А < I set %.2f А", tag.c_str(), ocp, i); if (!w.empty()) w += "; "; w += b; }
+            if (v > 0 && ovp < v - 0.005f) { snprintf(b, sizeof b, "%s: OVP %.2f В < V set %.2f В", tag.c_str(), ovp, v); if (!w.empty()) w += "; "; w += b; }
+            if (opp > 0 && v * i > opp + 0.5f) { snprintf(b, sizeof b, "%s: OPP %.0f Вт < V×I %.0f Вт", tag.c_str(), opp, v * i); if (!w.empty()) w += "; "; w += b; }
+          };
+          chk("M0", V, I, OVP, OCP, OPP);
+          for (int k = 1; k <= 9; k++) {
+            if (!(ok & (1u << k))) continue;
+            auto &q = R[k];
+            float sv = q[0] / 100.0f, si = q[1] / 100.0f, sovp = q[3] / 100.0f, socp = q[4] / 100.0f, sopp = q[5];
+            std::string tag = "M" + to_string(k);
+            // Активна програма: її захисти проти поточних уставок (БЖ може працювати із захистами слота)
+            if (k == act && (fabsf(sv - V) > 0.005f || fabsf(si - I) > 0.005f)) chk(tag + " (активна, щодо поточних уставок)", V, I, sovp, socp, sopp);
+            if (sv == 0 && si == 0) continue;   // порожній слот
+            chk(tag, sv, si, sovp, socp, sopp);
+          }
+          if (w.size() > 250) w = w.substr(0, 247) + "...";
+          if (w.empty()) w = "Норма";
+          if (id(prot_warn_txt).state != w) id(prot_warn_txt).publish_state(w);
+          bool bad = w != "Норма";
+          if (!id(prot_warn_bs).has_state() || id(prot_warn_bs).state != bad) id(prot_warn_bs).publish_state(bad);
   # Швидке опитування: запит кадру xy_fast щоразу, коли попередній відповів. Однаковий запит у черзі
   # Modbus не дублюється, тож частоту визначає шина (~12-15 Гц), а не цей інтервал
   - interval: 20ms
